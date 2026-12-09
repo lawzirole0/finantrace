@@ -1,38 +1,53 @@
 {% extends 'base.html' %}
+{% load currency_tags %}
+{% load lang_tags %}
 {% block title %}Reconciliation - finanTrace{% endblock %}
 {% block content %}
 <div class="mb-8">
-    <h2 class="text-[32px] font-bold text-[#131b2e]">Daily Report Check</h2>
-    <p class="text-[#434656] mt-2">Enter your bank numbers. We'll check if everything balances.</p>
+    <h2 class="text-2xl md:text-[32px] font-bold text-[#131b2e]">Check Your Numbers</h2>
+    <p class="text-[#434656] mt-2">Put in your bank figures. We'll tell you if everything adds up.</p>
 </div>
 <div class="max-w-2xl">
+    {% if user.profile.subscription_status == 'free' and trial_uses_remaining <= 0 %}
+    <div class="bg-white border-2 border-[#ffdad6] rounded-2xl p-8 shadow-sm text-center">
+        <div class="w-14 h-14 bg-[#ffdad6] rounded-2xl flex items-center justify-center text-[#ba1a1a] mx-auto mb-4">
+            <span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">lock</span>
+        </div>
+        <h3 class="text-xl font-bold text-[#131b2e] mb-2">{% tr "You don pass your free checks" "You've used up your free checks" %}</h3>
+        <p class="text-sm text-[#434656] mb-6">{% tr "All 3 free checks don finish. Upgrade to check as many times as you want, plus track your money and follow your path." "All 3 free checks are used up. Upgrade to check as many times as you want, plus track your money and follow your path." %}</p>
+        <a href="{% url 'payments_pricing' %}" class="inline-flex items-center gap-2 px-8 py-3 bg-[#0043ce] text-white rounded-xl font-bold text-sm hover:bg-[#1e5af9] transition-all shadow-md">
+            Upgrade Now
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+        </a>
+    </div>
+    {% else %}
     <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-8 shadow-sm">
-        <form method="post" action="/reconciliation/result/">
+        <form method="post" action="{% url 'trace_result' %}">
             {% csrf_token %}
-            <div class="grid grid-cols-2 gap-6 mb-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-8">
                 <div>
-                    <label class="text-sm font-medium text-[#131b2e] block mb-2">Opening Balance</label>
+                    <label class="text-sm font-medium text-[#131b2e] block mb-2">What was in your account at start?</label>
                     <div class="relative">
                         <span class="absolute left-4 top-1/2 -translate-y-1/2 text-[#737687] font-bold">{{ currency_symbol }}</span>
                         <input type="number" name="opening" step="0.01" class="w-full h-14 pl-10 pr-4 bg-[#f2f3ff] border-none rounded-xl text-lg font-bold focus:ring-2 focus:ring-[#0043ce]/20" placeholder="0.00" required>
                     </div>
                 </div>
                 <div>
-                    <label class="text-sm font-medium text-[#131b2e] block mb-2">Total Deposits</label>
+                    <label class="text-sm font-medium text-[#131b2e] block mb-2">Total money that came in</label>
                     <div class="relative">
                         <span class="absolute left-4 top-1/2 -translate-y-1/2 text-[#737687] font-bold">{{ currency_symbol }}</span>
                         <input type="number" name="deposits" step="0.01" class="w-full h-14 pl-10 pr-4 bg-[#f2f3ff] border-none rounded-xl text-lg font-bold focus:ring-2 focus:ring-[#0043ce]/20" placeholder="0.00" required>
                     </div>
                 </div>
                 <div>
-                    <label class="text-sm font-medium text-[#131b2e] block mb-2">Total Withdrawals</label>
+                    <label class="text-sm font-medium text-[#131b2e] block mb-2">Total money that went out</label>
                     <div class="relative">
                         <span class="absolute left-4 top-1/2 -translate-y-1/2 text-[#737687] font-bold">{{ currency_symbol }}</span>
                         <input type="number" name="withdrawals" step="0.01" class="w-full h-14 pl-10 pr-4 bg-[#f2f3ff] border-none rounded-xl text-lg font-bold focus:ring-2 focus:ring-[#0043ce]/20" placeholder="0.00" required>
                     </div>
                 </div>
                 <div>
-                    <label class="text-sm font-medium text-[#131b2e] block mb-2">Closing Balance</label>
+                    <label class="text-sm font-medium text-[#131b2e] block mb-2">What's left in your account?</label>
                     <div class="relative">
                         <span class="absolute left-4 top-1/2 -translate-y-1/2 text-[#737687] font-bold">{{ currency_symbol }}</span>
                         <input type="number" name="closing" step="0.01" class="w-full h-14 pl-10 pr-4 bg-[#f2f3ff] border-none rounded-xl text-lg font-bold focus:ring-2 focus:ring-[#0043ce]/20" placeholder="0.00" required>
@@ -43,14 +58,17 @@
                 <span class="material-symbols-outlined">sync</span>
                 Check Balance
             </button>
-            <p class="text-center text-xs text-[#737687] mt-4">Free uses remaining: {{ trial_uses_remaining }}/3</p>
+            {% if user.profile.subscription_status == 'free' %}
+            <p class="text-center text-xs text-[#737687] mt-4">{{ trial_uses_remaining }} of 3 free checks left</p>
+            {% endif %}
         </form>
     </div>
     <div class="mt-6 p-4 bg-[#d3e4fe] rounded-xl">
         <div class="flex items-start gap-3">
             <span class="material-symbols-outlined text-[#435369]">tips_and_updates</span>
-            <p class="text-sm text-[#38485d]">Tip: Your closing balance should equal: Opening + Deposits - Withdrawals. We'll do the math for you.</p>
+            <p class="text-sm text-[#38485d]">What you ended with should be: What you had + Money in - Money out. We'll do the maths for you.</p>
         </div>
     </div>
+    {% endif %}
 </div>
 {% endblock %}

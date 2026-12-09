@@ -1,0 +1,40 @@
+# Production-equivalent local stack for final QA.
+# Usage (values come from your shell / .env, never hardcoded here):
+#   SECRET_KEY=... DB_PASSWORD=... docker compose -f docker-compose.prod.yml up --build
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-finantrace}
+      POSTGRES_USER: ${DB_USER:-finantrace}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change_me_in_env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-finantrace}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  web:
+    build: .
+    command: sh entrypoint.sh
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY in your shell or .env}
+      DEBUG: "False"
+      DATABASE_URL: postgresql://${DB_USER:-finantrace}:${DB_PASSWORD:-change_me_in_env}@db:5432/${DB_NAME:-finantrace}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      # Optional — set in your shell/.env when you want them:
+      # REDIS_URL, FLW_PUBLIC_KEY, FLW_SECRET_KEY, FLW_ENCRYPTION_KEY,
+      # FLW_WEBHOOK_HASH, FLW_LIVE, GEMINI_API_KEY, GOOGLE_CSE_API_KEY, GOOGLE_CSE_CX,
+      # EMAIL_BACKEND, EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

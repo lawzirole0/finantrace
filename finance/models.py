@@ -12,6 +12,7 @@ class Transaction(models.Model):
         ('pending', 'Pending'),
     ]
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='transactions', db_index=True)
+    idea = models.ForeignKey('ideas.UserIdea', on_delete=models.SET_NULL, null=True, blank=True, related_name='expenses', db_index=True)
     date = models.DateField(db_index=True)
     vendor = models.CharField(max_length=200)
     amount = models.DecimalField(max_digits=12, decimal_places=2)
@@ -30,4 +31,11 @@ class Transaction(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.vendor} - ${self.amount}"
+        symbol = '₦'
+        try:
+            profile = self.user.profile
+            from accounts.models import CURRENCY_SYMBOLS
+            symbol = CURRENCY_SYMBOLS.get(profile.currency or 'NGN', '₦')
+        except Exception:
+            pass
+        return f"{self.vendor} - {symbol}{self.amount}"

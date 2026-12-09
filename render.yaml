@@ -1,0 +1,49 @@
+# Render Blueprint for finanTrace — one-file, single-service deploy.
+#
+# Usage:
+#   1. Push this repo to GitHub.
+#   2. Render Dashboard -> New -> Blueprint -> pick the repo.
+#   3. Render reads this file, creates a free Postgres DB + the web service.
+#
+# It runs ONE web process (no Redis, no Celery) and uses a managed Postgres
+# database, so data survives restarts. AI (Gemini / Google CSE) is left off on
+# purpose — the app falls back to curated content when no key is set.
+
+databases:
+  - name: finantrace-db
+    databaseName: finantrace
+    user: finantrace
+    plan: free
+
+services:
+  - type: web
+    name: finantrace
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: sh entrypoint.sh
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://finantrace.onrender.com"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: finantrace-db
+          property: connectionString
+      - key: WEB_CONCURRENCY
+        value: "4"
+      # --- Optional (add these in the Render dashboard when ready) ---
+      # Payments (Flutterwave):
+      #   FLW_PUBLIC_KEY, FLW_SECRET_KEY, FLW_ENCRYPTION_KEY, FLW_WEBHOOK_HASH
+      #   FLW_LIVE=True   (only with live keys)
+      # Email (real verification/reset emails):
+      #   EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+      #   EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, EMAIL_HOST_PASSWORD, EMAIL_USE_TLS

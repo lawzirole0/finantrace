@@ -2,7 +2,7 @@
 {% load currency_tags %}
 {% block title %}{{ idea.title }} - Idea Analysis{% endblock %}
 {% block content %}
-<a href="/ideas/" class="inline-flex items-center gap-2 text-sm text-[#737687] hover:text-[#0043ce] mb-6 transition-colors">
+<a href="{% url 'ideas' %}" class="inline-flex items-center gap-2 text-sm text-[#737687] hover:text-[#0043ce] mb-6 transition-colors">
     <span class="material-symbols-outlined">arrow_back</span> Back to Ideas
 </a>
 <div class="grid grid-cols-12 gap-8">
@@ -15,7 +15,7 @@
                 <div class="flex-1">
                     <div class="flex items-start justify-between">
                         <div>
-                            <h2 class="text-[32px] font-bold text-[#131b2e]">{{ idea.title }}</h2>
+                            <h2 class="text-2xl md:text-[32px] font-bold text-[#131b2e]">{{ idea.title }}</h2>
                             <p class="text-lg text-[#434656] mt-2 max-w-2xl">{{ idea.description }}</p>
                         </div>
                         {% if match_score >= 80 %}
@@ -48,22 +48,22 @@
             </div>
             <div class="prose max-w-none">
                 <h3 class="text-xl font-bold mb-4">Full Analysis</h3>
-                <p class="text-[#434656] leading-relaxed">{{ idea.long_description }}</p>
+    <p class="text-[#434656] leading-relaxed">{{ idea.long_description }}</p>
+                </div>
             </div>
-        </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm">
                 <div class="flex items-center gap-3 mb-6">
                     <div class="w-10 h-10 bg-[#1e5af9]/10 rounded-xl flex items-center justify-center text-[#1e5af9]">
                         <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">trending_up</span>
                     </div>
-                    <h3 class="text-lg font-bold">Revenue Timeline</h3>
+                    <h3 class="text-lg font-bold">When You'll Start Making Money</h3>
                 </div>
                 <div class="space-y-4">
                     <div class="flex items-center justify-between p-4 bg-[#f2f3ff] rounded-xl">
                         <div class="flex items-center gap-3">
                             <span class="material-symbols-outlined text-[#006e2f]" style="font-variation-settings: 'FILL' 1;">rocket_launch</span>
-                            <span class="text-sm">First Revenue</span>
+                            <span class="text-sm">First Sale</span>
                         </div>
                         <span class="font-bold">{{ idea.time_to_revenue }} month{% if idea.time_to_revenue != 1 %}s{% endif %}</span>
                     </div>
@@ -79,14 +79,14 @@
                             <span class="material-symbols-outlined text-[#435369]" style="font-variation-settings: 'FILL' 1;">payments</span>
                             <span class="text-sm">Monthly Revenue (est.)</span>
                         </div>
-                        <span class="font-bold">{{ currency_symbol }}{{ idea.monthly_revenue_min|floatformat:0 }} - {{ currency_symbol }}{{ idea.monthly_revenue_max|floatformat:0 }}</span>
+                        <span class="font-bold">{{ idea.monthly_revenue_min|currency:currency_code }} - {{ idea.monthly_revenue_max|currency:currency_code }}</span>
                     </div>
                     <div class="flex items-center justify-between p-4 bg-[#f2f3ff] rounded-xl">
                         <div class="flex items-center gap-3">
                             <span class="material-symbols-outlined text-[#ba1a1a]" style="font-variation-settings: 'FILL' 1;">savings</span>
                             <span class="text-sm">Yearly Profit Potential</span>
                         </div>
-                        <span class="font-bold">{{ currency_symbol }}{{ idea.profit_range_min|floatformat:0 }} - {{ currency_symbol }}{{ idea.profit_range_max|floatformat:0 }}</span>
+                        <span class="font-bold">{{ idea.profit_range_min|currency:currency_code }} - {{ idea.profit_range_max|currency:currency_code }}</span>
                     </div>
                 </div>
             </div>
@@ -95,18 +95,18 @@
                     <div class="w-10 h-10 bg-[#006e2f]/10 rounded-xl flex items-center justify-center text-[#006e2f]">
                         <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">handyman</span>
                     </div>
-                    <h3 class="text-lg font-bold">Startup Costs</h3>
+                    <h3 class="text-lg font-bold">How Much to Start</h3>
                 </div>
                 <div class="space-y-4">
                     <div class="p-6 bg-[#f2f3ff] rounded-xl text-center">
-                        <p class="text-[10px] uppercase tracking-wider text-[#737687] font-bold mb-2">Estimated Investment</p>
-                        <span class="text-4xl font-bold text-[#131b2e]">{{ currency_symbol }}{{ idea.startup_cost_min|floatformat:0 }}</span>
-                            <span class="text-xl text-[#737687]"> - {{ currency_symbol }}{{ idea.startup_cost_max|floatformat:0 }}</span>
+                        <p class="text-[10px] uppercase tracking-wider text-[#737687] font-bold mb-2">You'll Need</p>
+                        <span class="text-2xl md:text-4xl font-bold text-[#131b2e]">{{ idea.startup_cost_min|currency:currency_code }}</span>
+                            <span class="text-xl text-[#737687]"> - {{ idea.startup_cost_max|currency:currency_code }}</span>
                     </div>
                     <div class="p-4 bg-[#d3e4fe] rounded-xl">
                         <div class="flex items-start gap-3">
                             <span class="material-symbols-outlined text-[#435369]">tips_and_updates</span>
-                            <p class="text-sm text-[#38485d]"><strong>Low-cost start:</strong> You can begin with just {{ currency_symbol }}{{ idea.startup_cost_min|floatformat:0 }} and scale as you grow. Most costs are variable — spend more when you earn more.</p>
+                            <p class="text-sm text-[#38485d]"><strong>Low-cost start:</strong> You can begin with just {{ idea.startup_cost_min|currency:currency_code }} and scale as you grow. Most costs are variable — spend more when you earn more.</p>
                         </div>
                     </div>
                 </div>
@@ -118,7 +118,7 @@
                     <div class="w-10 h-10 bg-[#435369]/10 rounded-xl flex items-center justify-center text-[#435369]">
                         <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">format_list_bulleted</span>
                     </div>
-                    <h3 class="text-lg font-bold">Steps to Start</h3>
+                        <h3 class="text-lg font-bold">Steps to Get Started</h3>
                 </div>
                 <ol class="space-y-3">
                     {% for step in steps %}
@@ -134,7 +134,7 @@
                     <div class="w-10 h-10 bg-[#006e2f]/10 rounded-xl flex items-center justify-center text-[#006e2f]">
                         <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">monitoring</span>
                     </div>
-                    <h3 class="text-lg font-bold">Key Metrics to Track</h3>
+                        <h3 class="text-lg font-bold">Numbers to Watch</h3>
                 </div>
                 <ul class="space-y-3">
                     {% for metric in metrics %}
@@ -157,12 +157,217 @@
             <p class="text-sm text-[#38485d] leading-relaxed">{{ idea.why_now }}</p>
         </div>
         {% endif %}
+
+        {% if idea.getting_started_guide or idea.market_guide or idea.marketing_guide or idea.growth_guide or idea.resources_guide %}
+        <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl overflow-hidden shadow-sm">
+            <div class="p-6 border-b border-[#c3c5d9]/20 bg-gradient-to-r from-[#0043ce]/5 to-[#1e5af9]/5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-[#0043ce]/10 rounded-xl flex items-center justify-center text-[#0043ce]">
+                        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">menu_book</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold">Business Guide</h3>
+                        <p class="text-xs text-[#737687]">Step-by-step instructions to start and grow this business</p>
+                    </div>
+                </div>
+            </div>
+
+            {% if idea.getting_started_guide %}
+            <div class="border-b border-[#c3c5d9]/10">
+                <button onclick="toggleGuide('guide-started')" class="w-full flex items-center justify-between p-5 hover:bg-[#f2f3ff]/50 transition-colors text-left">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 bg-[#006e2f]/10 rounded-lg flex items-center justify-center text-[#006e2f]"><span class="material-symbols-outlined text-lg">rocket_launch</span></span>
+                        <div>
+                            <p class="font-bold text-sm">1. Getting Started</p>
+                            <p class="text-xs text-[#737687]">Your first actions to launch this business</p>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined text-[#737687] guide-arrow" id="guide-started-arrow">expand_more</span>
+                </button>
+                <div id="guide-started" class="hidden px-5 pb-5">
+                    <div class="prose max-w-none text-sm text-[#434656] leading-relaxed whitespace-pre-line">{{ idea.getting_started_guide }}</div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if idea.market_guide %}
+            <div class="border-b border-[#c3c5d9]/10">
+                <button onclick="toggleGuide('guide-market')" class="w-full flex items-center justify-between p-5 hover:bg-[#f2f3ff]/50 transition-colors text-left">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 bg-[#0043ce]/10 rounded-lg flex items-center justify-center text-[#0043ce]"><span class="material-symbols-outlined text-lg">storefront</span></span>
+                        <div>
+                            <p class="font-bold text-sm">2. Market & Customers</p>
+                            <p class="text-xs text-[#737687]">Who buys, what they pay, and where to find them</p>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined text-[#737687] guide-arrow" id="guide-market-arrow">expand_more</span>
+                </button>
+                <div id="guide-market" class="hidden px-5 pb-5">
+                    <div class="prose max-w-none text-sm text-[#434656] leading-relaxed whitespace-pre-line">{{ idea.market_guide }}</div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if idea.marketing_guide %}
+            <div class="border-b border-[#c3c5d9]/10">
+                <button onclick="toggleGuide('guide-marketing')" class="w-full flex items-center justify-between p-5 hover:bg-[#f2f3ff]/50 transition-colors text-left">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 bg-[#1e5af9]/10 rounded-lg flex items-center justify-center text-[#1e5af9]"><span class="material-symbols-outlined text-lg">campaign</span></span>
+                        <div>
+                            <p class="font-bold text-sm">3. Marketing & Sales</p>
+                            <p class="text-xs text-[#737687]">How to find and keep your first customers</p>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined text-[#737687] guide-arrow" id="guide-marketing-arrow">expand_more</span>
+                </button>
+                <div id="guide-marketing" class="hidden px-5 pb-5">
+                    <div class="prose max-w-none text-sm text-[#434656] leading-relaxed whitespace-pre-line">{{ idea.marketing_guide }}</div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if idea.growth_guide %}
+            {% if not user.profile.subscription_status == 'free' %}
+            <div class="border-b border-[#c3c5d9]/10">
+                <button onclick="toggleGuide('guide-growth')" class="w-full flex items-center justify-between p-5 hover:bg-[#f2f3ff]/50 transition-colors text-left">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 bg-[#435369]/10 rounded-lg flex items-center justify-center text-[#435369]"><span class="material-symbols-outlined text-lg">trending_up</span></span>
+                        <div>
+                            <p class="font-bold text-sm">4. Growth & Scaling</p>
+                            <p class="text-xs text-[#737687]">How to scale from 1 customer to 1000</p>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined text-[#737687] guide-arrow" id="guide-growth-arrow">expand_more</span>
+                </button>
+                <div id="guide-growth" class="hidden px-5 pb-5">
+                    <div class="prose max-w-none text-sm text-[#434656] leading-relaxed whitespace-pre-line">{{ idea.growth_guide }}</div>
+                </div>
+            </div>
+            {% else %}
+            <div class="border-b border-[#c3c5d9]/10">
+                <div class="p-5 bg-gradient-to-r from-[#0043ce]/5 to-[#1e5af9]/5">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 bg-[#0043ce]/10 rounded-lg flex items-center justify-center text-[#0043ce]"><span class="material-symbols-outlined text-lg">lock</span></span>
+                        <div class="flex-1">
+                            <p class="font-bold text-sm">4. Growth & Scaling</p>
+                            <p class="text-xs text-[#737687]">Unlock with Growing plan - learn how to scale from 1 to 1000 customers</p>
+                        </div>
+                        <a href="{% url 'payments_pricing' %}" class="px-4 py-2 bg-[#0043ce] text-white rounded-lg text-xs font-bold hover:bg-[#1e5af9] transition-all shrink-0">Unlock</a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+
+            {% if idea.resources_guide %}
+            {% if not user.profile.subscription_status == 'free' %}
+            <div class="border-b border-[#c3c5d9]/10">
+                <button onclick="toggleGuide('guide-resources')" class="w-full flex items-center justify-between p-5 hover:bg-[#f2f3ff]/50 transition-colors text-left">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 bg-[#ba1a1a]/10 rounded-lg flex items-center justify-center text-[#ba1a1a]"><span class="material-symbols-outlined text-lg">build</span></span>
+                        <div>
+                            <p class="font-bold text-sm">5. Resources & Tools</p>
+                            <p class="text-xs text-[#737687]">Suppliers, permits, training, and tools you need</p>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined text-[#737687] guide-arrow" id="guide-resources-arrow">expand_more</span>
+                </button>
+                <div id="guide-resources" class="hidden px-5 pb-5">
+                    <div class="prose max-w-none text-sm text-[#434656] leading-relaxed whitespace-pre-line">{{ idea.resources_guide }}</div>
+                </div>
+            </div>
+            {% else %}
+            <div class="border-b border-[#c3c5d9]/10">
+                <div class="p-5 bg-gradient-to-r from-[#0043ce]/5 to-[#1e5af9]/5">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 bg-[#0043ce]/10 rounded-lg flex items-center justify-center text-[#0043ce]"><span class="material-symbols-outlined text-lg">lock</span></span>
+                        <div class="flex-1">
+                            <p class="font-bold text-sm">5. Resources & Tools</p>
+                            <p class="text-xs text-[#737687]">Unlock with Growing plan - get suppliers, permits, and training info</p>
+                        </div>
+                        <a href="{% url 'payments_pricing' %}" class="px-4 py-2 bg-[#0043ce] text-white rounded-lg text-xs font-bold hover:bg-[#1e5af9] transition-all shrink-0">Unlock</a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if scaling_insights %}
+        <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl overflow-hidden shadow-sm">
+            <div class="p-6 border-b border-[#c3c5d9]/20 bg-gradient-to-r from-[#0043ce]/5 to-[#1e5af9]/5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-[#0043ce]/10 rounded-xl flex items-center justify-center text-[#0043ce]">
+                        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">public</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold">Live Growth &amp; Scaling Insights</h3>
+                        <p class="text-xs text-[#737687]">Fresh articles from the web on scaling and managing this kind of business</p>
+                    </div>
+                </div>
+            </div>
+            <div class="divide-y divide-[#c3c5d9]/10">
+                {% for r in scaling_insights %}
+                <a href="{{ r.link }}" target="_blank" rel="noopener" class="flex items-start gap-3 p-4 hover:bg-[#f2f3ff]/50 transition-colors">
+                    <span class="material-symbols-outlined text-[#0043ce] mt-0.5 shrink-0">article</span>
+                    <div class="min-w-0">
+                        <p class="text-sm font-bold text-[#131b2e]">{{ r.title }}</p>
+                        <p class="text-xs text-[#434656] mt-1">{{ r.snippet }}</p>
+                        <p class="text-[11px] text-[#737687] mt-1 font-bold">{{ r.source }}</p>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl overflow-hidden shadow-sm">
+            <div class="p-6 border-b border-[#c3c5d9]/20 bg-gradient-to-r from-[#0043ce]/5 to-[#1e5af9]/5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-[#006e2f]/10 rounded-xl flex items-center justify-center text-[#006e2f]">
+                        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">monitoring</span>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold">Live Statistics</h3>
+                        <p class="text-xs text-[#737687]">Search the web for real figures - costs, demand, revenue, and market data</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6">
+                <form method="post" class="flex gap-2">
+                    {% csrf_token %}
+                    <input type="text" name="stats_query" value="{{ stats_query }}" placeholder="e.g., bakery revenue Nigeria 2026" class="flex-1 h-11 px-4 bg-[#fafafa] rounded-xl border border-[#c3c5d9]/20 text-sm focus:border-[#0043ce] focus:ring-1 focus:ring-[#0043ce] outline-none">
+                    <button type="submit" name="fetch_stats" class="px-5 h-11 bg-[#0043ce] text-white rounded-xl font-bold text-sm hover:bg-[#1e5af9] transition-all shadow-sm flex items-center gap-1.5 shrink-0">
+                        <span class="material-symbols-outlined text-[16px]">search</span>
+                        Get Stats
+                    </button>
+                </form>
+            </div>
+            {% if stats_results %}
+            <div class="divide-y divide-[#c3c5d9]/10 border-t border-[#c3c5d9]/10">
+                {% for r in stats_results %}
+                <a href="{{ r.link }}" target="_blank" rel="noopener" class="flex items-start gap-3 p-4 hover:bg-[#f2f3ff]/50 transition-colors">
+                    <span class="material-symbols-outlined text-[#006e2f] mt-0.5 shrink-0">query_stats</span>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-bold text-[#131b2e]">{{ r.title }}</p>
+                        <p class="text-xs text-[#434656] mt-1">{{ r.snippet }}</p>
+                        <p class="text-[11px] text-[#737687] mt-1 font-bold">{{ r.source }}</p>
+                    </div>
+                    {% if r.has_stats %}
+                    <span class="text-[10px] bg-[#006e2f]/10 text-[#006e2f] px-2 py-1 rounded-full font-bold shrink-0">data</span>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
     </div>
     <div class="col-span-12 xl:col-span-4 space-y-6">
         <div class="bg-white border-2 border-[#0043ce] rounded-2xl p-6 shadow-lg relative overflow-hidden sticky top-28">
             <div class="absolute -top-10 -right-10 w-40 h-40 bg-[#0043ce]/5 rounded-full blur-3xl"></div>
             <div class="relative">
-                <h3 class="text-xl font-bold mb-4">Your Match Score</h3>
+                <h3 class="text-xl font-bold mb-4">How Well It Fits You</h3>
                 <div class="text-center mb-6">
                     <div class="relative w-32 h-32 mx-auto flex items-center justify-center mb-4">
                         <svg class="w-full h-full -rotate-90" viewBox="0 0 128 128">
@@ -174,34 +379,37 @@
                             <span class="text-[10px] text-[#737687] uppercase tracking-wider">Match</span>
                         </div>
                     </div>
-                    <p class="text-sm text-[#434656]">
+                        <p class="text-sm text-[#434656]">
                         {% if match_score >= 80 %}
-                        This idea aligns well with your profile as a <strong>{{ user_profession|title }}</strong>.
+                        This one matches you well as a <strong>{{ user_profession|title }}</strong>.
                         {% else %}
-                        A solid opportunity. Check the steps and costs to see if it fits your situation.
+                        Solid idea. Check the steps and costs to see if it works for you.
                         {% endif %}
                     </p>
                 </div>
-                <a href="/ideas/" class="block w-full py-3 bg-[#0043ce] text-white rounded-xl font-bold text-center hover:bg-[#1e5af9] transition-all shadow-md mb-3">
-                    Save to Favorites
-                </a>
-                <button class="block w-full py-3 border border-[#c3c5d9] rounded-xl font-bold text-center hover:bg-[#f2f3ff] transition-all text-sm">
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" name="save_idea" class="w-full py-3 bg-[#0043ce] text-white rounded-xl font-bold text-center hover:bg-[#1e5af9] transition-all shadow-md mb-3">
+                        <span class="material-symbols-outlined text-[18px] align-middle mr-1">favorite</span> Save This Idea
+                    </button>
+                </form>
+                <a href="mailto:?subject=Check out {{ idea.title }}&body=I found this business idea on finanTrace: {{ request.build_absolute_uri }}" class="block w-full py-3 border border-[#c3c5d9] rounded-xl font-bold text-center hover:bg-[#f2f3ff] transition-all text-sm">
                     Share Analysis
-                </button>
+                </a>
             </div>
         </div>
         {% if similar %}
         <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm">
-            <h3 class="text-lg font-bold mb-4">Similar Ideas</h3>
+                <h3 class="text-lg font-bold mb-4">Ideas Like This</h3>
             <div class="space-y-3">
                 {% for s in similar %}
-                <a href="/ideas/{{ s.id }}/" class="flex items-center gap-3 p-3 rounded-xl hover:bg-[#f2f3ff] transition-colors">
+                <a href="{% url 'idea_detail' s.id %}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-[#f2f3ff] transition-colors">
                     <div class="w-10 h-10 bg-[#dce1ff] rounded-lg flex items-center justify-center text-[#0043ce] shrink-0">
                         <span class="material-symbols-outlined">{{ s.icon }}</span>
                     </div>
                     <div class="min-w-0">
                         <p class="text-sm font-bold truncate">{{ s.title }}</p>
-                        <p class="text-xs text-[#737687]">{{ s.market_demand }}% demand &middot; ${{ s.startup_cost_min }}+ start</p>
+                        <p class="text-xs text-[#737687]">{{ s.market_demand }}% demand &middot; {{ s.startup_cost_min|currency:currency_code }}+ start</p>
                     </div>
                 </a>
                 {% endfor %}
@@ -210,4 +418,20 @@
         {% endif %}
     </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleGuide(id) {
+    const el = document.getElementById(id);
+    const arrow = document.getElementById(id + '-arrow');
+    if (el.classList.contains('hidden')) {
+        el.classList.remove('hidden');
+        if (arrow) arrow.textContent = 'expand_less';
+    } else {
+        el.classList.add('hidden');
+        if (arrow) arrow.textContent = 'expand_more';
+    }
+}
+</script>
 {% endblock %}

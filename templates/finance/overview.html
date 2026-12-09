@@ -2,75 +2,196 @@
 {% load currency_tags %}
 {% block title %}Financial Tracking - finanTrace{% endblock %}
 {% block content %}
-<div class="mb-8 flex items-end justify-between">
+    <div class="mb-8 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
     <div>
-        <h2 class="text-[32px] font-bold text-[#131b2e]">Finance Overview</h2>
-        <p class="text-[#434656]">Track your income, expenses, and cash flow.</p>
+        <h2 class="text-2xl md:text-[32px] font-bold text-[#131b2e]">Your Money</h2>
+        <p class="text-[#434656]">What came in, what went out, what's left.</p>
     </div>
     <div class="flex gap-3">
-        <a href="/reconciliation/" class="flex items-center gap-2 px-5 py-2.5 bg-[#0043ce] text-white font-bold rounded-xl shadow-md hover:bg-[#1e5af9] transition-all">
+        <a href="{% url 'new_report' %}" class="flex items-center gap-2 px-5 py-2.5 bg-[#0043ce] text-white font-bold rounded-xl shadow-md hover:bg-[#1e5af9] transition-all">
             <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">sync</span>
             New Check
         </a>
     </div>
 </div>
-<div class="grid grid-cols-12 gap-6 mb-8">
-    <div class="col-span-12 lg:col-span-8 bg-white p-6 rounded-xl border border-[#c3c5d9]/30 shadow-sm">
-        <div class="flex items-center justify-between mb-6">
-            <h3 class="text-xl font-bold">Monthly Cash Flow</h3>
-            <div class="flex gap-4">
-                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#0043ce]"></span><span class="text-xs text-[#737687]">Income</span></div>
-                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-[#5b6b82]"></span><span class="text-xs text-[#737687]">Expenses</span></div>
+
+{% if is_free_preview %}
+<div class="mb-6 p-6 rounded-xl bg-gradient-to-r from-[#0043ce] to-[#1e5af9] text-white shadow-md">
+    <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
+        <div class="flex items-start gap-4">
+            <span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">preview</span>
+            <div>
+                <p class="font-bold text-lg">Preview Mode</p>
+                <p class="text-sm text-white/85 mt-1">You're seeing a sample of your money picture. Upgrade to <strong>Startup (₦7,500/mo)</strong> to unlock the full toolkit:</p>
             </div>
         </div>
-        <div class="h-64 flex items-end justify-between gap-4 px-4">
-            {% for m in 'JanFebMarAprMayJun'|make_list %}
-            <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
-                <div class="w-full flex items-end gap-1 h-3/4">
-                    <div class="bg-[#0043ce] w-1/2 h-[{{ forloop.counter|add:'70' }}%] rounded-t-sm"></div>
-                    <div class="bg-[#5b6b82] w-1/2 h-[{{ forloop.counter|add:'40' }}%] rounded-t-sm"></div>
-                </div>
-                <span class="text-[10px] font-bold text-[#737687] uppercase">{{ m }}</span>
-            </div>
-            {% endfor %}
-        </div>
+        <a href="{% url 'payments_pricing' %}" class="px-6 py-2.5 bg-white text-[#0043ce] rounded-lg font-bold text-sm hover:bg-[#eef2ff] transition-all whitespace-nowrap shadow">
+            Upgrade Now
+        </a>
     </div>
-    <div class="col-span-12 lg:col-span-4 grid grid-rows-2 gap-4">
-        <div class="bg-[#6bff8f]/20 p-6 rounded-xl relative overflow-hidden">
-            <p class="text-xs text-[#005321] uppercase tracking-widest mb-1">Total Matched</p>
-            <h4 class="text-3xl font-extrabold text-[#002109]">{{ currency_symbol }}2.4M</h4>
-            <div class="mt-4 flex items-center gap-2 text-[#005321]"><span class="material-symbols-outlined text-sm">trending_up</span><span class="text-xs font-bold">98.2% Accuracy</span></div>
+    <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="flex items-center gap-2.5 p-3 rounded-lg bg-white/10">
+            <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">bolt</span>
+            <span class="text-xs font-bold">Unlimited bank checks</span>
         </div>
-        <div class="bg-[#ffdad6] p-6 rounded-xl relative overflow-hidden">
-            <p class="text-xs text-[#93000a] uppercase tracking-widest mb-1">Discrepancies</p>
-            <h4 class="text-3xl font-extrabold text-[#93000a]">{{ currency_symbol }}12,405</h4>
-            <div class="mt-4 flex items-center gap-2 text-[#93000a]"><span class="material-symbols-outlined text-sm">warning</span><span class="text-xs font-bold">14 Items Pending</span></div>
+        <div class="flex items-center gap-2.5 p-3 rounded-lg bg-white/10">
+            <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">link</span>
+            <span class="text-xs font-bold">Auto-import from your accounts</span>
+        </div>
+        <div class="flex items-center gap-2.5 p-3 rounded-lg bg-white/10">
+            <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">rule</span>
+            <span class="text-xs font-bold">Smart Recon matching</span>
+        </div>
+        <div class="flex items-center gap-2.5 p-3 rounded-lg bg-white/10">
+            <span class="material-symbols-outlined text-lg" style="font-variation-settings: 'FILL' 1;">account_balance</span>
+            <span class="text-xs font-bold">Tax & cash-flow planning</span>
         </div>
     </div>
 </div>
-<div class="grid grid-cols-12 gap-6 h-[600px]">
-    <div class="col-span-12 xl:col-span-7 bg-white rounded-xl border border-[#c3c5d9]/30 shadow-sm flex flex-col overflow-hidden">
-        <div class="p-6 border-b border-[#c3c5d9]/20 flex items-center justify-between">
-            <h3 class="text-xl font-bold">Recent Ledger</h3>
-            <div class="flex gap-2">
-                <button class="p-2 hover:bg-[#f2f3ff] rounded-lg border border-[#c3c5d9]/30"><span class="material-symbols-outlined text-[#737687]">filter_list</span></button>
-                <button class="p-2 hover:bg-[#f2f3ff] rounded-lg border border-[#c3c5d9]/30"><span class="material-symbols-outlined text-[#737687]">sort</span></button>
+{% endif %}
+<div class="grid grid-cols-12 gap-6 mb-8">
+    <div class="col-span-12 lg:col-span-8 bg-white p-6 rounded-xl border border-[#c3c5d9]/30 shadow-sm">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-bold">Money In & Out</h3>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-5 bg-[#f2f3ff] rounded-xl">
+                <p class="text-xs text-[#737687] uppercase tracking-wider font-bold mb-1">Money In</p>
+                <p class="text-2xl font-extrabold text-[#006e2f]">{{ summary.total_income|currency:currency_code }}</p>
+            </div>
+            <div class="p-5 bg-[#f2f3ff] rounded-xl">
+                <p class="text-xs text-[#737687] uppercase tracking-wider font-bold mb-1">Money Out</p>
+                <p class="text-2xl font-extrabold text-[#ba1a1a]">{{ summary.total_expenses|currency:currency_code }}</p>
+            </div>
+            <div class="p-5 bg-[#f2f3ff] rounded-xl">
+                <p class="text-xs text-[#737687] uppercase tracking-wider font-bold mb-1">What You Made</p>
+                <p class="text-2xl font-extrabold" style="color: {% if summary.net_profit >= 0 %}#006e2f{% else %}#ba1a1a{% endif %}">{{ summary.net_profit|currency:currency_code }}</p>
             </div>
         </div>
-        <div class="flex-1 overflow-y-auto">
+        {% if transactions %}
+        <div class="mt-6 p-4 bg-[#d3e4fe] rounded-xl">
+                        <p class="text-sm text-[#38485d]">{{ total_transactions }} transaction{{ total_transactions|pluralize }} so far. <a href="{% url 'connections' %}" class="text-[#0043ce] font-bold hover:underline">Connect your accounts</a> to import more automatically.</p>
+        </div>
+        {% endif %}
+    </div>
+    <div class="col-span-12 lg:col-span-4 grid grid-rows-2 gap-4">
+        <div class="bg-[#6bff8f]/20 p-6 rounded-xl relative overflow-hidden">
+            <p class="text-xs text-[#005321] uppercase tracking-widest mb-1">Accuracy</p>
+            <h4 class="text-3xl font-extrabold text-[#002109]">{{ summary.accuracy }}%</h4>
+            <div class="mt-4 flex items-center gap-2 text-[#005321]"><span class="material-symbols-outlined text-sm">trending_up</span><span class="text-xs font-bold">{{ summary.matched_count }} Matched · {{ summary.discrepancy_count }} Discrepancies</span></div>
+        </div>
+        <div class="bg-[#ffdad6] p-6 rounded-xl relative overflow-hidden">
+            <p class="text-xs text-[#93000a] uppercase tracking-widest mb-1">Net Cash Flow</p>
+            <h4 class="text-3xl font-extrabold" style="color: {% if summary.net_profit >= 0 %}#002109{% else %}#93000a{% endif %}">{{ summary.net_profit|currency:currency_code }}</h4>
+            <div class="mt-4 flex items-center gap-2 text-[#93000a]"><span class="material-symbols-outlined text-sm">receipt_long</span><span class="text-xs font-bold">{{ total_transactions }} Transaction{{ total_transactions|pluralize }}</span></div>
+        </div>
+    </div>
+</div>
+<div class="grid grid-cols-12 gap-6 min-h-[400px] lg:min-h-[600px]">
+    <div class="col-span-12 xl:col-span-7 bg-white rounded-xl border border-[#c3c5d9]/30 shadow-sm flex flex-col overflow-hidden">
+        <div class="p-6 border-b border-[#c3c5d9]/20 flex items-center justify-between">
+            <h3 class="text-xl font-bold">Your Records</h3>
+            <button onclick="document.getElementById('add-tx-form').classList.toggle('hidden')" class="flex items-center gap-1.5 cursor-pointer text-xs font-bold text-[#0043ce] hover:text-[#1e5af9] px-3 py-2 rounded-lg border border-[#0043ce]/20 hover:bg-[#f2f3ff] transition-all">
+                <span class="material-symbols-outlined text-[16px]">add</span>
+                Add Transaction
+            </button>
+        </div>
+        <div id="add-tx-form" class="hidden p-6 border-b border-[#c3c5d9]/20 bg-[#f2f3ff]/50">
+            <form method="post">
+                {% csrf_token %}
+                <p class="text-sm font-bold text-[#131b2e] mb-4">Add something you earned or spent</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input type="text" name="vendor" placeholder="Who paid you? Or who did you pay?" class="w-full h-10 px-3 bg-white rounded-lg border border-[#c3c5d9]/20 text-sm" required>
+                    <input type="number" name="amount" step="0.01" placeholder="How much? (e.g. 15000)" class="w-full h-10 px-3 bg-white rounded-lg border border-[#c3c5d9]/20 text-sm" required>
+                    <input type="date" name="date" value="{% now 'Y-m-d' %}" class="w-full h-10 px-3 bg-white rounded-lg border border-[#c3c5d9]/20 text-sm">
+                    <select name="type" class="w-full h-10 px-3 bg-white rounded-lg border border-[#c3c5d9]/20 text-sm">
+                        <option value="income">Money came in</option>
+                        <option value="expense">Money went out</option>
+                    </select>
+                </div>
+                <textarea name="notes" rows="2" placeholder="Anything you want to remember?" class="w-full mt-3 px-3 py-2 bg-white rounded-lg border border-[#c3c5d9]/20 text-sm"></textarea>
+                <div class="flex gap-2 mt-3">
+                    <button type="submit" name="add_transaction" class="px-6 py-2.5 bg-[#0043ce] text-white rounded-lg font-bold text-sm hover:bg-[#1e5af9] transition-all">Log Transaction</button>
+                    <button type="button" onclick="document.getElementById('add-tx-form').classList.add('hidden')" class="px-4 py-2.5 border border-[#c3c5d9] rounded-lg text-sm hover:bg-[#f2f3ff] transition-all">Cancel</button>
+                </div>
+            </form>
+        </div>
+        <div class="flex-1 overflow-y-auto overflow-x-auto">
             <table class="w-full text-left">
                 <thead class="sticky top-0 bg-white border-b border-[#c3c5d9]/10">
-                    <tr><th class="px-6 py-4 text-xs text-[#737687] uppercase tracking-wider">Date</th><th class="px-6 py-4 text-xs text-[#737687] uppercase tracking-wider">Vendor</th><th class="px-6 py-4 text-xs text-[#737687] uppercase tracking-wider">Amount</th><th class="px-6 py-4 text-xs text-[#737687] uppercase tracking-wider">Status</th></tr>
+                    <tr><th class="px-6 py-4 text-xs text-[#737687] uppercase tracking-wider">Date</th><th class="px-6 py-4 text-xs text-[#737687] uppercase tracking-wider">Vendor</th><th class="px-6 py-4 text-xs text-[#737687] uppercase tracking-wider">Amount</th><th class="px-6 py-4 text-xs text-[#737687] uppercase tracking-wider">Type</th><th class="px-6 py-4 text-xs text-[#737687] uppercase tracking-wider">Status</th></tr>
                 </thead>
                 <tbody class="divide-y divide-[#c3c5d9]/10">
-                    <tr class="hover:bg-[#f2f3ff]/50 cursor-pointer"><td class="px-6 py-4 text-sm text-[#737687]">Apr 12</td><td class="px-6 py-4"><span class="font-bold">AWS</span></td><td class="px-6 py-4 font-bold">{{ currency_symbol }}1,240.00</td><td class="px-6 py-4"><span class="px-2.5 py-1 rounded-full bg-[#006e2f]/10 text-[#006e2f] text-xs font-bold">✓ Match</span></td></tr>
-                    <tr class="bg-[#ffdad6]/10 hover:bg-[#ffdad6]/20 cursor-pointer"><td class="px-6 py-4 text-sm text-[#737687]">Apr 11</td><td class="px-6 py-4"><span class="font-bold">Global Freight</span></td><td class="px-6 py-4 font-bold">{{ currency_symbol }}5,680.00</td><td class="px-6 py-4"><span class="px-2.5 py-1 rounded-full bg-[#ffdad6] text-[#93000a] text-xs font-bold">⚠ Discrepancy</span></td></tr>
-                    <tr class="hover:bg-[#f2f3ff]/50 cursor-pointer"><td class="px-6 py-4 text-sm text-[#737687]">Apr 10</td><td class="px-6 py-4"><span class="font-bold">Microsoft Azure</span></td><td class="px-6 py-4 font-bold">{{ currency_symbol }}845.20</td><td class="px-6 py-4"><span class="px-2.5 py-1 rounded-full bg-[#006e2f]/10 text-[#006e2f] text-xs font-bold">✓ Match</span></td></tr>
-                    <tr class="bg-[#ffdad6]/10 hover:bg-[#ffdad6]/20 cursor-pointer"><td class="px-6 py-4 text-sm text-[#737687]">Apr 09</td><td class="px-6 py-4"><span class="font-bold">Payroll</span></td><td class="px-6 py-4 font-bold">{{ currency_symbol }}42,500.00</td><td class="px-6 py-4"><span class="px-2.5 py-1 rounded-full bg-[#ffdad6] text-[#93000a] text-xs font-bold">⚠ Discrepancy</span></td></tr>
-                    <tr class="hover:bg-[#f2f3ff]/50 cursor-pointer"><td class="px-6 py-4 text-sm text-[#737687]">Apr 08</td><td class="px-6 py-4"><span class="font-bold">Slack</span></td><td class="px-6 py-4 font-bold">{{ currency_symbol }}320.00</td><td class="px-6 py-4"><span class="px-2.5 py-1 rounded-full bg-[#006e2f]/10 text-[#006e2f] text-xs font-bold">✓ Match</span></td></tr>
+                    {% for t in transactions %}
+                    <tr class="group hover:bg-[#f2f3ff]/50">
+                        <td class="px-6 py-4 text-sm text-[#737687]">{{ t.date|date:"M d" }}</td>
+                        <td class="px-6 py-4"><span class="font-bold">{{ t.vendor|truncatechars:30 }}</span></td>
+                        <td class="px-6 py-4 font-bold {% if t.transaction_type == 'income' %}text-[#006e2f]{% else %}text-[#ba1a1a]{% endif %}">{{ t.amount|currency:currency_code }}</td>
+                        <td class="px-6 py-4 text-xs"><span class="px-2 py-1 rounded-full {% if t.transaction_type == 'income' %}bg-[#006e2f]/10 text-[#006e2f]{% else %}bg-[#ffdad6] text-[#93000a]{% endif %} font-bold">{{ t.get_transaction_type_display }}</span></td>
+                        <td class="px-6 py-4">
+                            <span class="px-2.5 py-1 rounded-full {% if t.status == 'matched' %}bg-[#006e2f]/10 text-[#006e2f]{% elif t.status == 'discrepancy' %}bg-[#ffdad6] text-[#93000a]{% else %}bg-[#e2e7ff] text-[#0043ce]{% endif %} text-xs font-bold">{{ t.get_status_display }}</span>
+                            <div class="mt-1 sm:mt-0 sm:inline-flex sm:items-center sm:gap-1 sm:ml-2">
+                                <button onclick="document.getElementById('edit-form-{{ t.id }}').classList.toggle('hidden')" class="text-[#0043ce] text-xs font-bold hover:underline">Edit</button>
+                                <form method="post" class="inline" onsubmit="return confirm('Delete this transaction?')">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="delete_transaction" value="1">
+                                    <input type="hidden" name="transaction_id" value="{{ t.id }}">
+                                    <button type="submit" class="text-[#ba1a1a] text-xs font-bold hover:underline">Del</button>
+                                </form>
+                            </div>
+                            <div id="edit-form-{{ t.id }}" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40" onclick="if(event.target===this)this.classList.add('hidden')">
+                                <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl border border-[#c3c5d9]/30" onclick="event.stopPropagation()">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <h4 class="text-lg font-bold">Edit Transaction</h4>
+                                        <button onclick="document.getElementById('edit-form-{{ t.id }}').classList.add('hidden')" class="text-[#737687] hover:text-[#131b2e]"><span class="material-symbols-outlined">close</span></button>
+                                    </div>
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="edit_transaction" value="1">
+                                        <input type="hidden" name="transaction_id" value="{{ t.id }}">
+                                        <div class="space-y-3">
+                                            <input type="text" name="vendor" value="{{ t.vendor }}" class="w-full h-10 px-3 bg-[#f2f3ff] rounded-lg border border-[#c3c5d9]/20 text-sm" required>
+                                            <input type="number" name="amount" step="0.01" value="{{ t.amount }}" class="w-full h-10 px-3 bg-[#f2f3ff] rounded-lg border border-[#c3c5d9]/20 text-sm" required>
+                                            <input type="date" name="date" value="{{ t.date|date:'Y-m-d' }}" class="w-full h-10 px-3 bg-[#f2f3ff] rounded-lg border border-[#c3c5d9]/20 text-sm">
+                                            <select name="type" class="w-full h-10 px-3 bg-[#f2f3ff] rounded-lg border border-[#c3c5d9]/20 text-sm">
+                                                <option value="income" {% if t.transaction_type == 'income' %}selected{% endif %}>Income</option>
+                                                <option value="expense" {% if t.transaction_type == 'expense' %}selected{% endif %}>Expense</option>
+                                            </select>
+                                            <textarea name="notes" rows="2" class="w-full px-3 py-2 bg-[#f2f3ff] rounded-lg border border-[#c3c5d9]/20 text-sm">{{ t.notes }}</textarea>
+                                        </div>
+                                        <button type="submit" class="mt-4 w-full py-2.5 bg-[#0043ce] text-white rounded-lg font-bold text-sm hover:bg-[#1e5af9] transition-all">Update Transaction</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="px-6 py-16 text-center">
+                        <div class="w-14 h-14 bg-[#e2e7ff] rounded-2xl flex items-center justify-center text-[#0043ce] mx-auto mb-4">
+                            <span class="material-symbols-outlined text-3xl">receipt_long</span>
+                        </div>
+                        <p class="text-sm text-[#737687] mb-1">Nothing here yet</p>
+                        <p class="text-xs text-[#737687] mb-4">Add what you earned or spent — even small amounts help you see the full picture.</p>
+                    </td></tr>
+                    {% endfor %}
                 </tbody>
             </table>
         </div>
+        {% if page_obj.has_other_pages %}
+        <div class="px-6 py-3 border-t border-[#c3c5d9]/20 flex items-center justify-between">
+            {% if page_obj.has_previous %}
+            <a href="{% querystring page=page_obj.previous_page_number %}" class="text-xs font-bold text-[#0043ce] hover:underline">← Previous</a>
+            {% else %}
+            <span></span>
+            {% endif %}
+            <span class="text-xs text-[#737687]">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+            <a href="{% querystring page=page_obj.next_page_number %}" class="text-xs font-bold text-[#0043ce] hover:underline">Next →</a>
+            {% else %}
+            <span></span>
+            {% endif %}
+        </div>
+        {% endif %}
     </div>
     <div class="col-span-12 xl:col-span-5 bg-[#e2e7ff]/30 rounded-xl border border-[#0043ce]/10 flex flex-col overflow-hidden">
         <div class="p-6 bg-white border-b border-[#c3c5d9]/20">
@@ -80,29 +201,39 @@
             </div>
         </div>
         <div class="flex-1 p-6 overflow-y-auto space-y-6">
-            <div class="bg-white rounded-xl border border-[#ba1a1a]/20 p-5 shadow-lg">
-                <div class="flex justify-between items-start mb-4">
-                    <span class="px-2 py-1 bg-[#ba1a1a]/10 text-[#ba1a1a] text-[10px] font-bold rounded uppercase">Active Discrepancy</span>
-                    <span class="text-[10px] text-[#737687]">ID: ERR-44122</span>
+            {% if discrepancies %}
+                {% for d in discrepancies %}
+                <div class="bg-white rounded-xl border border-[#ba1a1a]/20 p-5 shadow-lg">
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="px-2 py-1 bg-[#ba1a1a]/10 text-[#ba1a1a] text-[10px] font-bold rounded uppercase">Discrepancy #{{ forloop.counter }}</span>
+                        <span class="text-[10px] text-[#737687]">{{ d.date|date:"M d" }}</span>
+                    </div>
+                    <h4 class="text-xl font-bold mb-2">{{ d.vendor|truncatechars:35 }}</h4>
+                    <p class="text-sm text-[#434656] mb-4">Amount recorded: {{ d.amount|currency:currency_code }} · {{ d.get_transaction_type_display }}</p>
+                    <div class="grid grid-cols-2 gap-4 mb-4">
+                        <div class="p-3 bg-[#f2f3ff] rounded-lg"><p class="text-[10px] uppercase font-bold text-[#737687] mb-1">Ledger</p><p class="text-lg font-bold">{{ d.amount|currency:currency_code }}</p></div>
+                        <div class="p-3 bg-[#f2f3ff] rounded-lg"><p class="text-[10px] uppercase font-bold text-[#737687] mb-1">Bank</p><p class="text-lg font-bold text-[#ba1a1a]">{% if d.bank_amount %}{{ d.bank_amount|currency:currency_code }}{% else %}Not recorded{% endif %}</p></div>
+                    </div>
+                    <div class="p-3 bg-[#ffdad6]/30 rounded-lg border border-[#ba1a1a]/10">
+                        <p class="text-xs text-[#93000a] font-bold">{% if d.notes %}{{ d.notes }}{% else %}This transaction needs review — the values don't match your expected records.{% endif %}</p>
+                    </div>
                 </div>
-                <h4 class="text-2xl font-bold mb-2">Global Freight Logistics</h4>
-                <p class="text-sm text-[#434656] mb-6">Tax mismatch between ledger and bank statement (Delta: $122.40).</p>
-                <div class="grid grid-cols-2 gap-4 mb-6">
-                    <div class="p-3 bg-[#f2f3ff] rounded-lg"><p class="text-[10px] uppercase font-bold text-[#737687] mb-1">Ledger</p><p class="text-lg font-bold">{{ currency_symbol }}5,680.00</p></div>
-                    <div class="p-3 bg-[#f2f3ff] rounded-lg"><p class="text-[10px] uppercase font-bold text-[#737687] mb-1">Bank</p><p class="text-lg font-bold text-[#ba1a1a]">{{ currency_symbol }}5,557.60</p></div>
+                {% endfor %}
+            {% else %}
+            <div class="p-8 text-center">
+                <div class="w-14 h-14 bg-[#006e2f]/10 rounded-2xl flex items-center justify-center text-[#006e2f] mx-auto mb-4">
+                    <span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">verified</span>
                 </div>
-                <div class="space-y-3">
-                    <button class="w-full flex items-center justify-between p-3 bg-[#0043ce]/5 hover:bg-[#0043ce]/10 border border-[#0043ce]/20 rounded-lg"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[#0043ce]">edit_note</span><span class="text-sm font-bold text-[#0043ce]">Adjust Ledger to Match Bank</span></div></button>
-                    <button class="w-full flex items-center justify-between p-3 bg-white hover:bg-[#f2f3ff] border border-[#c3c5d9]/40 rounded-lg"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[#737687]">flag</span><span class="text-sm font-bold">Flag for Manual Review</span></div></button>
-                </div>
+                <h4 class="text-lg font-bold text-[#131b2e] mb-1">All Good</h4>
+                <p class="text-sm text-[#737687] mb-4">Everything matches. No issues in your records.</p>
             </div>
+            {% endif %}
+            {% if summary.matched_count > 0 %}
             <div class="p-5 bg-[#d3e4fe] rounded-xl">
                 <div class="flex items-center gap-2 mb-3"><span class="material-symbols-outlined text-[#0b1c30]">tips_and_updates</span><span class="text-xs font-bold text-[#0b1c30] uppercase tracking-wider">AI Insight</span></div>
-                <p class="text-sm text-[#38485d]">Similar discrepancies with this vendor in Feb and March. A regional surcharge not reflected in base purchase orders.</p>
+                <p class="text-sm text-[#38485d]">{{ summary.matched_count }} out of {{ summary.matched_count|add:summary.discrepancy_count }} transactions match. Run a <a href="{% url 'new_report' %}" class="text-[#0043ce] font-bold hover:underline">bank check</a> to catch anything you missed.</p>
             </div>
-            <div class="p-6 bg-white border-t border-[#c3c5d9]/20">
-                <button class="w-full py-3 bg-[#131b2e] text-white rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-[#434656] transition-all"><span class="material-symbols-outlined">verified</span>Batch Approve All Matches (130)</button>
-            </div>
+            {% endif %}
         </div>
     </div>
 </div>

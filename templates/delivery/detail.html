@@ -1,0 +1,299 @@
+﻿{% extends 'base.html' %}
+{% load currency_tags %}
+{% block title %}Delivery {{ delivery.tracking_number }} - finanTrace{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="mb-8">
+        <a href="{% url 'delivery_hub' %}" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#737687] hover:text-[#0043ce] transition-colors">
+            <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+            Back to Market
+        </a>
+    </div>
+
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm mb-6">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <p class="text-xs font-mono font-bold text-[#0043ce]">{{ delivery.tracking_number }}</p>
+                <h2 class="text-2xl md:text-[28px] font-bold text-[#131b2e] mt-1">{{ delivery.item_description }}</h2>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-full font-bold
+                {% if delivery.status == 'disputed' %}bg-[#ba1a1a]/10 text-[#ba1a1a]
+                {% elif delivery.status == 'open' %}bg-[#006e2f]/10 text-[#006e2f]
+                {% elif delivery.status == 'picked_up' %}bg-[#ffedd5] text-[#c2410c]
+                {% elif delivery.status == 'delivered' %}bg-[#0043ce]/10 text-[#0043ce]
+                {% else %}bg-[#f2f3ff] text-[#737687]{% endif %}">
+                {{ delivery.get_status_display }}
+            </span>
+        </div>
+
+        <div class="mt-6 space-y-3">
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20">
+                <span class="material-symbols-outlined text-[#0043ce]" style="font-variation-settings: 'FILL' 1;">trip_origin</span>
+                <div class="flex-1">
+                    <p class="text-xs font-bold text-[#737687] uppercase">Pickup doorway</p>
+                    <p class="text-sm font-bold">{{ delivery.pickup_address|default:delivery.pickup_area }}</p>
+                    {% if delivery.pickup_address %}
+                    <p class="text-xs text-[#737687]">Area: {{ delivery.pickup_area }}{% if delivery.pickup_state %} · {{ delivery.pickup_state }}{% endif %}</p>
+                    {% elif delivery.pickup_state %}
+                    <p class="text-xs px-1.5 py-0.5 inline-block rounded bg-[#0043ce]/10 text-[#0043ce] font-bold mt-0.5">{{ delivery.pickup_state }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20">
+                <span class="material-symbols-outlined text-[#006e2f]" style="font-variation-settings: 'FILL' 1;">location_on</span>
+                <div class="flex-1">
+                    <p class="text-xs font-bold text-[#737687] uppercase">Deliver to your door</p>
+                    <p class="text-sm font-bold">{{ delivery.dropoff_address|default:delivery.dropoff_area }}</p>
+                    {% if delivery.dropoff_address %}
+                    <p class="text-xs text-[#737687]">Area: {{ delivery.dropoff_area }}{% if delivery.dropoff_state %} · {{ delivery.dropoff_state }}{% endif %}</p>
+                    {% elif delivery.dropoff_state %}
+                    <p class="text-xs px-1.5 py-0.5 inline-block rounded bg-[#006e2f]/10 text-[#006e2f] font-bold mt-0.5">{{ delivery.dropoff_state }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 mt-6 text-sm">
+            <p class="text-lg font-bold text-[#0043ce]">{{ delivery.fee|currency }}</p>
+            {% if delivery.fee > 0 %}
+<span class="text-xs px-2.5 py-1 rounded-full font-bold inline-flex items-center gap-1
+                {% if delivery.payment_method == 'bank_transfer' and delivery.payment_status != 'released' %}bg-[#c2410c]/10 text-[#c2410c]
+                {% elif delivery.payment_status == 'held' %}bg-[#c2410c]/10 text-[#c2410c]
+                {% elif delivery.payment_status == 'released' %}bg-[#006e2f]/10 text-[#006e2f]
+                {% elif delivery.payment_status == 'refunded' %}bg-[#7c3aed]/10 text-[#7c3aed]
+                {% else %}bg-[#f2f3ff] text-[#737687]{% endif %}">
+                <span class="material-symbols-outlined text-[12px]">
+                    {% if delivery.payment_method == 'bank_transfer' and delivery.payment_status != 'released' %}account_balance_wallet
+                    {% elif delivery.payment_status == 'held' %}lock
+                    {% elif delivery.payment_status == 'released' %}savings
+                    {% elif delivery.payment_status == 'refunded' %}restore
+                    {% else %}payments{% endif %}
+                </span>
+                {% if delivery.payment_method == 'bank_transfer' and delivery.payment_status != 'released' %}{{ delivery.escrow_amount|currency }} due — pay by Bank Transfer once delivered
+                {% elif delivery.payment_status == 'released' %}{{ delivery.escrow_amount|currency }} paid to the rider{% if delivery.payment_method == 'bank_transfer' %} via Bank Transfer{% endif %}
+                {% elif delivery.payment_status == 'held' %}{{ delivery.escrow_amount|currency }} in escrow — paid to the rider on delivery
+                {% elif delivery.payment_status == 'refunded' %}{{ delivery.escrow_amount|currency }} refunded
+                {% else %}No payment attached{% endif %}
+            </span>
+            {% endif %}
+            <p class="text-xs text-[#737687]">Posted by {{ delivery.poster.username }} · {{ delivery.created_at|date:"M d, Y H:i" }}</p>
+            {% if delivery.rider %}
+            <p class="text-xs text-[#737687]">Rider: <span class="font-bold text-[#131b2e]">{{ delivery.rider.username }}</span>
+                {% if delivery.rider.profile.transport %}
+                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#006e2f]/10 text-[#006e2f] font-bold ml-1">
+                    <span class="material-symbols-outlined text-[11px]">
+                        {% if delivery.rider.profile.transport == 'bike' %}two_wheeler{% elif delivery.rider.profile.transport == 'bicycle' %}pedal_bike{% elif delivery.rider.profile.transport == 'car' %}directions_car{% else %}directions_walk{% endif %}
+                    </span>
+                    {{ delivery.rider.profile.get_transport_display }}
+                </span>
+                {% endif %}
+                <span class="text-[9px] text-[#737687] font-bold uppercase ml-1">Individual rider</span>
+            </p>
+            {% if delivery.rider != user %}
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{% url 'chat_room' delivery.rider.id %}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0043ce]/10 text-[#0043ce] font-bold text-xs hover:bg-[#0043ce]/20 transition-colors">
+                    <span class="material-symbols-outlined text-[14px]">forum</span>Message
+                </a>
+            </div>
+            {% endif %}
+            {% endif %}
+        </div>
+
+        {% if user == delivery.poster and delivery.status == 'awaiting_approval' %}
+        <div class="mt-6 p-4 rounded-xl bg-[#f2f3ff] border border-[#c3c5d9]/20">
+            <p class="text-xs font-bold text-[#131b2e] mb-2 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[14px] text-[#006e2f]">verified</span>
+                {% if money and money.bank_transfer %}Have you paid {{ money.escrow|currency }} by Bank Transfer? Approve to mark this delivery as paid by the rider.{% else %}The rider says they delivered — approve to release {{ money.escrow|currency }} to them ({{ money.fee|currency }} fee).{% endif %}
+            </p>
+            <div class="flex flex-wrap gap-2">
+                <form method="post" class="flex-1 min-w-[180px]" action="{% url 'delivery_hub' %}" onsubmit="return confirm('{% if money and money.bank_transfer %}Confirm you have made the Bank Transfer payment and approve this delivery?{% else %}Approve this delivery and release payment?{% endif %}')">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="delivery_approve">
+                    <input type="hidden" name="delivery_id" value="{{ delivery.id }}">
+                    <button type="submit" class="w-full py-2.5 bg-[#006e2f] text-white rounded-xl font-bold text-xs hover:bg-[#1b8a4a] transition-all">{% if money and money.bank_transfer %}Approve &amp; Mark Paid{% else %}Approve Delivery{% endif %}</button>
+                </form>
+                <form method="post" class="flex-1 min-w-[180px]" action="{% url 'delivery_hub' %}" onsubmit="var r=prompt('Tell us what went wrong — this is required so our team can review your dispute:');if(!r||!r.trim()){alert('Please give a reason for the dispute.');return false;}this.elements.dispute_reason.value=r.trim();return confirm('Raise a dispute? Your money stays safely in escrow until our team reviews it.');">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="delivery_reject">
+                    <input type="hidden" name="delivery_id" value="{{ delivery.id }}">
+                    <input type="hidden" name="dispute_reason" value="">
+                    <button type="submit" class="w-full py-2.5 bg-[#ba1a1a]/10 text-[#ba1a1a] rounded-xl font-bold text-xs hover:bg-[#ba1a1a]/20 transition-all">Raise Dispute</button>
+                </form>
+            </div>
+        </div>
+        {% elif delivery.status == 'disputed' %}
+        <div class="mt-6 p-4 rounded-xl bg-[#ba1a1a]/5 border border-[#ba1a1a]/30">
+            <p class="text-xs font-bold text-[#ba1a1a] mb-1 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[14px]">gavel</span>Dispute — under review
+            </p>
+            <p class="text-xs text-[#737687]">Our team is reviewing this delivery. The money stays safely in escrow until it is resolved, then it is either refunded to the poster (platform fee kept) or released to the rider.</p>
+            {% if delivery.dispute_reason %}
+            <p class="text-xs text-[#737687] mt-2"><span class="font-bold">Reason given:</span> {{ delivery.dispute_reason }}</p>
+            {% endif %}
+            {% if delivery.dispute_evidence %}
+            <p class="text-xs text-[#737687] mt-1"><span class="font-bold">Evidence:</span> {{ delivery.dispute_evidence }}</p>
+            {% endif %}
+        </div>
+        {% elif user == delivery.poster and delivery.status != 'delivered' and delivery.status != 'cancelled' and delivery.status != 'disputed' %}
+        <form method="post" class="mt-6" action="{% url 'delivery_hub' %}" onsubmit="return confirm('Cancel this delivery?{% if delivery.status == 'picked_up' %} The rider will be notified not to deliver.{% endif %}')">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="cancel">
+            <input type="hidden" name="delivery_id" value="{{ delivery.id }}">
+            <button type="submit" class="px-4 py-2 bg-[#ba1a1a]/10 text-[#ba1a1a] rounded-xl font-bold text-xs hover:bg-[#ba1a1a]/20 transition-all">Cancel Delivery</button>
+        </form>
+        {% elif user == delivery.rider and delivery.status == 'picked_up' %}
+        <form method="post" class="mt-6" action="{% url 'delivery_hub' %}" onsubmit="return confirm('Mark this delivery as delivered?')">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="mark_delivered">
+            <input type="hidden" name="delivery_id" value="{{ delivery.id }}">
+            <button type="submit" class="px-4 py-2 bg-[#006e2f] text-white rounded-xl font-bold text-xs hover:bg-[#1b8a4a] transition-all">Mark Delivered</button>
+        </form>
+        {% elif delivery.poster != user and delivery.status == 'open' %}
+        <form method="post" class="mt-6" action="{% url 'delivery_hub' %}">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="pick_up">
+            <input type="hidden" name="delivery_id" value="{{ delivery.id }}">
+            <button type="submit" class="px-4 py-2 bg-[#0043ce] text-white rounded-xl font-bold text-xs hover:bg-[#1e5af9] transition-all">Pick up &amp; deliver to the doorstep</button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if money %}
+    <div class="bg-white border border-[#0043ce]/20 rounded-2xl p-6 shadow-sm mb-6">
+        <div class="flex items-center gap-2 mb-4">
+            <span class="material-symbols-outlined text-[#0043ce]" style="font-variation-settings: 'FILL' 1;">account_balance</span>
+            <h3 class="text-lg font-bold">Where the money goes</h3>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#f2f3ff] text-[#737687] font-bold ml-auto">100% transparent</span>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="p-4 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20">
+                <p class="text-[10px] font-bold text-[#737687] uppercase">{% if money.bank_transfer %}Amount due{% else %}Delivery fee{% endif %}</p>
+                <p class="text-xl font-black text-[#0043ce] mt-1">{{ money.escrow|currency }}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20">
+                <p class="text-[10px] font-bold text-[#737687] uppercase">Platform fee</p>
+                <p class="text-xl font-black text-[#ba1a1a] mt-1">{{ money.fee|currency }}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20">
+                <p class="text-[10px] font-bold text-[#737687] uppercase">{% if user == delivery.rider %}You receive{% else %}Rider receives{% endif %}</p>
+                <p class="text-xl font-black text-[#006e2f] mt-1">{{ money.net|currency }}</p>
+            </div>
+        </div>
+<p class="text-xs text-[#737687] mt-4">
+            {% if money.bank_transfer and not money.released %}
+            <span class="material-symbols-outlined text-[12px] align-text-bottom">account_balance_wallet</span>
+            You chose Bank Transfer — nothing was held when this delivery was posted. Once it is delivered, transfer {{ money.escrow|currency }} to the account below and approve on this page to mark it paid. The {{ money.fee|currency }} platform fee is included, keeping {{ money.net|currency }} for the rider.
+            {% elif money.held %}
+            <span class="material-symbols-outlined text-[12px] align-text-bottom">lock</span>
+            {{ money.escrow|currency }} was held from the poster's wallet when this delivery was posted. The {{ money.fee|currency }} fee is only taken when the poster approves — the rider gets {{ money.net|currency }}.
+            {% elif money.released %}
+            <span class="material-symbols-outlined text-[12px] align-text-bottom">savings</span>
+            {% if money.bank_transfer %}The delivery was marked paid via Bank Transfer: {% endif %}{{ money.net|currency }} was paid to the rider and {{ money.fee|currency }} was the platform fee.
+            {% elif money.refunded %}
+            <span class="material-symbols-outlined text-[12px] align-text-bottom">restore</span>
+            This delivery did not complete, so the full {{ money.escrow|currency }} was refunded — no platform fee was charged.
+            {% else %}
+            This delivery was settled without escrow.
+            {% endif %}
+        </p>
+
+        {% if PAYOUT_ACCOUNT %}
+        <div class="mt-5 pt-4 border-t border-[#c3c5d9]/20">
+<p class="text-[10px] font-bold text-[#737687] uppercase flex items-center gap-1 mb-2">
+                <span class="material-symbols-outlined text-[12px]">account_balance</span>
+                {% if money.bank_transfer %}Send {{ money.escrow|currency }} to this account when the delivery is done{% else %}Payment after work is done — settle to this account{% endif %}
+            </p>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-3 p-3 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20 text-sm">
+                <div>
+                    <p class="text-[10px] font-bold text-[#737687] uppercase">Bank</p>
+                    <p class="font-bold text-[#131b2e]">{{ PAYOUT_ACCOUNT.bank_name }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold text-[#737687] uppercase">Account name</p>
+                    <p class="font-bold text-[#131b2e]">{{ PAYOUT_ACCOUNT.account_name }}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div>
+                        <p class="text-[10px] font-bold text-[#737687] uppercase">Account number</p>
+                        <p class="font-black text-[#0043ce] tracking-wider">{{ PAYOUT_ACCOUNT.account_number }}</p>
+                    </div>
+                    <button type="button" class="copy-bank-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0043ce]/10 text-[#0043ce] font-bold text-[11px] hover:bg-[#0043ce]/20 transition-colors" data-copy="{{ PAYOUT_ACCOUNT.account_number }}|{{ PAYOUT_ACCOUNT.account_name }}|{{ PAYOUT_ACCOUNT.bank_name }}">
+                        <span class="material-symbols-outlined text-[13px]">content_copy</span>Copy
+                    </button>
+                </div>
+            </div>
+<p class="text-[10px] text-[#737687] mt-2">
+                {% if money.bank_transfer %}Transfer {{ money.escrow|currency }} to the account above once the rider delivers, then press approve on this page to mark the delivery paid. The {{ money.fee|currency }} platform fee is included — the rider receives {{ money.net|currency }}.{% else %}When this job is approved, the {{ money.fee|currency }} platform fee is paid to the account above and the remaining {{ money.net|currency }} is paid out to the rider.{% endif %}
+            </p>
+        </div>
+        {% endif %}
+
+        {% if payout_target %}
+        <div class="mt-4 pt-4 border-t border-[#c3c5d9]/20">
+            <p class="text-[10px] font-bold text-[#737687] uppercase flex items-center gap-1 mb-2">
+                <span class="material-symbols-outlined text-[12px]">payments</span>
+                Pay out target — {% if user == delivery.rider %}your OPay account{% else %}{{ delivery.rider.username }}'s OPay account{% endif %}
+            </p>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-3 p-3 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20 text-sm">
+                <div>
+                    <p class="text-[10px] font-bold text-[#737687] uppercase">Bank</p>
+                    <p class="font-bold text-[#131b2e]">{{ payout_target.bank_name }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold text-[#737687] uppercase">Account name</p>
+                    <p class="font-bold text-[#131b2e]">{{ payout_target.account_name }}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div>
+                        <p class="text-[10px] font-bold text-[#737687] uppercase">Account number</p>
+                        <p class="font-black text-[#0043ce] tracking-wider">{{ payout_target.account_number }}</p>
+                    </div>
+                    <button type="button" class="copy-bank-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0043ce]/10 text-[#0043ce] font-bold text-[11px] hover:bg-[#0043ce]/20 transition-colors" data-copy="{{ payout_target.account_number }}|{{ payout_target.account_name }}|{{ payout_target.bank_name }}">
+                        <span class="material-symbols-outlined text-[13px]">content_copy</span>Copy
+                    </button>
+                </div>
+            </div>
+            <p class="text-[10px] text-[#737687] mt-2">{{ money.net|currency }} transfers out to this account when the job is approved.</p>
+        </div>
+        {% elif delivery.rider == user %}
+        <div class="mt-4 pt-4 border-t border-[#c3c5d9]/20">
+            <p class="text-[10px] font-bold text-[#737687] uppercase flex items-center gap-1 mb-1">
+                <span class="material-symbols-outlined text-[12px]">payments</span>Receive {{ money.net|currency }}
+            </p>
+            <p class="text-xs text-[#737687]">Add your OPay account so {{ money.net|currency }} can be paid out to you when the client approves.</p>
+            <a href="{% url 'wallet' %}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#006e2f]/10 text-[#006e2f] font-bold text-xs hover:bg-[#006e2f]/20 transition-colors mt-2">
+                <span class="material-symbols-outlined text-[13px]">payments</span>Add your payout account
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm">
+        <h3 class="text-lg font-bold flex items-center gap-2 mb-4">
+            <span class="material-symbols-outlined text-[#1e5af9]" style="font-variation-settings: 'FILL' 1;">timeline</span>
+            Tracking Timeline
+        </h3>
+        <div class="space-y-0">
+            {% for event in delivery.tracking_events.all %}
+            <div class="flex gap-3 relative pb-6 last:pb-0">
+                <div class="flex flex-col items-center shrink-0">
+                    <div class="w-3 h-3 rounded-full mt-1 {% if forloop.first %}bg-[#006e2f]{% else %}bg-[#c3c5d9]{% endif %}"></div>
+                    {% if not forloop.last %}<div class="w-px flex-1 bg-[#c3c5d9]"></div>{% endif %}
+                </div>
+                <div class="flex-1 min-w-0 pt-0.5">
+                    <p class="text-sm font-bold">{{ event.get_status_display }}</p>
+                    {% if event.note %}
+                    <p class="text-xs text-[#737687]">{{ event.note }}</p>
+                    {% endif %}
+                    <p class="text-[10px] text-[#737687] mt-0.5">{{ event.created_at|date:"M d, Y H:i" }}</p>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-sm text-[#737687] text-center py-4">No tracking events yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,11 @@
+{% load static %}
+{{ calls_ice|json_script:"call-ice" }}
+<style>
+    @keyframes finPulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(30,90,249,.4);} 50% { transform: scale(1.04); box-shadow: 0 0 0 14px rgba(30,90,249,0);} }
+</style>
+<div id="call-plugin" data-user-id="{{ user.id }}" aria-live="polite">
+    <div id="ring-overlay" class="hidden fixed inset-0 z-[2000] bg-black/70 flex items-end sm:items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-white rounded-2xl p-6 shadow-2xl text-center ring-1 ring-[#c3c5d9]/30"></div>
+    </div>
+    <div id="active-call-overlay" class="hidden fixed inset-0 z-[2000] bg-[#0b1220]/95 flex flex-col items-center justify-center gap-6 p-6"></div>
+</div>

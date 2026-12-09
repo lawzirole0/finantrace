@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+{% block title %}My Business - finanTrace{% endblock %}
+{% block content %}
+<div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div>
+        <h2 class="text-[32px] font-bold text-[#131b2e]">My Business</h2>
+        <p class="text-[#434656]">Share your business with the finanTrace community and connect with other entrepreneurs.</p>
+    </div>
+    <div class="flex gap-3">
+        <a href="{% url 'business_directory' %}" class="flex items-center gap-2 px-5 py-2.5 bg-white border border-[#c3c5d9]/30 text-[#131b2e] font-bold rounded-xl hover:bg-[#f2f3ff] transition-all">
+            <span class="material-symbols-outlined">groups</span>
+            Browse Network
+        </a>
+    </div>
+</div>
+
+<div class="grid grid-cols-12 gap-6">
+    <div class="col-span-12 lg:col-span-8">
+        <div class="bg-white rounded-xl border border-[#c3c5d9]/30 p-6 shadow-sm">
+            <h3 class="text-xl font-bold mb-6">{% if listing %}Edit Your Business{% else %}List Your Business{% endif %}</h3>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save">
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div class="col-span-2">
+                        <label class="text-sm font-bold text-[#131b2e] block mb-1.5">Business Name *</label>
+                        <input type="text" name="business_name" value="{{ listing.business_name|default:'' }}" placeholder="e.g. Chisom's Fashion Hub" class="w-full h-11 px-4 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm focus:border-[#0043ce] focus:ring-1 focus:ring-[#0043ce] outline-none" required>
+                    </div>
+                    <div>
+                        <label class="text-sm font-bold text-[#131b2e] block mb-1.5">Industry</label>
+                        <select name="industry" class="w-full h-11 px-4 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm focus:border-[#0043ce] focus:ring-1 focus:ring-[#0043ce] outline-none">
+                            {% for code, label in industry_choices %}
+                            <option value="{{ code }}" {% if listing and listing.industry == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-sm font-bold text-[#131b2e] block mb-1.5">Location</label>
+                        <input type="text" name="location" value="{{ listing.location|default:'' }}" placeholder="e.g. Lagos, Nigeria" class="w-full h-11 px-4 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm focus:border-[#0043ce] focus:ring-1 focus:ring-[#0043ce] outline-none">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="text-sm font-bold text-[#131b2e] block mb-1.5">Description</label>
+                        <textarea name="description" rows="4" placeholder="Tell the community about your business — what you do, who you serve, what makes you different..." class="w-full px-4 py-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm focus:border-[#0043ce] focus:ring-1 focus:ring-[#0043ce] outline-none">{{ listing.description|default:'' }}</textarea>
+                    </div>
+                    <div>
+                        <label class="text-sm font-bold text-[#131b2e] block mb-1.5">Phone</label>
+                        <input type="text" name="phone" value="{{ listing.phone|default:'' }}" placeholder="e.g. +234 801 234 5678" class="w-full h-11 px-4 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm focus:border-[#0043ce] focus:ring-1 focus:ring-[#0043ce] outline-none">
+                    </div>
+                    <div>
+                        <label class="text-sm font-bold text-[#131b2e] block mb-1.5">Email</label>
+                        <input type="email" name="email" value="{{ listing.email|default:'' }}" placeholder="business@example.com" class="w-full h-11 px-4 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm focus:border-[#0043ce] focus:ring-1 focus:ring-[#0043ce] outline-none">
+                    </div>
+                    <div>
+                        <label class="text-sm font-bold text-[#131b2e] block mb-1.5">Website</label>
+                        <input type="url" name="website" value="{{ listing.website|default:'' }}" placeholder="https://example.com" class="w-full h-11 px-4 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm focus:border-[#0043ce] focus:ring-1 focus:ring-[#0043ce] outline-none">
+                    </div>
+                    <div>
+                        <label class="text-sm font-bold text-[#131b2e] block mb-1.5">Logo URL</label>
+                        <input type="url" name="logo_url" value="{{ listing.logo_url|default:'' }}" placeholder="https://example.com/logo.png" class="w-full h-11 px-4 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm focus:border-[#0043ce] focus:ring-1 focus:ring-[#0043ce] outline-none">
+                    </div>
+                    <div class="col-span-2 mt-2 pt-4 border-t border-[#c3c5d9]/20">
+                        <h4 class="text-base font-bold mb-1">Messaging Platforms</h4>
+                        <p class="text-xs text-[#737687] mb-3">Link your socials to receive and reply to messages inside finanTrace.</p>
+                    </div>
+                    <div>
+                        <label class="text-sm font-bold text-[#131b2e] block mb-1.5">Instagram</label>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm text-[#737687]">@</span>
+                            <input type="text" name="instagram_handle" value="{{ listing.instagram_handle|default:'' }}" placeholder="username" class="flex-1 h-11 px-4 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm focus:border-[#0043ce] focus:ring-1 focus:ring-[#0043ce] outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-sm font-bold text-[#131b2e] block mb-1.5">WhatsApp</label>
+                        <input type="text" name="whatsapp_number" value="{{ listing.whatsapp_number|default:'' }}" placeholder="+2348012345678" class="w-full h-11 px-4 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm focus:border-[#0043ce] focus:ring-1 focus:ring-[#0043ce] outline-none">
+                    </div>
+                    <div>
+                        <label class="text-sm font-bold text-[#131b2e] block mb-1.5">TikTok</label>
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm text-[#737687]">@</span>
+                            <input type="text" name="tiktok_handle" value="{{ listing.tiktok_handle|default:'' }}" placeholder="username" class="flex-1 h-11 px-4 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm focus:border-[#0043ce] focus:ring-1 focus:ring-[#0043ce] outline-none">
+                        </div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 mt-6">
+                    <button type="submit" class="px-6 py-2.5 bg-[#0043ce] text-white rounded-xl font-bold text-sm hover:bg-[#1e5af9] transition-all shadow-sm flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[16px]">save</span>
+                        {% if listing %}Update Business{% else %}Create Listing{% endif %}
+                    </button>
+                    {% if listing %}
+                    <button type="submit" name="action" value="toggle_publish" class="px-6 py-2.5 rounded-xl font-bold text-sm border transition-all shadow-sm flex items-center gap-2 {% if listing.is_published %}bg-white border-[#ba1a1a]/30 text-[#ba1a1a] hover:bg-[#ffdad6]/30{% else %}bg-[#006e2f]/10 border-[#006e2f]/30 text-[#006e2f] hover:bg-[#006e2f]/20{% endif %}">
+                        <span class="material-symbols-outlined text-[16px]">{% if listing.is_published %}visibility_off{% else %}visibility{% endif %}</span>
+                        {% if listing.is_published %}Unpublish{% else %}Publish{% endif %}
+                    </button>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-span-12 lg:col-span-4 space-y-4">
+        <div class="bg-white border border-[#c3c5d9]/30 rounded-xl p-5 shadow-sm">
+            <h3 class="text-base font-bold mb-3">Stats</h3>
+            <div class="space-y-3">
+                <div class="flex items-center justify-between p-3 bg-[#f2f3ff] rounded-lg">
+                    <span class="text-sm text-[#737687]">Connections</span>
+                    <span class="text-lg font-bold text-[#0043ce]">{{ follower_count }}</span>
+                </div>
+                <div class="flex items-center justify-between p-3 bg-[#f2f3ff] rounded-lg">
+                    <span class="text-sm text-[#737687]">Following</span>
+                    <span class="text-lg font-bold text-[#0043ce]">{{ following_count }}</span>
+                </div>
+                <div class="flex items-center justify-between p-3 bg-[#f2f3ff] rounded-lg">
+                    <span class="text-sm text-[#737687]">Status</span>
+                    <span class="text-sm font-bold {% if listing and listing.is_published %}text-[#006e2f]{% else %}text-[#737687]{% endif %}">
+                        {% if listing and listing.is_published %}Published{% else %}Not Published{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+        <div class="bg-[#d3e4fe] rounded-xl p-5 border border-[#0043ce]/10">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="material-symbols-outlined text-[#435369]">tips_and_updates</span>
+                <span class="text-xs font-bold text-[#435369] uppercase tracking-wider">Why Share?</span>
+            </div>
+            <ul class="space-y-2 text-sm text-[#38485d]">
+                <li class="flex items-start gap-2">
+                    <span class="material-symbols-outlined text-[#0043ce] text-[16px] shrink-0 mt-0.5">check</span>
+                    Get discovered by potential customers and partners
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="material-symbols-outlined text-[#0043ce] text-[16px] shrink-0 mt-0.5">check</span>
+                    Connect with entrepreneurs in your industry
+                </li>
+                <li class="flex items-start gap-2">
+                    <span class="material-symbols-outlined text-[#0043ce] text-[16px] shrink-0 mt-0.5">check</span>
+                    Share your journey and learn from others
+                </li>
+            </ul>
+        </div>
+        <a href="{% url 'business_directory' %}" class="block w-full py-3 bg-[#131b2e] text-white rounded-xl font-bold text-center hover:bg-[#434656] transition-all">
+            <span class="material-symbols-outlined text-[16px] align-middle">groups</span>
+            Browse Community
+        </a>
+    </div>
+</div>
+{% endblock %}

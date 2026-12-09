@@ -1,9 +1,10 @@
 {% extends 'base.html' %}
 {% load currency_tags %}
+{% load lang_tags %}
 {% block title %}Settings - finanTrace{% endblock %}
 {% block content %}
 <div class="mb-8">
-    <h2 class="text-[32px] font-bold text-[#131b2e]">Settings</h2>
+        <h2 class="text-2xl md:text-[32px] font-bold text-[#131b2e]">Settings</h2>
     <p class="text-[#434656] mt-2">Manage your profile, profession, and account.</p>
 </div>
 {% if messages %}
@@ -19,26 +20,125 @@
 <div class="max-w-2xl space-y-8">
     <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-8">
         <h3 class="text-xl font-bold mb-6">Profile</h3>
-        <div class="space-y-5">
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_profile">
             <div>
                 <label class="text-sm font-medium text-[#131b2e] block mb-2">Username</label>
-                <input type="text" value="{{ user.username }}" class="w-full h-12 px-4 bg-[#f2f3ff] rounded-xl border-none focus:ring-2 focus:ring-[#0043ce]/20 text-sm">
+                <input type="text" name="username" value="{{ user.username }}" class="w-full h-12 px-4 bg-[#f2f3ff] rounded-xl border-none focus:ring-2 focus:ring-[#0043ce]/20 text-sm">
             </div>
             <div>
                 <label class="text-sm font-medium text-[#131b2e] block mb-2">Email</label>
-                <input type="email" value="{{ user.email }}" class="w-full h-12 px-4 bg-[#f2f3ff] rounded-xl border-none focus:ring-2 focus:ring-[#0043ce]/20 text-sm">
+                <input type="email" name="email" value="{{ user.email }}" class="w-full h-12 px-4 bg-[#f2f3ff] rounded-xl border-none focus:ring-2 focus:ring-[#0043ce]/20 text-sm">
             </div>
             <div>
-                <label class="text-sm font-medium text-[#131b2e] block mb-2">Profession</label>
-                <input type="text" value="{{ user_profession|title|default:'Not set' }}" class="w-full h-12 px-4 bg-[#f2f3ff] rounded-xl border-none text-sm" readonly>
+                <label class="text-sm font-medium text-[#131b2e] block mb-2">Phone number</label>
+                <input type="tel" name="phone" value="{{ phone|default:'' }}" placeholder="e.g. 0803 123 4567" class="w-full h-12 px-4 bg-[#f2f3ff] rounded-xl border-none focus:ring-2 focus:ring-[#0043ce]/20 text-sm">
+                <p class="text-xs text-[#737687] mt-1">Used for admin and account verification only — contact always happens in the in-app chat.</p>
             </div>
-            <button class="px-6 py-3 bg-[#0043ce] text-white rounded-xl font-bold hover:bg-[#1e5af9] transition-all shadow-md">Save Changes</button>
+            <div>
+                <label class="text-sm font-medium text-[#131b2e] block mb-2">How you'll deliver (rider)</label>
+                <select name="transport" class="w-full h-12 px-4 rounded-xl border border-[#c3c5d9] focus:ring-[#0043ce] focus:border-[#0043ce] text-sm">
+                    <option value="">Pick your ride (optional)</option>
+                    {% for code, label in transport_choices %}
+                    <option value="{{ code }}" {% if transport == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <p class="text-xs text-[#737687] mt-1">Shown on your rider card so clients know what to expect when you pick up and deliver to their doorstep.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="text-sm font-medium text-[#131b2e] block mb-2">I'm joining as</label>
+                    <select name="role" class="w-full h-12 px-4 rounded-xl border border-[#c3c5d9] focus:ring-[#0043ce] focus:border-[#0043ce] text-sm">
+                        {% for code, label in role_choices %}
+                        <option value="{{ code }}" {% if role == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-[#131b2e] block mb-2">Profession</label>
+                    <select name="profession" class="w-full h-12 px-4 rounded-xl border border-[#c3c5d9] focus:ring-[#0043ce] focus:border-[#0043ce] text-sm">
+                        {% for code, label in profession_choices %}
+                        <option value="{{ code }}" {% if user_profession == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div>
+                <label class="text-sm font-medium text-[#131b2e] block mb-2">Country</label>
+                <select name="country" class="w-full h-12 px-4 rounded-xl border border-[#c3c5d9] focus:ring-[#0043ce] focus:border-[#0043ce] text-sm">
+                    <option value="">Select your country</option>
+                    {% for code, label in country_choices %}
+                    <option value="{{ code }}" {% if country == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <p class="text-xs text-[#737687] mt-1">Picks your money automatically — change it and your naira, dollar or other currency follows.</p>
+            </div>
+            <div>
+                <label class="text-sm font-medium text-[#131b2e] block mb-2">Home State (Nigeria)</label>
+                <select name="state" id="home_state" class="w-full h-12 px-4 rounded-xl border border-[#c3c5d9] focus:ring-[#0043ce] focus:border-[#0043ce] text-sm">
+                    <option value="">Select your state</option>
+                    {% for code, label in state_choices %}
+                    <option value="{{ code }}" {% if state == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <p class="text-xs text-[#737687] mt-1">Used so clients and workers can find each other by state in the Market.</p>
+            </div>
+            <div>
+                <label class="text-sm font-medium text-[#131b2e] block mb-2">Home Area (Town)</label>
+                <select name="area" id="home_area" data-current="{{ area }}" class="w-full h-12 px-4 rounded-xl border border-[#c3c5d9] focus:ring-[#0043ce] focus:border-[#0043ce] text-sm">
+                    <option value="">Select your area</option>
+                </select>
+                <p class="text-xs text-[#737687] mt-1">Your town within your state, so clients and workers can see where you're located.</p>
+            </div>
+            <div>
+                <label class="text-sm font-medium text-[#131b2e] block mb-2">Years of experience</label>
+                <input type="number" name="years_of_experience" value="{{ years_of_experience|default_if_none:'' }}" min="0" max="100" placeholder="e.g. 5" class="w-full h-12 px-4 bg-[#f2f3ff] rounded-xl border-none focus:ring-2 focus:ring-[#0043ce]/20 text-sm">
+                <p class="text-xs text-[#737687] mt-1">How many years you've been doing this work. Shown on your worker profile.</p>
+            </div>
+            <div>
+                <label class="text-sm font-medium text-[#131b2e] block mb-2">Short bio</label>
+                <textarea name="bio" rows="3" placeholder="Short intro about you and your work" class="w-full px-4 py-3 bg-[#f2f3ff] rounded-xl border-none focus:ring-2 focus:ring-[#0043ce]/20 text-sm">{{ bio|default:'' }}</textarea>
+                <p class="text-xs text-[#737687] mt-1">Shown on your worker profile so clients know who they're hiring.</p>
+            </div>
+            <button type="submit" class="px-6 py-3 bg-[#0043ce] text-white rounded-xl font-bold hover:bg-[#1e5af9] transition-all shadow-md">Save Changes</button>
+        </form>
+    </div>
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-8">
+        <h3 class="text-xl font-bold mb-6">My Map Location</h3>
+        <p class="text-sm text-[#434656] mb-4">So clients and workers can see you on the market map at your exact spot, not just your state.</p>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <button type="button" id="set-my-location" class="px-6 py-3 bg-[#0043ce] text-white rounded-xl font-bold hover:bg-[#1e5af9] transition-all shadow-md">Set My Location</button>
+            <div id="location-status" class="text-sm {% if latitude and longitude %}text-[#006e2f] font-semibold{% else %}text-[#737687]{% endif %}">
+                {% if latitude and longitude %}<span class="material-symbols-outlined align-middle text-base">location_on</span> Location set — you can be seen on the map.{% else %}No location saved yet — set it so clients and workers can find you on the map.{% endif %}
+            </div>
         </div>
+        {% if latitude and longitude %}
+        <p class="text-xs text-[#737687] mt-3">Saved coordinates: {{ latitude|floatformat:5 }}, {{ longitude|floatformat:5 }}</p>
+        {% endif %}
+    </div>
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-8">
+        <h3 class="text-xl font-bold mb-6">Business Type</h3>
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_business_type">
+            <label class="text-sm font-medium text-[#131b2e] block mb-2">{% tr "How you dey run your hustle" "How do you run your business" %}</label>
+            <div class="flex items-center gap-2 flex-wrap">
+                {% for code, label in business_type_choices %}
+                <button name="business_type" value="{{ code }}" class="min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0043ce] {% if business_type == code %}bg-[#0043ce] text-white shadow-sm{% else %}bg-white text-[#434656] border-2 border-[#c3c5d9]/30 hover:bg-[#e2e7ff] hover:border-[#0043ce]/30{% endif %}" aria-pressed="{% if business_type == code %}true{% else %}false{% endif %}">
+                    {{ label }}
+                </button>
+                {% endfor %}
+            </div>
+            <p class="text-xs text-[#737687]">Your Tax & Fees calculator uses this to compute your taxes and fees. <a href="{% url 'tax_calculator' %}" class="text-[#0043ce] font-bold hover:underline">See your numbers →</a></p>
+            <button type="submit" class="px-6 py-3 bg-[#0043ce] text-white rounded-xl font-bold hover:bg-[#1e5af9] transition-all shadow-md">Update Business Type</button>
+        </form>
     </div>
     <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-8">
         <h3 class="text-xl font-bold mb-6">Currency</h3>
         <form method="POST" class="space-y-4">
             {% csrf_token %}
+            <input type="hidden" name="action" value="update_currency">
             <label class="text-sm font-medium text-[#131b2e] block mb-2">Preferred Currency</label>
             <select name="currency" class="w-full h-12 px-4 rounded-xl border border-[#c3c5d9] focus:ring-[#0043ce] focus:border-[#0043ce] text-sm">
                 {% for code, label in currency_choices %}
@@ -50,21 +150,109 @@
         </form>
     </div>
     <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-8">
+        <h3 class="text-xl font-bold mb-6">{% tr "Language" "Language" %}</h3>
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_language">
+            <label class="text-sm font-medium text-[#131b2e] block mb-2">{% tr "Which one you wan talk?" "Which language do you want?" %}</label>
+            <div class="flex items-center gap-2 flex-wrap">
+                {% for code, label in language_choices %}
+                <button name="language" value="{{ code }}" class="min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0043ce] {% if language == code %}bg-[#0043ce] text-white shadow-sm{% else %}bg-white text-[#434656] border-2 border-[#c3c5d9]/30 hover:bg-[#e2e7ff] hover:border-[#0043ce]/30{% endif %}" aria-pressed="{% if language == code %}true{% else %}false{% endif %}">
+                    {{ label }}
+                </button>
+                {% endfor %}
+            </div>
+            <p class="text-xs text-[#737687]">{% tr "Pick Pidgin make the app talk simple Naija English. Pick English for standard text." "Pick Pidgin for everyday Naija English text, or English for standard text." %}</p>
+            <button type="submit" class="px-6 py-3 bg-[#0043ce] text-white rounded-xl font-bold hover:bg-[#1e5af9] transition-all shadow-md">{% tr "Save Language" "Save Language" %}</button>
+        </form>
+    </div>
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-8">
         <h3 class="text-xl font-bold mb-6">Subscription</h3>
             <div class="flex items-center justify-between p-4 bg-[#f2f3ff] rounded-xl mb-4">
                 <div><p class="font-bold">Current Plan</p><p class="text-xs text-[#737687]">Free Trial ({{ trial_uses_remaining|default:'3' }}/3 uses remaining)</p></div>
-                <a href="/pricing/" class="px-4 py-2 bg-[#0043ce] text-white rounded-lg text-sm font-bold hover:bg-[#1e5af9] transition-all">Upgrade</a>
+                <a href="{% url 'payments_pricing' %}" class="px-4 py-2 bg-[#0043ce] text-white rounded-lg text-sm font-bold hover:bg-[#1e5af9] transition-all">Upgrade</a>
             </div>
     </div>
     <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-8">
         <h3 class="text-xl font-bold mb-6">Device</h3>
         <div class="p-4 bg-[#f2f3ff] rounded-xl">
             <div class="flex items-center justify-between">
-                <div><p class="font-bold">This Device</p><p class="text-xs text-[#737687]">ID: FT-{{ user.id }}-{{ user.username|length }}A7B</p><p class="text-xs text-[#737687]">Device: {{ user.profile.device_id|default:'Not registered' }}</p></div>
+                <div><p class="font-bold">This Device</p><p class="text-xs text-[#737687]">Device: {{ user.profile.device_id|default:'Not registered' }}</p></div>
                 <span class="text-[#006e2f] text-xs font-bold bg-[#006e2f]/10 px-2 py-1 rounded-full">Active</span>
             </div>
         </div>
         <p class="text-xs text-[#737687] mt-3">One device per account. Contact support to change devices.</p>
     </div>
 </div>
+{% endblock %}
+{% block scripts %}
+{{ state_areas|json_script:"state-areas" }}
+<script>
+(function () {
+    var map = JSON.parse(document.getElementById('state-areas').textContent);
+    function fill(areaId, state) {
+        var sel = document.getElementById(areaId);
+        var current = sel.dataset.current || '';
+        sel.innerHTML = '<option value="">Select your area</option>';
+        (map[state] || []).forEach(function (a) {
+            var o = document.createElement('option');
+            o.value = a;
+            o.textContent = a;
+            if (a === current) o.selected = true;
+            sel.appendChild(o);
+        });
+        if (current) sel.value = current;
+        delete sel.dataset.current;
+    }
+    var st = document.getElementById('home_state');
+    if (st) {
+        st.addEventListener('change', function () { fill('home_area', st.value); });
+        if (st.value) fill('home_area', st.value);
+    }
+    var locBtn = document.getElementById('set-my-location');
+    var locStatus = document.getElementById('location-status');
+    function setLocationStatus(text, ok) {
+        if (!locStatus) return;
+        locStatus.textContent = text;
+        locStatus.className = 'text-sm ' + (ok ? 'text-[#006e2f] font-semibold' : 'text-[#ba1a1a]');
+    }
+    function saveMyLocation(lat, lng) {
+        var meta = document.querySelector('meta[name="csrf-token"]');
+        var token = (meta && meta.content) || (document.cookie.match(/(?:^|; )csrftoken=([^;]+)/) || [])[1] || '';
+        var body = new FormData();
+        body.append('lat', lat.toFixed(6));
+        body.append('lng', lng.toFixed(6));
+        return fetch('{% url "save_location" %}', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': token },
+            body: body,
+            credentials: 'same-origin'
+        });
+    }
+    if (locBtn) {
+        locBtn.addEventListener('click', function () {
+            if (!navigator.geolocation) { setLocationStatus('Location is not supported on this device.', false); return; }
+            locBtn.disabled = true;
+            setLocationStatus('Getting your location\u2026', true);
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                saveMyLocation(pos.coords.latitude, pos.coords.longitude).then(function (r) {
+                    if (r.ok) {
+                        setLocationStatus('Location set \u2014 clients and workers can now see you on the map.', true);
+                        locBtn.disabled = false;
+                    } else {
+                        setLocationStatus('Could not save your location. Try again.', false);
+                        locBtn.disabled = false;
+                    }
+                }).catch(function () {
+                    setLocationStatus('Could not save your location. Try again.', false);
+                    locBtn.disabled = false;
+                });
+            }, function () {
+                setLocationStatus('Could not get your location. Allow location access in your browser.', false);
+                locBtn.disabled = false;
+            });
+        });
+    }
+})();
+</script>
 {% endblock %}

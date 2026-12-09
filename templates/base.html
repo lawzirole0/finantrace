@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta name="csrf-token" content="{{ csrf_token }}">
 <title>{% block title %}finanTrace{% endblock %} | Business Co-pilot</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+{% load static %}
+<link href="{% static 'css/tailwind.css' %}" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <style>
@@ -15,22 +17,95 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
     .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(8px); border: 1px solid #e2e8f0; }
     .sidebar-active { box-shadow: inset 4px 0 0 0 #0043ce; }
-    .roadmap-line { background: repeating-linear-gradient(to bottom, transparent, transparent 10px, #cbd5e1 10px, #cbd5e1 20px); }
-    .idea-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 24px; }
+    .idea-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 24px; }
+    *:focus-visible { outline: 2px solid #0043ce; outline-offset: 2px; border-radius: 4px; }
+    *:focus:not(:focus-visible) { outline: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0; }
 </style>
 </head>
 <body class="overflow-x-hidden">
 {% if user.is_authenticated %}
+<div id="sidebar-overlay" class="hidden fixed inset-0 bg-black/40 z-40 lg:hidden"></div>
 {% include 'global/sidebar.html' %}
 {% include 'global/topbar.html' %}
-<main class="ml-64 pt-24 pb-12 px-[40px] min-h-screen">
+<main class="ml-0 lg:ml-64 pt-24 pb-12 px-4 md:px-6 lg:px-[40px] min-h-screen">
     <div class="max-w-[1440px] mx-auto">
+    {% if user.is_authenticated and not user.profile.email_verified %}
+    <div class="flex items-start gap-3 p-4 mb-5 rounded-xl bg-[#fff8e1] border border-[#f0c33c]/30" role="alert">
+        <span class="material-symbols-outlined text-[#b26a00] flex-shrink-0" aria-hidden="true">mark_email_unread</span>
+        <div class="flex-1">
+            <p class="text-sm font-bold text-[#7a4a00]">Verify your email to keep your account safe.</p>
+            <p class="text-xs text-[#7a4a00]/80 mt-0.5">We sent a confirmation link to <span class="font-bold">{{ user.email }}</span>. Can't find it?</p>
+            <a href="{% url 'resend_verification' %}" class="inline-block mt-2 text-xs font-bold text-[#0043ce] hover:underline">Resend verification link</a>
+        </div>
+    </div>
+    {% endif %}
     {% block content %}{% endblock %}
     </div>
 </main>
+{% include 'calls/overlay.html' %}
 {% else %}
 {% block standalone %}{% endblock %}
 {% endif %}
+{% if messages %}
+<div class="fixed top-20 left-4 right-4 sm:left-auto sm:max-w-sm z-50 flex flex-col gap-2 max-w-full" aria-live="polite" aria-atomic="true">
+    {% for message in messages %}
+    <div class="flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border transition-all animate-slide-in
+        {% if message.tags == 'error' %}bg-[#ffdad6] border-[#ba1a1a]/20 text-[#ba1a1a]
+        {% elif message.tags == 'warning' %}bg-[#fef3c7] border-[#d97706]/20 text-[#92400e]
+        {% elif message.tags == 'info' %}bg-[#eff6ff] border-[#2563eb]/20 text-[#1e40af]
+        {% else %}bg-[#f0fdf4] border-[#006e2f]/20 text-[#006e2f]{% endif %}" role="alert">
+        <span class="material-symbols-outlined text-[18px] flex-shrink-0" aria-hidden="true">
+            {% if message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% elif message.tags == 'info' %}info{% else %}check_circle{% endif %}
+        </span>
+        <p class="text-sm font-bold flex-1">{{ message }}</p>
+        <button onclick="this.parentElement.remove()" class="p-1 rounded-lg hover:bg-black/5 transition-all flex-shrink-0" aria-label="Dismiss message">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+        </button>
+    </div>
+    {% endfor %}
+</div>
+<style>
+    @keyframes slideIn { from { opacity: 0; transform: translateX(100%); } to { opacity: 1; transform: translateX(0); } }
+    .animate-slide-in { animation: slideIn 0.3s ease-out; }
+    /* Prevent double form submission */
+    form[data-disable-once] button[type="submit"] { cursor: pointer; }
+    form[data-disable-once].submitting button[type="submit"] { opacity: 0.6; pointer-events: none; }
+</style>
+<script>
+document.querySelectorAll('form').forEach(function(f) {
+    f.setAttribute('data-disable-once', '');
+    f.addEventListener('submit', function() {
+        this.classList.add('submitting');
+    });
+});
+</script>
+{% endif %}
+{% load static %}<script src="{% static 'js/main.js' %}"></script>
+{% if user.is_authenticated %}<script src="{% static 'js/calls.js' %}"></script>{% endif %}
+<script>
+(function () {
+    function flash(msg) {
+        var b = document.createElement('div');
+        b.textContent = msg;
+        b.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:3000;background:#131b2e;color:#fff;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.2);';
+        document.body.appendChild(b);
+        setTimeout(function () { b.remove(); }, 1600);
+    }
+    document.querySelectorAll('.copy-bank-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var parts = (btn.getAttribute('data-copy') || '').split('|');
+            var txt = 'Account name: ' + (parts[1] || '') + '\nBank: ' + (parts[2] || '') + '\nAccount number: ' + (parts[0] || '');
+            function done(fail) { flash(fail ? 'Could not copy — hold to copy manually' : 'Account details copied'); }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).then(function () { done(false); }, function () { done(true); });
+            } else { done(true); }
+            var icon = btn.querySelector('.material-symbols-outlined');
+            if (icon) { icon.textContent = 'check'; setTimeout(function () { icon.textContent = 'content_copy'; }, 1600); }
+        });
+    });
+})();
+</script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

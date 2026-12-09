@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+{% block title %}My Ideas - finanTrace{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h2 class="text-2xl md:text-[32px] font-bold text-[#131b2e]">My Ideas Notepad</h2>
+            <p class="text-sm text-[#737687] mt-1">Write down your ideas. The app will analyze and help you accomplish them.</p>
+        </div>
+    </div>
+
+    <form method="post" class="bg-white border border-[#c3c5d9]/30 rounded-xl p-6 shadow-sm mb-8">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create">
+        <div class="mb-4">
+            <label class="text-sm font-bold text-[#131b2e] block mb-1.5">Idea Title</label>
+            <input type="text" name="title" placeholder="e.g., Poultry Farming Business" class="w-full h-11 px-4 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm focus:border-[#0043ce] focus:ring-1 focus:ring-[#0043ce] outline-none" required>
+        </div>
+        <div class="mb-4">
+            <label class="text-sm font-bold text-[#131b2e] block mb-1.5">Describe Your Idea</label>
+            <textarea name="description" rows="4" placeholder="Tell the app about your idea — what problem it solves, who it serves, how it works..." class="w-full px-4 py-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm focus:border-[#0043ce] focus:ring-1 focus:ring-[#0043ce] outline-none"></textarea>
+        </div>
+        <button type="submit" class="px-6 py-2.5 bg-[#0043ce] text-white rounded-xl font-bold text-sm hover:bg-[#1e5af9] transition-all shadow-sm flex items-center gap-2">
+            <span class="material-symbols-outlined text-[16px]">edit_note</span>
+            Save to Notepad
+        </button>
+    </form>
+
+    {% if ideas %}
+    <div class="space-y-3">
+        {% for idea in ideas %}
+        <a href="{% url 'idea_notepad_detail' idea.id %}" class="block bg-white border border-[#c3c5d9]/30 rounded-xl p-5 shadow-sm hover:shadow-md hover:border-[#0043ce]/30 transition-all group">
+            <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-xl bg-[#0043ce]/10 flex items-center justify-center text-[#0043ce] shrink-0 group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">{% if idea.is_analyzed %}auto_awesome{% else %}lightbulb{% endif %}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h3 class="text-base font-bold text-[#131b2e]">{{ idea.title }}</h3>
+                        {% if idea.is_analyzed %}
+                        <span class="text-[10px] bg-[#006e2f]/10 text-[#006e2f] font-bold px-2 py-0.5 rounded-full">Analyzed</span>
+                        {% else %}
+                        <span class="text-[10px] bg-[#f2f3ff] text-[#737687] font-bold px-2 py-0.5 rounded-full">Draft</span>
+                        {% endif %}
+                        {% if idea.status != 'idea' %}
+                        <span class="text-[10px] bg-[#0043ce]/10 text-[#0043ce] font-bold px-2 py-0.5 rounded-full">{{ idea.get_status_display }}</span>
+                        {% endif %}
+                    </div>
+                    {% if idea.description %}
+                    <p class="text-sm text-[#434656] mt-1 line-clamp-2">{{ idea.description }}</p>
+                    {% endif %}
+                    {% if idea.target_budget > 0 %}
+                    <div class="mt-2">
+                        <div class="flex items-center gap-2 mb-1">
+                            <div class="flex-1 h-2 bg-[#f2f3ff] rounded-full overflow-hidden">
+                                <div class="h-full bg-gradient-to-r from-[#0043ce] to-[#1e5af9] rounded-full" style="width: {{ idea.savings_progress }}%"></div>
+                            </div>
+                            <span class="text-[11px] font-bold text-[#0043ce]">{{ idea.savings_progress }}%</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-[11px] text-[#737687]">
+                            <span>{{ idea.amount_saved|currency }} / {{ idea.target_budget|currency }}</span>
+                            {% if idea.launch_date %}
+                            <span class="flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[10px]">calendar_today</span>
+                                {{ idea.launch_date|date:"M d, Y" }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="flex items-center gap-3 mt-2 text-xs text-[#737687]">
+                        <span>{{ idea.created_at|date:"M d, Y" }}</span>
+                        {% if idea.reminders.count > 0 %}
+                        <span class="flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[12px]">alarm</span>
+                            {{ idea.reminders.count }} reminder{{ idea.reminders.count|pluralize }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                <span class="material-symbols-outlined text-[#737687] group-hover:text-[#0043ce] transition-colors">chevron_right</span>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-16 bg-white rounded-xl border border-[#c3c5d9]/20">
+        <div class="w-16 h-16 bg-[#f2f3ff] rounded-2xl flex items-center justify-center text-[#0043ce] mx-auto mb-4">
+            <span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+        </div>
+        <h3 class="text-lg font-bold text-[#131b2e] mb-1">No ideas yet</h3>
+        <p class="text-sm text-[#737687] mb-4">Your notepad is empty. Write down your first business idea above.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

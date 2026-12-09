@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Manage Subscription - finanTrace{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <h2 class="text-[32px] font-bold text-[#131b2e] mb-2">Manage Subscription</h2>
+    <p class="text-sm text-[#737687] mb-8">View and manage your current plan.</p>
+
+    <div class="bg-white rounded-2xl border border-[#c3c5d9]/30 p-6 mb-6">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <p class="text-xs text-[#737687] uppercase tracking-wider font-bold mb-1">Current Plan</p>
+                <p class="text-2xl font-bold text-[#131b2e]">{{ current_plan_info.name }}</p>
+            </div>
+            <span class="px-4 py-1.5 rounded-full text-sm font-bold
+                {% if current_plan == 'free' %}bg-[#737687]/10 text-[#737687]
+                {% elif current_plan == 'startup' %}bg-[#0043ce]/10 text-[#0043ce]
+                {% else %}bg-[#131b2e]/10 text-[#131b2e]{% endif %}">
+                {{ current_plan|title }}
+            </span>
+        </div>
+
+        <p class="text-sm text-[#737687]">{{ current_plan_info.price }}</p>
+
+        {% if subscription.renews_at %}
+        <p class="text-sm text-[#737687] mt-1">Next renewal: <span class="font-bold text-[#131b2e]">{{ subscription.renews_at|date:"M d, Y" }}</span></p>
+        {% endif %}
+    </div>
+
+    {% if current_plan != 'free' %}
+    <div class="bg-white rounded-2xl border border-[#c3c5d9]/30 p-6 mb-6">
+        <h3 class="text-lg font-bold text-[#131b2e] mb-3">Plan Features</h3>
+        <ul class="space-y-2 mb-6">
+            {% for feature in current_plan_info.features %}
+            <li class="flex items-center gap-2 text-sm text-[#434656]">
+                <span class="material-symbols-outlined text-[#006e2f] text-[16px]">check_circle</span>
+                {{ feature }}
+            </li>
+            {% endfor %}
+        </ul>
+
+        <div class="border-t border-[#c3c5d9]/20 pt-4">
+            <p class="text-sm text-[#737687] mb-3">Need to cancel? You'll lose access to paid features at the end of your billing period.</p>
+            <form method="post" action="{% url 'cancel_subscription' %}" onsubmit="return confirm('Are you sure you want to cancel your subscription?')">
+                {% csrf_token %}
+                <button type="submit" class="px-6 py-2.5 border border-[#ba1a1a]/30 text-[#ba1a1a] rounded-xl font-bold text-sm hover:bg-[#ffdad6]/30 transition-all">
+                    Cancel Subscription
+                </button>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="bg-[#f2f3ff] rounded-2xl p-6 text-center">
+        <p class="text-[#434656] mb-4">You're on the Free plan. Upgrade to unlock all features.</p>
+        <a href="{% url 'payments_pricing' %}" class="px-8 py-3 bg-[#0043ce] text-white rounded-xl font-bold hover:bg-[#1e5af9] transition-all shadow-md inline-block">
+            View Plans
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

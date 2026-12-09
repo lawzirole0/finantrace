@@ -1,0 +1,587 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+{% block title %}People Near You - finanTrace{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-3">
+        <div>
+            <h2 class="text-2xl md:text-[32px] font-bold text-[#131b2e]">People Near You</h2>
+            <p class="text-sm text-[#737687] mt-1">Real people around you for work — order, message, and track everything right here in the app. No phone numbers needed.</p>
+        </div>
+        <a href="{% url 'delivery_hub' %}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#131b2e] text-white rounded-xl font-bold text-xs hover:bg-[#434656] transition-all">
+            <span class="material-symbols-outlined text-[16px]">storefront</span>
+            Market
+        </a>
+    </div>
+
+    <div class="mb-6 p-4 rounded-2xl bg-gradient-to-r from-[#f4f9f6] to-[#f2f6ff] border border-[#c3c5d9]/30">
+        <p class="text-xs font-bold text-[#131b2e] mb-3 flex items-center gap-1.5"><span class="material-symbols-outlined text-[15px] text-[#006e2f]">help</span>How to request a job:</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="flex items-start gap-2">
+                <span class="w-6 h-6 rounded-full bg-[#006e2f] text-white text-[11px] font-bold flex items-center justify-center shrink-0">1</span>
+                <div>
+                    <p class="text-[11px] font-bold text-[#131b2e]">Tap "Order now"</p>
+                    <p class="text-[10px] text-[#737687]">Pick a worker and tap the green <b>Order now</b> button on their card.</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-2">
+                <span class="w-6 h-6 rounded-full bg-[#0043ce] text-white text-[11px] font-bold flex items-center justify-center shrink-0">2</span>
+                <div>
+                    <p class="text-[11px] font-bold text-[#131b2e]">Fill the short form</p>
+                    <p class="text-[10px] text-[#737687]">Say what you need, add a budget and where. The money is held safely in escrow — the worker only gets paid when you approve the work.</p>
+                </div>
+            </div>
+            <div class="flex items-start gap-2">
+                <span class="w-6 h-6 rounded-full bg-[#ba1a1a] text-white text-[11px] font-bold flex items-center justify-center shrink-0">3</span>
+                <div>
+                    <p class="text-[11px] font-bold text-[#131b2e]">Track or cancel anytime</p>
+                    <p class="text-[10px] text-[#737687]">Open <b>Orders</b> to follow progress. To stop a job, tap <b>Cancel Order</b> — escrow is refunded to your wallet.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-4 shadow-sm mb-6">
+        <form method="get" class="flex flex-wrap items-end gap-3">
+            <div>
+                <label for="near_state" class="block text-[10px] font-bold text-[#737687] uppercase tracking-wide mb-1">State</label>
+                <select id="near_state" name="state" class="h-10 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                    <option value="">All states</option>
+                    {% for code, label in state_choices %}
+                    <option value="{{ code }}" {% if code == selected_state %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="near_area" class="block text-[10px] font-bold text-[#737687] uppercase tracking-wide mb-1">Area</label>
+                <select id="near_area" name="area" class="h-10 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs {% if not selected_state %}opacity-50{% endif %}" {% if not selected_state %}disabled{% endif %}>
+                    <option value="">{% if selected_state %}All areas{% else %}Pick a state first{% endif %}</option>
+                    {% for a in areas %}
+                    <option value="{{ a }}" {% if a == selected_area %}selected{% endif %}>{{ a }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="near_role" class="block text-[10px] font-bold text-[#737687] uppercase tracking-wide mb-1">Who</label>
+                <select id="near_role" name="role" class="h-10 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                    <option value="" {% if not selected_role %}selected{% endif %}>Everyone</option>
+                    <option value="worker" {% if selected_role == 'worker' %}selected{% endif %}>Workers</option>
+                    <option value="client" {% if selected_role == 'client' %}selected{% endif %}>Clients</option>
+                </select>
+            </div>
+            <div>
+                <label for="near_category" class="block text-[10px] font-bold text-[#737687] uppercase tracking-wide mb-1">Service</label>
+                <select id="near_category" name="category" class="h-10 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                    <option value="" {% if not selected_category %}selected{% endif %}>Any service</option>
+                    {% for code, label in categories %}
+                    <option value="{{ code }}" {% if code == selected_category %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="h-10 px-5 bg-[#0043ce] text-white rounded-xl font-bold text-xs hover:bg-[#1e5af9] transition-all">Show people</button>
+            <button type="button" id="use-my-location" class="h-10 inline-flex items-center gap-1.5 px-5 bg-[#006e2f] text-white rounded-xl font-bold text-xs hover:bg-[#1b8a4a] transition-all">
+                <span class="material-symbols-outlined text-[14px]">my_location</span>Use my location
+            </button>
+            {% if selected_area or selected_state or selected_role or selected_category %}
+            <a href="{% url 'people_near' %}" class="h-10 inline-flex items-center text-[#737687] hover:text-[#ba1a1a] text-xs font-bold">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="relative bg-white border border-[#c3c5d9]/30 rounded-2xl overflow-hidden shadow-sm mb-6">
+        <div id="near-map" class="w-full" style="height:320px;"></div>
+        <div class="absolute top-3 left-3 z-[1000] bg-white/95 rounded-xl shadow px-3 py-2 text-[10px] font-bold text-[#131b2e] flex items-center gap-3">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#006e2f]"></span> Online now</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#0043ce]"></span> Available</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#c3c5d9]"></span> Client</span>
+        </div>
+    </div>
+    <div id="order-status" class="hidden mb-4 p-4 rounded-2xl border shadow-sm"></div>
+    <p id="near-loc-status" class="text-[10px] text-[#737687] mt-2 mb-6 flex items-center gap-1">
+        <span class="material-symbols-outlined text-[12px]">info</span>
+        {% if geo %}Showing people around your current location — online people first, then sorted by distance to you.{% else %}Pins use your home area. Tap “Use my location” to sort by where you are right now.{% endif %}
+    </p>
+
+    {% if people %}
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        {% for p in people %}
+        <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-5 shadow-sm flex flex-col">
+            <div class="flex items-start gap-3">
+                <a href="{% url 'worker_profile' p.user.id %}" class="w-11 h-11 rounded-xl bg-[#1e5af9]/10 text-[#1e5af9] flex items-center justify-center text-lg font-bold shrink-0 hover:bg-[#1e5af9]/20 transition-colors">{{ p.user.username|first|upper }}</a>
+                <div class="flex-1 min-w-0">
+                    <a href="{% url 'worker_profile' p.user.id %}" class="text-sm font-bold text-[#131b2e] hover:text-[#0043ce] truncate block">{{ p.user.username }}</a>
+                    <span class="text-[10px] px-2 py-0.5 rounded font-bold
+                        {% if p.role == 'worker' %}bg-[#006e2f]/10 text-[#006e2f]
+                        {% elif p.role == 'client' %}bg-[#0043ce]/10 text-[#0043ce]
+                        {% else %}bg-[#7c3aed]/10 text-[#7c3aed]{% endif %}">
+                        {% if p.role == 'worker' %}Worker{% elif p.role == 'client' %}Client{% else %}Worker &amp; Client{% endif %}
+                    </span>
+                    {% if p.available_now %}<span class="text-[10px] px-2 py-0.5 rounded bg-[#006e2f] text-white font-bold shrink-0">Online now</span>{% endif %}
+                </div>
+                {% if my_state and p.state == my_state %}
+                <span class="text-[10px] px-2 py-0.5 rounded bg-[#c2410c]/10 text-[#c2410c] font-bold shrink-0">{% if my_area and p.area == my_area %}Your area{% else %}Your state{% endif %}</span>
+                {% endif %}
+            </div>
+
+            {% if p.bio %}
+            <p class="text-xs text-[#737687] mt-3 line-clamp-2">{{ p.bio }}</p>
+            {% endif %}
+
+            {% if p.skills %}
+            <div class="mt-3">
+                <p class="text-[10px] font-bold uppercase tracking-wide text-[#737687] mb-1.5">Skills &amp; services</p>
+                <div class="flex flex-wrap gap-1.5">
+                    {% for s in p.skills %}
+                    <a href="{% url 'worker_profile' p.user.id %}" class="inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded-lg bg-[#0043ce]/10 text-[#0043ce] font-bold hover:bg-[#0043ce]/20 transition-colors">
+                        <span class="material-symbols-outlined text-[13px]">workspaces</span>
+                        {{ s.category|capfirst }} · {{ s.title }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="mt-4 space-y-2 text-xs">
+                {% if p.state %}
+                <p class="flex items-center gap-2 text-[#131b2e]">
+                    <span class="material-symbols-outlined text-[16px] text-[#0043ce]">location_on</span>
+                    <span class="font-bold">{% if p.area %}{{ p.area }}, {% endif %}{{ p.state }}</span>
+                    {% if p.dist_km is not None %}
+                    <span class="ml-auto text-[10px] px-2 py-0.5 rounded-full bg-[#f2f3ff] text-[#737687] font-bold">{{ p.dist_km|floatformat:1 }} km away</span>
+                    {% endif %}
+                </p>
+                {% if p.min_wage %}
+                <p class="flex items-center gap-2 text-[#131b2e]">
+                    <span class="material-symbols-outlined text-[16px] text-[#006e2f]">payments</span>
+                    <span class="font-bold">{{ p.min_wage|currency }}</span>
+                    <span class="text-[#737687]">min wage/mo</span>
+                </p>
+                {% endif %}
+                {% endif %}
+                </div>
+
+            <div class="mt-4 pt-3 border-t border-[#c3c5d9]/20 flex items-center gap-4 text-[10px] text-[#737687]">
+                <span>{{ p.skill_count }} skill{{ p.skill_count|pluralize }}</span>
+                {% if p.years_of_experience %}<span>{{ p.years_of_experience }} yrs exp</span>{% endif %}
+                <span class="flex items-center gap-1 ml-auto">
+                    {% if p.avg %}
+                    <span class="flex items-center gap-0.5">
+                        {% for i in "12345" %}
+                        <span class="material-symbols-outlined text-[13px] {% if i|add:0 <= p.rating_fill %}text-amber-500{% else %}text-[#c3c5d9]{% endif %}" style="font-variation-settings: 'FILL' {% if i|add:0 <= p.rating_fill %}1{% else %}0{% endif %};">star</span>
+                        {% endfor %}
+                    </span>
+                    <span class="font-bold text-[#131b2e]">{{ p.avg|floatformat:1 }}</span>
+                    <span>({{ p.cnt }})</span>
+                    {% else %}
+                    <span class="italic">No ratings</span>
+                    {% endif %}
+                </span>
+            </div>
+
+            {% if p.user.id != request.user.id and p.role != 'client' %}
+            <div class="mt-4 grid grid-cols-2 gap-2">
+                <a href="{% url 'chat_room' p.user.id %}" class="inline-flex items-center justify-center gap-2 py-2 bg-[#0043ce] text-white rounded-xl font-bold text-xs hover:bg-[#1e5af9] transition-all">
+                    <span class="material-symbols-outlined text-[16px]">forum</span>
+                    Message
+                </a>
+                {% if p.top_skill %}
+                <details class="relative">
+                    <summary class="inline-flex items-center justify-center gap-2 w-full py-2 bg-[#006e2f] text-white rounded-xl font-bold text-xs hover:bg-[#1b8a4a] transition-all cursor-pointer">
+                        <span class="material-symbols-outlined text-[16px]">handshake</span>
+                        Order now
+                    </summary>
+                    <div class="absolute right-0 top-full mt-2 w-72 p-3 bg-white rounded-xl shadow-lg border border-[#c3c5d9]/30 z-20">
+                        <p class="service-note text-[10px] font-bold text-[#737687] mb-2">Order from <span class="text-[#131b2e]">{{ p.user.username }}</span></p>
+                        <form method="post" action="{% url 'delivery_hub' %}" class="ajax-order space-y-2" data-worker="{{ p.user.username }}">
+                            {% csrf_token %}
+                            <input type="hidden" name="section" value="hire">
+                            <input type="hidden" name="tab" value="browse">
+                            <label class="block text-[9px] font-bold text-[#737687] uppercase tracking-wide mb-1">Choose service</label>
+                            <select name="listing_id" class="service-pick w-full h-9 px-2 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs" required>
+                                {% for s in p.skills %}
+                                <option value="{{ s.id }}" {% if forloop.first %}selected{% endif %}>{{ s.category|capfirst }} — {{ s.title }} · {{ s.charge|currency }}</option>
+                                {% endfor %}
+                            </select>
+                            <input type="hidden" name="client_lat" value="">
+                            <input type="hidden" name="client_lng" value="">
+                            <input type="text" name="item" placeholder="What do you need? e.g. 2 kaftans" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs" required>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" name="quantity" placeholder="Quantity" min="1" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                                <input type="number" name="budget" placeholder="Budget (₦)" min="0" step="0.01" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="date" name="when_needed" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                                <input type="text" name="where" placeholder="Where? e.g. {% if p.area %}{{ p.area }}{% else %}{{ p.state }}{% endif %}" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                            </div>
+                            <select name="state" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                                <option value="{{ p.top_skill.state }}">{{ p.top_skill.state|default:"State (defaults to worker's state)" }}</option>
+                                {% for code, label in state_choices %}
+                                {% if code != p.top_skill.state %}<option value="{{ code }}">{{ label }}</option>{% endif %}
+                                {% endfor %}
+                            </select>
+                            <textarea name="details" rows="2" placeholder="Extra details — style, colour, instructions (optional)" class="w-full px-3 py-2 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs"></textarea>
+                            <div class="flex gap-2 text-[9px] font-bold">
+                                <label class="flex-1 flex items-center gap-1 px-2 py-1.5 rounded-lg border border-[#c3c5d9]/30 bg-[#fafafa] text-[#737687] cursor-pointer">
+                                    <input type="radio" name="payment_method" value="escrow" checked class="accent-[#006e2f]"> In-app escrow
+                                </label>
+                                <label class="flex-1 flex items-center gap-1 px-2 py-1.5 rounded-lg border border-[#c3c5d9]/30 bg-[#fafafa] text-[#737687] cursor-pointer">
+                                    <input type="radio" name="payment_method" value="flutterwave" class="accent-[#7c3aed]"> Flutterwave
+                                </label>
+                                <label class="flex-1 flex items-center gap-1 px-2 py-1.5 rounded-lg border border-[#c3c5d9]/30 bg-[#fafafa] text-[#737687] cursor-pointer">
+                                    <input type="radio" name="payment_method" value="bank_transfer" class="accent-[#0043ce]"> Bank transfer
+                                </label>
+                            </div>
+                            <label class="flex items-center gap-1.5 text-[10px] font-bold text-[#737687] cursor-pointer">
+                                <input type="checkbox" name="is_gift" value="1" class="gift-toggle accent-[#f59e0b]"> This is for someone else
+                            </label>
+                            <div class="gift-fields space-y-2 hidden">
+                                <input type="text" name="recipient_name" placeholder="Loved one's name (e.g. Mama Ada)" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="tel" name="recipient_phone" placeholder="Their phone (e.g. 0803 000 0000)" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                                    <input type="text" name="recipient_relation" placeholder="Relationship (e.g. my mum)" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                                </div>
+                                <input type="text" name="recipient_address" placeholder="Where are they? e.g. Ikeja, Lagos" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                            </div>
+                            <p class="text-[9px] text-[#737687] leading-tight">Escrow needs wallet funds now. Flutterwave = pay by card/transfer/USSD. Bank transfer = settle to our account after the work is done.</p>
+                            {% if p.available_now %}<p class="text-[9px] font-bold text-[#006e2f] flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">bolt</span> Online now — likely to accept fast</p>{% endif %}
+                            <button type="submit" class="w-full py-2 bg-[#006e2f] text-white rounded-xl font-bold text-xs hover:bg-[#1b8a4a] transition-all">Send order request</button>
+                            <p class="text-[9px] text-[#737687] text-center">Changed your mind? You can cancel in <b>Orders</b> and get your money back.</p>
+                        </form>
+                    </div>
+                </details>
+                {% else %}
+                <details class="relative">
+                    <summary class="inline-flex items-center justify-center gap-2 w-full py-2 bg-[#006e2f] text-white rounded-xl font-bold text-xs hover:bg-[#1b8a4a] transition-all cursor-pointer">
+                        <span class="material-symbols-outlined text-[16px]">handshake</span>
+                        {% if p.state %}Request service{% else %}Order now{% endif %}
+                    </summary>
+                    <div class="absolute right-0 top-full mt-2 w-72 p-3 bg-white rounded-xl shadow-lg border border-[#c3c5d9]/30 z-20">
+                        {% if p.state %}
+                        <p class="text-[10px] font-bold text-[#737687] mb-2">Request from <span class="text-[#131b2e]">{{ p.user.username }}</span>{% if p.area %} — {{ p.area }}{% endif %}, {{ p.state }}</p>
+                        <form method="post" action="{% url 'delivery_hub' %}" class="space-y-2">
+                            {% csrf_token %}
+                            <input type="hidden" name="section" value="skill_call_post">
+                            <input type="hidden" name="tab" value="browse">
+                            <input type="hidden" name="client_lat" value="">
+                            <input type="hidden" name="client_lng" value="">
+                            <input type="text" name="title" placeholder="What's the job? e.g. Braids" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs" required>
+                            <select name="category" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                                {% for code, label in categories %}
+                                <option value="{{ code }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="number" name="budget" placeholder="Budget (₦)" min="0" step="0.01" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                                <input type="text" name="area" placeholder="Where? e.g. {% if p.area %}{{ p.area }}{% else %}{{ p.state }}{% endif %}" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                            </div>
+                            <input type="hidden" name="state" value="{{ p.state }}">
+                            <textarea name="details" rows="2" placeholder="Extra details — style, colour, instructions" class="w-full px-3 py-2 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs"></textarea>
+                            <button type="submit" class="w-full py-2 bg-[#006e2f] text-white rounded-xl font-bold text-xs hover:bg-[#1b8a4a] transition-all">Send request</button>
+                        </form>
+                        <p class="mt-2 text-[9px] text-[#737687]">This posts a job for {{ p.state }} workers — {{ p.user.username }} will be notified to claim it.</p>
+                        {% else %}
+                        <p class="text-[10px] text-[#737687]">This person hasn't set a location yet. Message them to arrange your order.</p>
+                        {% endif %}
+                    </div>
+                </details>
+                {% endif %}
+            </div>
+            {% else %}
+            <a href="{% url 'chat_room' p.user.id %}" class="mt-4 inline-flex items-center justify-center gap-2 w-full py-2 bg-[#0043ce] text-white rounded-xl font-bold text-xs hover:bg-[#1e5af9] transition-all">
+                <span class="material-symbols-outlined text-[16px]">forum</span>
+                Message
+            </a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% if page_obj.has_other_pages %}
+    <nav class="flex items-center justify-center gap-3 mt-8">
+        {% if page_obj.has_previous %}
+        <a href="{% querystring page=page_obj.previous_page_number %}" class="px-4 py-2 bg-white border border-[#c3c5d9]/30 rounded-xl text-xs font-bold text-[#131b2e] hover:bg-[#c3c5d9]/10 transition-colors">Previous</a>
+        {% endif %}
+        <span class="text-xs font-bold text-[#737687]">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="{% querystring page=page_obj.next_page_number %}" class="px-4 py-2 bg-white border border-[#c3c5d9]/30 rounded-xl text-xs font-bold text-[#131b2e] hover:bg-[#c3c5d9]/10 transition-colors">Next</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-10 text-center">
+        <span class="material-symbols-outlined text-[40px] text-[#c3c5d9]">person_search</span>
+        <p class="text-sm font-bold text-[#131b2e] mt-3">No people found here yet</p>
+        <p class="text-xs text-[#737687] mt-1">{% if selected_state or selected_area %}Try a wider area or another state.{% else %}People with a home location will show up here. Set yours in Settings so people can find you.{% endif %}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+{{ state_areas|json_script:"state-areas" }}
+{{ map_center|json_script:"map-center" }}
+{{ map_items|json_script:"map-items" }}
+<script>
+(function () {
+    /* Toggle the "for someone else" fields. */
+    document.querySelectorAll('.gift-toggle').forEach(function (toggle) {
+        toggle.addEventListener('change', function () {
+            var wrapper = toggle.closest('form').querySelector('.gift-fields');
+            if (wrapper) wrapper.classList.toggle('hidden', !toggle.checked);
+        });
+    });
+    /* Keep the "Order from" note in sync with the chosen service. */
+    document.querySelectorAll('select.service-pick').forEach(function (sel) {
+        sel.addEventListener('change', function () {
+            var opt = sel.options[sel.selectedIndex];
+            var note = sel.closest('form').querySelector('.service-note');
+            if (note && opt) {
+                note.innerHTML = 'Order from <span class="text-[#131b2e]">' +
+                    (sel.closest('form').dataset.worker || '') + '</span> — <b>' + esc(opt.textContent) + '</b>';
+            }
+        });
+    });
+    function esc(txt) {
+        var d = document.createElement('div');
+        d.textContent = txt;
+        return d.innerHTML;
+    }
+    function csrfToken() {
+        var meta = document.querySelector('meta[name="csrf-token"]');
+        var m = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
+        return (meta && meta.content) || (m && m[1]) || '';
+    }
+
+    var orderStatus = document.getElementById('order-status');
+    function showStatus(kind, html) {
+        if (!orderStatus) return;
+        if (kind === 'ok') {
+            orderStatus.className = 'mb-4 p-4 rounded-2xl border border-[#006e2f]/30 bg-[#f0fdf4] shadow-sm';
+            orderStatus.innerHTML = '<div class="flex items-start gap-2">' +
+                '<span class="material-symbols-outlined text-[18px] text-[#006e2f]" style="font-variation-settings:\'FILL\' 1;">check_circle</span>' +
+                '<div class="flex-1 text-xs text-[#131b2e]">' + html + '</div></div>';
+        } else {
+            orderStatus.className = 'mb-4 p-4 rounded-2xl border border-[#ba1a1a]/30 bg-[#ffdad6]/40 shadow-sm';
+            orderStatus.innerHTML = '<div class="flex items-start gap-2">' +
+                '<span class="material-symbols-outlined text-[18px] text-[#ba1a1a]">error</span>' +
+                '<div class="flex-1 text-xs text-[#131b2e]">' + html + '</div></div>';
+        }
+        orderStatus.classList.remove('hidden');
+        orderStatus.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function hideStatus() {
+        if (orderStatus) { orderStatus.classList.add('hidden'); orderStatus.innerHTML = ''; }
+    }
+    function setButtonDone(btn) {
+        if (!btn) return;
+        btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">check</span> Requested';
+        btn.classList.remove('bg-[#006e2f]', 'hover:bg-[#1b8a4a]');
+        btn.classList.add('bg-[#006e2f]/15', 'text-[#006e2f]', 'cursor-default', 'opacity-80');
+        btn.disabled = true;
+        btn.style.pointerEvents = 'none';
+    }
+    function cancelOrder(hireId, btn) {
+        if (!confirm('Cancel this order? The worker will be notified and your escrow will be refunded.')) return;
+        var body = new FormData();
+        body.append('section', 'order_cancel');
+        body.append('tab', 'browse');
+        body.append('hire_id', hireId);
+        fetch('{% url "delivery_hub" %}', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrfToken(), 'X-Requested-With': 'XMLHttpRequest' },
+            body: body,
+            credentials: 'same-origin'
+        }).then(function (res) { return res.json(); }).then(function (data) {
+            if (data.ok) {
+                showStatus('ok', '<b>Order cancelled.</b> ' + data.message.replace(/\.\s*$/, '') + '.');
+            } else {
+                showStatus('error', data.message || 'Could not cancel the order.');
+            }
+        }).catch(function () { showStatus('error', 'Could not reach the server. Try again.'); });
+    }
+    window.cancelOrder = cancelOrder;
+    document.querySelectorAll('form.ajax-order').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var btn = form.querySelector('button[type="submit"]');
+            if (!btn || btn.disabled) return;
+            btn.disabled = true;
+            var body = new FormData(form);
+            fetch(form.action, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrfToken(), 'X-Requested-With': 'XMLHttpRequest' },
+                body: body,
+                credentials: 'same-origin'
+            }).then(function (res) { return res.json(); }).then(function (data) {
+                if (data.ok && data.order_id) {
+                    setButtonDone(btn);
+                    var worker = form.dataset.worker || '';
+                    var trackUrl = '/delivery/orders/' + data.order_id + '/';
+                    showStatus('ok',
+                        '<b>Order sent to ' + worker + '!</b> ' + data.message.replace(/\.\s*$/, '') +
+                        '<div class="flex items-center gap-2 mt-2">' +
+                        '<a href="' + trackUrl + '" class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#0043ce] text-white rounded-lg text-[10px] font-bold hover:bg-[#1e5af9]">' +
+                        '<span class="material-symbols-outlined text-[13px]">location_on</span> Track order</a>' +
+                        '<button type="button" onclick="cancelOrder(' + data.order_id + ')" class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#ba1a1a] text-white rounded-lg text-[10px] font-bold hover:bg-[#d32f2f]">' +
+                        '<span class="material-symbols-outlined text-[13px]">close</span> Cancel order</button>' +
+                        '<a href="/delivery/orders/" class="inline-flex items-center gap-1 px-3 py-1.5 bg-[#f2f3ff] text-[#434656] rounded-lg text-[10px] font-bold">All orders</a>' +
+                        '</div>');
+                } else if (data.ok) {
+                    setButtonDone(btn);
+                    showStatus('ok', '<b>' + worker + ' got your order.</b> ' + data.message);
+                } else {
+                    btn.disabled = false;
+                    showStatus('error', data.message || 'Order could not be sent. Try again.');
+                }
+            }).catch(function () {
+                btn.disabled = false;
+                showStatus('error', 'Could not reach the server. Check your internet and try again.');
+            });
+        });
+    });
+    var geoBtn = document.getElementById('use-my-location');
+    if (geoBtn && !navigator.geolocation) geoBtn.style.display = 'none';
+    if (geoBtn) {
+        geoBtn.addEventListener('click', function () {
+            if (!navigator.geolocation) { alert('Location is not supported on this device.'); return; }
+            geoBtn.disabled = true;
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                var lat = pos.coords.latitude;
+                var lng = pos.coords.longitude;
+                var body = new FormData();
+                body.append('lat', lat.toFixed(6));
+                body.append('lng', lng.toFixed(6));
+                fetch('{% url "save_location" %}', {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': csrfToken() },
+                    body: body,
+                    credentials: 'same-origin'
+                }).then(function (res) {
+                    var p = new URLSearchParams(window.location.search);
+                    p.set('lat', lat.toFixed(5));
+                    p.set('lng', lng.toFixed(5));
+                    p.set('near', '1');
+                    p.delete('page');
+                    window.location.href = p.toString() ? window.location.pathname + '?' + p.toString() : window.location.pathname;
+                }).catch(function () { geoBtn.disabled = false; alert('Could not save your location. Try again.'); });
+            }, function () {
+                geoBtn.disabled = false;
+                alert('Could not get your location. Allow location access in your browser.');
+            }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 });
+        });
+    }
+})();
+</script>
+{% load static %}
+<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script>
+(function () {
+    var maparea = document.getElementById('near-map');
+    if (!maparea || typeof L === 'undefined') return;
+    var centers = JSON.parse(document.getElementById('map-center').textContent || '[9.0579,7.4951]');
+    if (!Array.isArray(centers) || centers.length !== 2) centers = [9.0579, 7.4951];
+    var map = L.map('near-map', { attributionControl: true, scrollWheelZoom: false }).setView([centers[0], centers[1]], 9);
+    var PROVIDERS = [
+        {
+            url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+            attr: '&copy; <a href="https://www.esri.com">Esri</a> &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors'
+        },
+        {
+            url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+            attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd'
+        },
+        {
+            url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            attr: '&copy; Esri &copy; Maxar &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors'
+        },
+        {
+            url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        },
+        {
+            url: 'https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
+            attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://openstreetmap.fr">OSMF</a>'
+        }
+    ];
+    function buildTileLayer(i) {
+        if (i >= PROVIDERS.length) return null;
+        var p = PROVIDERS[i];
+        var opts = { maxZoom: 18, attribution: p.attr };
+        if (p.subdomains) opts.subdomains = p.subdomains;
+        return L.tileLayer(p.url, opts);
+    }
+    function tileBlockedNotice() {
+        var el = document.getElementById('near-map');
+        if (!el) return;
+        var n = document.createElement('div');
+        n.style.cssText = 'position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:1000;background:#fff;border:1px solid #c3c5d9;border-radius:10px;font-size:11px;font-weight:700;color:#ba1a1a;padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.1);';
+        n.textContent = 'Map tiles are blocked on this network or browser — refresh or try a different browser.';
+        el.appendChild(n);
+    }
+    function addResilientTiles(m) {
+        var idx = 0;
+        (function activate() {
+            var layer = buildTileLayer(idx);
+            if (!layer) {
+                tileBlockedNotice();
+                return;
+            }
+            var switched = false;
+            layer.on('tileerror', function () {
+                if (switched) return;
+                switched = true;
+                setTimeout(function () {
+                    m.removeLayer(layer);
+                    idx += 1;
+                    activate();
+                }, 300);
+            });
+            layer.addTo(m);
+        })();
+    }
+    addResilientTiles(map);
+    if (centers[0] !== 9.0579 || centers[1] !== 7.4951) {
+        L.circleMarker([centers[0], centers[1]], {
+            radius: 8, color: '#0043ce', weight: 2, fillColor: '#0043ce', fillOpacity: 0.15,
+        }).addTo(map).bindPopup('<b>You</b><br>Your home location');
+    }
+    var items = JSON.parse(document.getElementById('map-items').textContent || '[]');
+    items.forEach(function (it) {
+        if (!it.lat || !it.lng) return;
+        var online = it.amount === 'Online';
+        var color = online ? '#006e2f' : (it.kind === 'person' ? '#0043ce' : '#7c3aed');
+        var badge = online ? '<span style="background:#006e2f;color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;">● Online now</span><br>' : '';
+        var html = '<b>' + it.title + '</b><br>' + badge + it.sub +
+            '<br><a href="' + it.url + '" style="color:#0043ce;font-weight:700;">View profile</a>';
+        L.marker([it.lat, it.lng], {
+            icon: L.divIcon({
+                className: '',
+                html: '<span style="display:block;width:14px;height:14px;border-radius:50%;background:' + color + ';border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.3);"></span>',
+                iconSize: [14, 14], iconAnchor: [7, 7],
+            }),
+        }).addTo(map).bindPopup(html, { minWidth: 160 });
+    });
+    var bounds = [];
+    items.forEach(function (it) { if (it.lat && it.lng) bounds.push([it.lat, it.lng]); });
+    if (bounds.length) map.fitBounds(bounds, { padding: [30, 30], maxZoom: 11 });
+    var st = document.getElementById('near_state');
+    var area = document.getElementById('near_area');
+    if (!st || !area) return;
+    var allAreas = JSON.parse(document.getElementById('state-areas').textContent);
+    var current = area.value;
+    function fill() {
+        area.innerHTML = '<option value="">All areas</option>';
+        (allAreas[st.value] || []).forEach(function (a) {
+            var o = document.createElement('option');
+            o.value = a;
+            o.textContent = a;
+            area.appendChild(o);
+        });
+        if (current) area.value = current;
+        area.disabled = !st.value;
+    }
+    st.addEventListener('change', function () { current = ''; fill(); });
+    fill();
+})();
+</script>
+{% endblock %}

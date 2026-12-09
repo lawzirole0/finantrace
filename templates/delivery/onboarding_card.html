@@ -1,0 +1,50 @@
+{% load i18n %}
+<div class="mb-6 rounded-2xl border border-[#c3c5d9]/30 bg-gradient-to-r from-[#f4f9f6] via-white to-[#f2f6ff] p-5 shadow-sm">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+        <div class="flex-1">
+            <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-xl bg-[#006e2f]/10 flex items-center justify-center text-[#006e2f]">
+                    <span class="material-symbols-outlined text-[22px]">rocket_launch</span>
+                </span>
+                <div>
+                    <h3 class="font-bold text-[#131b2e]">
+                        {% if onboarding.complete %}You're all set! 🎉{% else %}Getting you started{% endif %}
+                    </h3>
+                    <p class="text-xs text-[#737687]">
+                        {% if onboarding.complete %}
+                        Your profile is ready to work and earn. Keep going!
+                        {% else %}
+                        {{ onboarding.done }} of {{ onboarding.total }} done — each step helps people find and trust you.
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+            <div class="mt-3 flex items-center gap-2">
+                <div class="flex-1 h-2 rounded-full bg-[#e6ebf2] overflow-hidden">
+                    <div class="h-full rounded-full bg-[#006e2f] transition-all duration-500" style="width: {{ onboarding.progress }}%"></div>
+                </div>
+                <span class="text-xs font-bold text-[#737687]">{{ onboarding.progress }}%</span>
+            </div>
+        </div>
+    </div>
+
+    {% if not onboarding.complete %}
+    <div class="mt-4 grid sm:grid-cols-2 gap-2">
+        {% for s in onboarding.steps %}
+        <div class="flex items-center gap-3 p-3 rounded-xl bg-white border border-[#c3c5d9]/20 {% if not s.done %}shadow-sm{% else %}border-transparent{% endif %}">
+            <span class="w-6 h-6 rounded-full flex items-center justify-center {% if s.done %}bg-[#006e2f]/10 text-[#006e2f]{% else %}bg-[#f2f3ff] text-[#737687]{% endif %}">
+                {% if s.done %}
+                <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check</span>
+                {% else %}
+                <span class="material-symbols-outlined text-[14px]">{{ s.icon }}</span>
+                {% endif %}
+            </span>
+            <span class="flex-1 text-[13px] font-bold {% if s.done %}text-[#9aa3b5] line-through{% else %}text-[#131b2e]{% endif %}">{{ s.label }}</span>
+            {% if not s.done %}
+            <a href="{{ s.cta_url }}" class="px-3 py-1.5 rounded-lg bg-[#006e2f] text-white text-[11px] font-bold hover:bg-[#1b8a4a] transition-all whitespace-nowrap">{{ s.cta_text }}</a>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>

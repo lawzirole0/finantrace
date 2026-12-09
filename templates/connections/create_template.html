@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}New Template - finanTrace{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <a href="{% url 'templates' %}" class="inline-flex items-center gap-1.5 text-sm text-[#737687] hover:text-[#0043ce] font-bold mb-6 transition-colors">
+        <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+        Back to Templates
+    </a>
+    <h2 class="text-[32px] font-bold text-[#131b2e] mb-8">Create Message Template</h2>
+
+    <form method="post" class="bg-white border border-[#c3c5d9]/30 rounded-xl p-6 shadow-sm space-y-4">
+        {% csrf_token %}
+        <div>
+            <label class="text-sm font-bold text-[#131b2e] block mb-1.5">Platform</label>
+            <select name="platform" class="w-full h-11 px-4 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm focus:border-[#0043ce] focus:ring-1 focus:ring-[#0043ce] outline-none" required>
+                <option value="">Select platform...</option>
+                {% for value, label in platforms %}
+                <option value="{{ value }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="text-sm font-bold text-[#131b2e] block mb-1.5">Template Name</label>
+            <input type="text" name="name" placeholder="e.g., Welcome Message" class="w-full h-11 px-4 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm focus:border-[#0043ce] focus:ring-1 focus:ring-[#0043ce] outline-none" required>
+        </div>
+        <div>
+            <label class="text-sm font-bold text-[#131b2e] block mb-1.5">Subject <span class="text-[#737687] font-normal">(email only)</span></label>
+            <input type="text" name="subject" placeholder="e.g., Welcome to {% templatetag openvariable %} business {% templatetag closevariable %}" class="w-full h-11 px-4 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm focus:border-[#0043ce] focus:ring-1 focus:ring-[#0043ce] outline-none">
+        </div>
+        <div>
+            <label class="text-sm font-bold text-[#131b2e] block mb-1.5">Message Content</label>
+            <textarea name="content" rows="6" placeholder="Hi {% templatetag openvariable %} name {% templatetag closevariable %}, thank you for reaching out!..." class="w-full px-4 py-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm focus:border-[#0043ce] focus:ring-1 focus:ring-[#0043ce] outline-none" required></textarea>
+            <p class="text-xs text-[#737687] mt-1">Use <code class="bg-[#f2f3ff] px-1 rounded">{% templatetag openvariable %}name{% templatetag closevariable %}</code> for recipient name and <code class="bg-[#f2f3ff] px-1 rounded">{% templatetag openvariable %}business{% templatetag closevariable %}</code> for your business name.</p>
+        </div>
+        <button type="submit" class="px-6 py-2.5 bg-[#0043ce] text-white rounded-xl font-bold text-sm hover:bg-[#1e5af9] transition-all shadow-sm">Create Template</button>
+    </form>
+</div>
+{% endblock %}

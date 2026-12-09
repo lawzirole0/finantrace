@@ -11,6 +11,8 @@ class EmailAuthBackend(BaseBackend):
             user = User.objects.get(email=email)
         except User.DoesNotExist:
             return None
+        except User.MultipleObjectsReturned:
+            user = User.objects.filter(email=email).first()
         if user.check_password(password) and user.is_active:
             return user
         return None

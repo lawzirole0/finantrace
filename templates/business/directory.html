@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+{% block title %}Business Network - finanTrace{% endblock %}
+{% block content %}
+<div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div>
+        <h2 class="text-[32px] font-bold text-[#131b2e]">Business Network</h2>
+        <p class="text-[#434656]">Discover and connect with other entrepreneurs in the finanTrace community.</p>
+    </div>
+    <div class="flex gap-3">
+        <a href="{% url 'my_business' %}" class="flex items-center gap-2 px-5 py-2.5 bg-[#0043ce] text-white font-bold rounded-xl shadow-md hover:bg-[#1e5af9] transition-all">
+            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">store</span>
+            {% if user_listing %}My Business{% else %}List Your Business{% endif %}
+        </a>
+    </div>
+</div>
+
+<div class="grid grid-cols-12 gap-6">
+    <div class="col-span-12 lg:col-span-3">
+        <div class="bg-white rounded-xl border border-[#c3c5d9]/30 p-5 shadow-sm">
+            <h3 class="text-sm font-bold mb-4">Filter</h3>
+            <form method="get" class="space-y-4">
+                <div>
+                    <label class="text-xs text-[#737687] font-bold uppercase tracking-wider block mb-1.5">Search</label>
+                    <input type="text" name="q" value="{{ search_query }}" placeholder="Search businesses..." class="w-full h-10 px-3 bg-[#f2f3ff] rounded-lg border border-[#c3c5d9]/20 text-sm">
+                </div>
+                <div>
+                    <label class="text-xs text-[#737687] font-bold uppercase tracking-wider block mb-1.5">Industry</label>
+                    <select name="industry" class="w-full h-10 px-3 bg-[#f2f3ff] rounded-lg border border-[#c3c5d9]/20 text-sm">
+                        <option value="">All Industries</option>
+                        {% for code, label in industries %}
+                        <option value="{{ code }}" {% if selected_industry == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-[#0043ce] text-white rounded-lg font-bold text-sm hover:bg-[#1e5af9] transition-all">Apply</button>
+            </form>
+            {% if search_query or selected_industry %}
+            <a href="{% url 'business_directory' %}" class="mt-3 flex items-center justify-center gap-1 text-xs text-[#737687] hover:text-[#0043ce]">
+                <span class="material-symbols-outlined text-[14px]">close</span> Clear filters
+            </a>
+            {% endif %}
+        </div>
+        {% if user_listing and user_listing.is_published %}
+        <div class="mt-4 bg-[#006e2f]/5 rounded-xl border border-[#006e2f]/20 p-4">
+            <div class="flex items-center gap-2 mb-2">
+                <span class="material-symbols-outlined text-[#006e2f] text-[18px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                <span class="text-xs font-bold text-[#006e2f]">Your Business is Live</span>
+            </div>
+            <p class="text-xs text-[#434656]">{{ user_listing.business_name }} is visible to the community.</p>
+        </div>
+        {% endif %}
+    </div>
+    <div class="col-span-12 lg:col-span-9">
+        {% if listings %}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% for listing in listings %}
+            <a href="{% url 'business_detail' listing.id %}" class="bg-white border border-[#c3c5d9]/30 rounded-xl p-5 shadow-sm hover:shadow-md hover:border-[#0043ce]/30 transition-all group">
+                <div class="flex items-start gap-4">
+                    <div class="w-12 h-12 rounded-xl bg-[#0043ce]/10 flex items-center justify-center text-[#0043ce] shrink-0 group-hover:scale-110 transition-transform text-lg font-bold">
+                        {{ listing.business_name|first|upper }}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-base font-bold truncate">{{ listing.business_name }}</h3>
+                            {% if listing.id in user_following_ids %}
+                            <span class="text-[10px] bg-[#0043ce]/10 text-[#0043ce] font-bold px-2 py-0.5 rounded-full shrink-0">Connected</span>
+                            {% endif %}
+                        </div>
+                        <p class="text-xs text-[#737687] mt-0.5">{{ listing.get_industry_display }}</p>
+                        {% if listing.description %}
+                        <p class="text-sm text-[#434656] mt-2 line-clamp-2">{{ listing.description }}</p>
+                        {% endif %}
+                        <div class="flex items-center gap-3 mt-3 text-xs text-[#737687]">
+                            {% if listing.location %}
+                            <span class="flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[14px]">location_on</span>
+                                {{ listing.location }}
+                            </span>
+                            {% endif %}
+                            <span class="flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[14px]">people</span>
+                                {{ listing.user.followers.count }} connection{{ listing.user.followers.count|pluralize }}
+                            </span>
+                        </div>
+                    </div>
+                    <span class="material-symbols-outlined text-[#737687] group-hover:text-[#0043ce] transition-colors">chevron_right</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-20 bg-white rounded-xl border border-[#c3c5d9]/20">
+            <div class="w-16 h-16 bg-[#f2f3ff] rounded-2xl flex items-center justify-center text-[#0043ce] mx-auto mb-4">
+                <span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">business_center</span>
+            </div>
+            <h3 class="text-lg font-bold text-[#131b2e] mb-1">No businesses found</h3>
+            <p class="text-sm text-[#737687] mb-4">{% if search_query or selected_industry %}Try different search terms or filters.{% else %}Be the first to list your business!{% endif %}</p>
+            <a href="{% url 'my_business' %}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0043ce] text-white rounded-xl font-bold text-sm hover:bg-[#1e5af9] transition-all">
+                <span class="material-symbols-outlined text-[16px]">add</span>
+                List Your Business
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -6,28 +6,43 @@ services:
     env_file: .env
     environment:
       - USE_SQLITE=False
-      - DB_NAME=finantrace
-      - DB_USER=finantrace
-      - DB_PASSWORD=finantrace
+      - DB_NAME=${DB_NAME:-finantrace}
+      - DB_USER=${DB_USER:-finantrace}
+      - DB_PASSWORD=${DB_PASSWORD}
       - DB_HOST=db
       - DB_PORT=5432
+      - REDIS_URL=redis://redis:6379/0
       - DEBUG=False
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
 
   db:
     image: postgres:16-alpine
+    ports:
+      - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     environment:
-      - POSTGRES_DB=finantrace
-      - POSTGRES_USER=finantrace
-      - POSTGRES_PASSWORD=finantrace
+      - POSTGRES_DB=${DB_NAME:-finantrace}
+      - POSTGRES_USER=${DB_USER:-finantrace}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U finantrace"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-finantrace}"]
       interval: 5s
       timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
       retries: 5
 
 volumes:

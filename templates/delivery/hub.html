@@ -1,0 +1,1130 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+{% block title %}Market - finanTrace{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-3">
+        <div>
+            <h2 class="text-2xl md:text-[32px] font-bold text-[#131b2e]">Market</h2>
+            <p class="text-sm text-[#737687] mt-1">Offer your skill — tailoring, nailtech, barbing, makeup — or post a job call.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <a href="{% url 'community_guidelines' %}" class="text-xs font-bold text-[#737687] hover:text-[#0043ce] transition-colors">Community Guidelines</a>
+            <a href="{% url 'my_orders' %}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#131b2e] text-white rounded-xl font-bold text-xs hover:bg-[#434656] transition-all">
+                <span class="material-symbols-outlined text-[16px]">receipt_long</span>
+                My Orders
+            </a>
+        </div>
+    </div>
+
+    <nav class="flex gap-2 mb-8 p-1.5 bg-white border border-[#c3c5d9]/30 rounded-2xl shadow-sm overflow-x-auto" role="tablist" aria-label="Market sections">
+        <a href="{% url 'delivery_hub' %}?tab=browse" role="tab" aria-selected="{% if active_tab == 'browse' %}true{% else %}false{% endif %}" class="flex-1 min-w-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all {% if active_tab == 'browse' %}bg-[#0043ce] text-white shadow-sm{% else %}text-[#434656] hover:bg-[#f2f3ff]{% endif %}">
+            <span class="material-symbols-outlined text-[18px]">storefront</span>
+            Browse
+        </a>
+        <a href="{% url 'delivery_hub' %}?tab=post" role="tab" aria-selected="{% if active_tab == 'post' %}true{% else %}false{% endif %}" class="flex-1 min-w-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all {% if active_tab == 'post' %}bg-[#0043ce] text-white shadow-sm{% else %}text-[#434656] hover:bg-[#f2f3ff]{% endif %}">
+            <span class="material-symbols-outlined text-[18px]">add_box</span>
+            Post / List
+        </a>
+        <a href="{% url 'delivery_hub' %}?tab=activity" role="tab" aria-selected="{% if active_tab == 'activity' %}true{% else %}false{% endif %}" class="flex-1 min-w-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold transition-all {% if active_tab == 'activity' %}bg-[#0043ce] text-white shadow-sm{% else %}text-[#434656] hover:bg-[#f2f3ff]{% endif %}">
+            <span class="material-symbols-outlined text-[18px]">inbox</span>
+            My Activity
+        </a>
+    </nav>
+
+    <section id="tab-browse" class="{% if active_tab != 'browse' %}hidden{% endif %}">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-4 shadow-sm">
+            <p class="text-[10px] font-bold text-[#737687] uppercase tracking-wide">Skills Live</p>
+            <p class="text-2xl font-bold text-[#1e5af9] mt-1">{{ stats.skills_active }}</p>
+        </div>
+        <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-4 shadow-sm">
+            <p class="text-[10px] font-bold text-[#737687] uppercase tracking-wide">Hire Requests</p>
+            <p class="text-2xl font-bold text-[#c2410c] mt-1">{{ stats.hire_requests }}</p>
+        </div>
+        <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-4 shadow-sm">
+            <p class="text-[10px] font-bold text-[#737687] uppercase tracking-wide">Open Job Calls</p>
+            <p class="text-2xl font-bold text-[#0d9488] mt-1">{{ open_calls|length }}</p>
+        </div>
+        <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-4 shadow-sm">
+            <p class="text-[10px] font-bold text-[#737687] uppercase tracking-wide">My Orders</p>
+            <p class="text-2xl font-bold text-[#0043ce] mt-1">{{ my_hire_requests|length }}</p>
+        </div>
+    </div>
+
+    {% if user.profile.is_suspended %}
+    <div class="bg-[#ffdad6] border border-[#ba1a1a]/30 rounded-2xl p-4 mb-6 shadow-sm">
+        <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-[#ba1a1a] text-[24px]">block</span>
+            <div>
+                <p class="font-bold text-sm text-[#ba1a1a]">Your account is currently suspended.</p>
+                <p class="text-xs text-[#737687] mt-0.5">
+                    {% if user.profile.suspended_until %}Suspension lifts {{ user.profile.suspended_until|timesince }} from now.
+                    {% else %}This suspension is pending admin review.{% endif %}
+                    {% if user.profile.suspended_reason %}Reason: {{ user.profile.suspended_reason }}{% endif %}
+                </p>
+                {% if user.profile.warnings_count %}
+                <p class="text-[10px] text-[#737687] mt-1">Warnings: {{ user.profile.warnings_count }}/3</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if onboarding %}
+    {% include 'delivery/onboarding_card.html' %}
+    {% endif %}
+
+    <div class="bg-white border border-[#006e2f]/30 rounded-2xl p-5 mb-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full {% if user.profile.available_now %}bg-[#006e2f]{% else %}bg-[#c3c5d9]{% endif %}" style="box-shadow: 0 0 0 4px rgba(0,110,47,.12);"></span>
+                    <h3 class="font-bold text-sm text-[#131b2e]">
+                        {% if user.profile.available_now %}You are online &amp; available{% else %}Go online to get orders{% endif %}
+                    </h3>
+                </div>
+                <p class="text-xs text-[#737687] mt-1">
+                    {% if user.profile.available_now %}You'll appear as "Available now" on your skills so clients can order your work.{% else %}Tap the button so clients know you're ready to take their orders.{% endif %}
+                </p>
+            </div>
+            <form method="post" class="shrink-0">
+                {% csrf_token %}
+                <input type="hidden" name="section" value="toggle_availability">
+                <input type="hidden" name="tab" value="{{ active_tab }}">
+                <button type="submit" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all {% if user.profile.available_now %}bg-[#ffedd5] text-[#c2410c] hover:bg-[#fed7aa]{% else %}bg-[#006e2f] text-white hover:bg-[#1b8a4a]{% endif %}">
+                    <span class="material-symbols-outlined text-[16px]">{% if user.profile.available_now %}logout{% else %}power{% endif %}</span>
+                    {% if user.profile.available_now %}Go Offline{% else %}I'm Available Now{% endif %}
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-5 mb-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#1e5af9]" style="font-variation-settings: 'FILL' 1;">map</span>
+                <h3 class="text-lg font-bold">Skills &amp; job calls near you</h3>
+            </div>
+            <button type="button" id="use-my-location" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#0043ce] text-white text-xs font-bold shadow-sm hover:bg-[#1e5af9] active:scale-[0.97] transition-all">
+                <span class="material-symbols-outlined text-[14px]">my_location</span>Use my location
+            </button>
+        </div>
+        <div class="relative rounded-xl overflow-hidden border border-[#c3c5d9]/30 min-h-[320px] bg-[#eef1f6]">
+            <div id="market-map" class="w-full h-80 z-0"></div>
+            <div id="map-legend" class="absolute top-3 right-3 z-[500] max-w-[240px]">
+                <div class="bg-white/95 backdrop-blur rounded-lg shadow-sm border border-[#c3c5d9]/20 px-2.5 py-2 text-[10px] font-bold text-[#434656] flex flex-wrap items-center justify-end gap-x-2.5 gap-y-1.5">
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#006e2f;"></span>Worker</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#1e5af9;"></span>Person nearby</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#7c3aed;"></span>Job call</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#c2410c;box-shadow:0 0 0 2px #fff,0 0 0 3px #c2410c;"></span>You</span>
+                </div>
+            </div>
+            <div id="map-locating" class="absolute top-3 left-3 z-[500] hidden">
+                <span class="inline-flex items-center gap-1.5 bg-white/95 backdrop-blur rounded-lg shadow-sm border border-[#c3c5d9]/20 px-2.5 py-1.5 text-[10px] font-bold text-[#0043ce]">
+                    <span class="w-3 h-3 rounded-full border-2 border-[#0043ce]/20 border-t-[#0043ce] animate-spin"></span>Locating your position…
+                </span>
+            </div>
+        </div>
+        <p id="map-loc-status" class="text-[10px] text-[#737687] mt-2 flex items-center gap-1">
+            <span class="material-symbols-outlined text-[12px]">info</span>
+            Pins are shown at state level. Allow location access to centre the map on you.
+        </p>
+    </div>
+
+    {% if nearby_customers or nearby_workers %}
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-5 mb-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#7c3aed]" style="font-variation-settings: 'FILL' 1;">group</span>
+                <h3 class="text-lg font-bold">People near you</h3>
+                {% if people_state %}<span class="text-[10px] px-2 py-0.5 rounded bg-[#7c3aed]/10 text-[#7c3aed] font-bold">{{ people_state }}</span>{% endif %}
+            </div>
+            <a href="{% url 'people_near' %}{% if people_state %}?state={{ people_state|urlencode }}{% endif %}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#f2f3ff] text-[#0043ce] text-xs font-bold hover:bg-[#e2e7ff] transition-colors">
+                <span class="material-symbols-outlined text-[14px]">open_in_new</span>
+                Browse all people
+            </a>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div>
+                <p class="text-[10px] font-bold text-[#737687] uppercase tracking-wide mb-2">Customers near you ({{ nearby_customers|length }})</p>
+                <div class="space-y-2">
+                    {% for p in nearby_customers %}
+                    <div class="flex items-center gap-3 p-3 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20">
+                        <div class="relative shrink-0">
+                            <div class="w-9 h-9 rounded-full bg-[#0043ce]/10 flex items-center justify-center text-[#0043ce] text-sm font-bold">{{ p.user.username|first|upper }}</div>
+                            {% if p.available_now %}<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#006e2f] border-2 border-white" title="Online now"></span>{% endif %}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <a href="{% url 'worker_profile' p.user.id %}" class="text-sm font-bold truncate hover:text-[#0043ce]">{{ p.user.username }}</a>
+                            <p class="text-[10px] text-[#737687] truncate">{% if p.area %}{{ p.area }}, {% endif %}{{ p.state }}</p>
+                            {% if p.bio %}<p class="text-[10px] text-[#737687] truncate">{{ p.bio }}</p>{% endif %}
+                            {% if p.skills %}
+                            <div class="flex flex-wrap gap-1 mt-1">
+                                {% for s in p.skills|slice:":3" %}
+                                <span class="inline-flex items-center text-[9px] px-1.5 py-0.5 rounded bg-[#0043ce]/10 text-[#0043ce] font-bold">{{ s.category|capfirst }} · {{ s.title }}</span>
+                                {% endfor %}
+                                {% if p.skills|length > 3 %}<span class="inline-flex items-center text-[9px] px-1.5 py-0.5 rounded bg-[#f2f3ff] text-[#737687] font-bold">+{{ p.skills|length|add:"-3" }}</span>{% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <a href="{% url 'chat_room' p.user.id %}" class="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-[#0043ce]/10 text-[#0043ce] font-bold hover:bg-[#0043ce]/20 transition-colors"><span class="material-symbols-outlined text-[12px]">forum</span>Message</a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-xs text-[#737687] text-center py-4">No customers in {{ people_state }} yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+            <div>
+                <p class="text-[10px] font-bold text-[#737687] uppercase tracking-wide mb-2">Workers &amp; job hunters near you ({{ nearby_workers|length }})</p>
+                <div class="space-y-2">
+                    {% for p in nearby_workers %}
+                    <div class="flex items-center gap-3 p-3 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20">
+                        <div class="relative shrink-0">
+                            <div class="w-9 h-9 rounded-full bg-[#006e2f]/10 flex items-center justify-center text-[#006e2f] text-sm font-bold">{{ p.user.username|first|upper }}</div>
+                            {% if p.available_now %}<span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-[#006e2f] border-2 border-white" title="Online now"></span>{% endif %}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <a href="{% url 'worker_profile' p.user.id %}" class="text-sm font-bold truncate hover:text-[#0043ce]">{{ p.user.username }}</a>
+                            <p class="text-[10px] text-[#737687] truncate">{% if p.area %}{{ p.area }}, {% endif %}{{ p.state }}</p>
+                            <div class="flex items-center gap-0.5 mt-0.5">
+                                {% if p.avg %}
+                                {% for i in "12345" %}
+                                <span class="material-symbols-outlined text-[12px] {% if i|add:0 <= p.rating_fill %}text-amber-500{% else %}text-[#c3c5d9]{% endif %}" style="font-variation-settings: 'FILL' {% if i|add:0 <= p.rating_fill %}1{% else %}0{% endif %};">star</span>
+                                {% endfor %}
+                                {% if p.cnt %}<span class="text-[10px] text-[#737687]">({{ p.cnt }})</span>{% endif %}
+                                {% endif %}
+                                {% if p.skill_count %}<span class="text-[10px] text-[#1e5af9] font-bold">{{ p.skill_count }} skill{{ p.skill_count|pluralize }}</span>{% endif %}
+                                {% if p.available_now %}<span class="text-[10px] font-bold text-[#006e2f]">· Online</span>{% endif %}
+                            </div>
+                            {% if p.skills %}
+                            <div class="flex flex-wrap gap-1 mt-1">
+                                {% for s in p.skills|slice:":3" %}
+                                <span class="inline-flex items-center text-[9px] px-1.5 py-0.5 rounded bg-[#006e2f]/10 text-[#006e2f] font-bold">{{ s.category|capfirst }} · {{ s.title }}</span>
+                                {% endfor %}
+                                {% if p.skills|length > 3 %}<span class="inline-flex items-center text-[9px] px-1.5 py-0.5 rounded bg-[#f2f3ff] text-[#737687] font-bold">+{{ p.skills|length|add:"-3" }}</span>{% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <a href="{% url 'chat_room' p.user.id %}" class="inline-flex items-center gap-0.5 px-2 py-1 rounded-lg bg-[#0043ce]/10 text-[#0043ce] font-bold hover:bg-[#0043ce]/20 transition-colors"><span class="material-symbols-outlined text-[12px]">forum</span>Message</a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-xs text-[#737687] text-center py-4">No workers in {{ people_state }} yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if top_workers %}
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 mb-8 shadow-sm">
+        <div class="flex items-center gap-2 mb-4">
+            <h3 class="text-lg font-bold">Top Skill Workers</h3>
+            <span class="material-symbols-outlined text-[#006e2f]" style="font-variation-settings: 'FILL' 1;">star</span>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
+            {% for row in top_workers %}
+            <div class="flex items-center gap-3 p-3 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20">
+                <div class="w-8 h-8 rounded-full bg-[#006e2f]/10 flex items-center justify-center text-[#006e2f] text-xs font-bold shrink-0">{{ row.user.username|first|upper }}</div>
+                <div class="flex-1 min-w-0">
+                    <a href="{% url 'worker_profile' row.user.id %}" class="text-sm font-bold truncate hover:text-[#0043ce]">{{ row.user.username }}</a>
+                    <div class="flex items-center gap-0.5">
+                        {% for i in "12345" %}
+                        <span class="material-symbols-outlined text-[14px] {% if i|add:0 <= row.fill %}text-amber-500{% else %}text-[#c3c5d9]{% endif %}" style="font-variation-settings: 'FILL' {% if i|add:0 <= row.fill %}1{% else %}0{% endif %};">star</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="text-right shrink-0">
+                    <p class="text-sm font-bold text-[#131b2e]">{{ row.avg|floatformat:1 }}</p>
+                    <p class="text-[10px] text-[#737687]">{{ row.cnt }} rating{{ row.cnt|pluralize }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-12 gap-6">
+        <div class="col-span-12 space-y-6">
+            <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                    <h3 class="text-lg font-bold flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[#0043ce]" style="font-variation-settings: 'FILL' 1;">storefront</span>
+                        Market Feed
+                    </h3>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex flex-wrap gap-1.5">
+                            <a href="?{% if selected_area %}area={{ selected_area|urlencode }}&{% endif %}{% if selected_state %}state={{ selected_state|urlencode }}&{% endif %}{% if nearby %}nearby=1&{% endif %}filter=all&tab={{ active_tab }}" class="px-3 py-1.5 rounded-full text-[11px] font-bold {% if selected_filter == 'all' %}bg-[#0043ce] text-white{% else %}bg-[#f2f3ff] text-[#434656] hover:bg-[#e2e7ff]{% endif %}">All</a>
+                            {% for c in categories %}
+                            <a href="?{% if selected_area %}area={{ selected_area|urlencode }}&{% endif %}{% if selected_state %}state={{ selected_state|urlencode }}&{% endif %}{% if nearby %}nearby=1&{% endif %}filter={{ c.0 }}&tab={{ active_tab }}" class="px-3 py-1.5 rounded-full text-[11px] font-bold {% if selected_filter == c.0 %}bg-[#0043ce] text-white{% else %}bg-[#f2f3ff] text-[#434656] hover:bg-[#e2e7ff]{% endif %}">{{ c.1 }}</a>
+                            {% endfor %}
+                            <span class="w-px h-5 bg-[#c3c5d9]/30 self-center"></span>
+                            <a href="?{% if selected_area %}area={{ selected_area|urlencode }}&{% endif %}{% if selected_state %}state={{ selected_state|urlencode }}&{% endif %}{% if nearby %}state={{ home_state|urlencode }}{% else %}nearby=1{% endif %}&tab={{ active_tab }}" class="px-3 py-1.5 rounded-full text-[11px] font-bold {% if nearby %}bg-[#006e2f] text-white{% else %}bg-[#f2f3ff] text-[#434656] hover:bg-[#e2e7ff]{% endif %}">
+                                <span class="material-symbols-outlined text-[12px]">near_me</span>
+                                Nearby
+                            </a>
+                            <button type="button" id="locate-feed" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#1e5af9] text-white hover:bg-[#0043ce] transition-colors">
+                                <span class="material-symbols-outlined text-[12px] align-text-bottom">my_location</span>
+                                Use my location
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                                <form method="get" class="flex items-center gap-2">
+                                    <input type="hidden" name="tab" value="{{ active_tab }}">
+                                    {% if selected_state %}<input type="hidden" name="state" value="{{ selected_state }}">{% endif %}
+                                    {% if selected_area %}<input type="hidden" name="area" value="{{ selected_area }}">{% endif %}
+                                    {% if nearby %}<input type="hidden" name="nearby" value="1">{% endif %}
+                                    {% if selected_filter != 'all' %}<input type="hidden" name="filter" value="{{ selected_filter }}">{% endif %}
+                                    <div class="relative">
+                                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#737687]" style="font-size:18px">search</span>
+                                        <input name="q" value="{{ query }}" type="search" placeholder="Search orders, jobs &amp; services..." aria-label="Search orders and jobs" class="h-9 w-36 md:w-52 pl-9 pr-3 bg-[#f2f3ff] border-none rounded-xl text-xs focus:ring-2 focus:ring-[#0043ce]/20 transition-all">
+                                    </div>
+                                    <button type="submit" class="inline-flex items-center gap-1 h-9 px-3 bg-[#0043ce] text-white rounded-xl font-bold text-xs hover:bg-[#1e5af9] transition-all">
+                                        <span class="material-symbols-outlined" style="font-size:14px">search</span>
+                                        <span class="hidden md:inline">Search</span>
+                                    </button>
+                                    {% if query %}<a href="{% url 'delivery_hub' %}?tab={{ active_tab }}" class="text-[#737687] hover:text-[#ba1a1a] text-xs font-bold">Clear</a>{% endif %}
+                                </form>
+                                <form method="get" class="flex items-center gap-2">
+                                    <input type="hidden" name="tab" value="{{ active_tab }}">
+                                    <input type="hidden" name="nearby" value="{% if nearby %}1{% endif %}">
+                            <select name="state" class="h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs" onchange="this.form.submit()">
+                                <option value="">All states</option>
+                                {% for code, label in state_choices %}
+                                <option value="{{ code }}" {% if code == selected_state %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <select name="area" class="h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs" onchange="this.form.submit()">
+                                <option value="">All areas</option>
+                                {% for a in areas %}
+                                <option value="{{ a }}" {% if a == selected_area %}selected{% endif %}>{{ a }}</option>
+                                {% endfor %}
+                            </select>
+                            {% if selected_area or selected_state or nearby %}
+                            <a href="{% url 'delivery_hub' %}?tab={{ active_tab }}" class="text-[#737687] hover:text-[#ba1a1a] text-xs font-bold">Clear</a>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+                {% if nearby and home_state %}
+                <div class="mb-3 -mt-1 flex items-center gap-2 text-xs">
+                    <span class="material-symbols-outlined text-[14px] text-[#006e2f]">near_me</span>
+                    <span class="font-bold text-[#006e2f]">Showing jobs &amp; services near you ({{ home_state }})</span>
+                </div>
+                {% endif %}
+                {% if geo and geo_state %}
+                <div class="mb-3 -mt-1 flex flex-wrap items-center gap-2 text-xs">
+                    <span class="material-symbols-outlined text-[14px] text-[#1e5af9]">my_location</span>
+                    <span class="font-bold text-[#1e5af9]">Showing skills &amp; job calls near your location ({{ geo_state }}) — {{ feed_skills }} skill{{ feed_skills|pluralize }} &middot; {{ feed_calls }} job call{{ feed_calls|pluralize }}</span>
+                    <a href="{% url 'delivery_hub' %}?tab={{ active_tab }}" class="text-[#737687] hover:text-[#ba1a1a] font-bold">Clear</a>
+                </div>
+                {% endif %}
+                {% if query %}
+                <div class="mb-3 -mt-1 flex flex-wrap items-center gap-2 text-xs">
+                    <span class="material-symbols-outlined text-[14px] text-[#0043ce]">search</span>
+                    <span class="font-bold text-[#0043ce]">{{ feed_skills|add:feed_calls }} result{{ feed_skills|add:feed_calls|pluralize }} for "{{ query }}" — {{ feed_skills }} skill{{ feed_skills|pluralize }} &middot; {{ feed_calls }} job call{{ feed_calls|pluralize }}</span>
+                    <a href="{% url 'delivery_hub' %}?tab={{ active_tab }}" class="text-[#737687] hover:text-[#ba1a1a] font-bold">Clear search</a>
+                </div>
+                {% endif %}
+                <div class="space-y-3">
+                    {% for item in feed %}
+                    {% if item.kind == 'call' %}
+                    {% with call=item.call %}
+                    <div class="p-4 rounded-2xl bg-[#fafafa] border border-[#0d9488]/20 hover:border-[#0d9488]/50 hover:shadow-md transition-all">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-[10px] px-2 py-0.5 rounded bg-[#0d9488]/10 text-[#0d9488] font-bold">JOB CALL</span>
+                                    <p class="text-sm font-bold">{{ call.title }}</p>
+                                </div>
+                                <div class="flex items-center gap-2 mt-2 text-xs text-[#737687]">
+                                    <span class="material-symbols-outlined text-[14px]">location_on</span>
+                                    <span class="font-bold text-[#131b2e]">{% if call.area %}{{ call.area }}, {% endif %}{{ call.get_state_display }}</span>
+                                    {% if call.dist_km is not None %}
+                                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">near_me</span>{{ call.dist_km|floatformat:0 }} km away</span>
+                                    {% endif %}
+                                </div>
+                                {% if call.budget is not None %}
+                                <p class="mt-1 text-sm font-bold text-[#131b2e]">{{ call.budget|currency:call.currency }}</p>
+                                {% endif %}
+                                {% if call.details %}
+                                <p class="text-[10px] text-[#737687] mt-1 line-clamp-2">{{ call.details }}</p>
+                                {% endif %}
+                                <p class="text-[10px] text-[#737687] mt-1">Posted by <a href="{% url 'client_profile' call.client.id %}" class="font-bold text-[#0043ce] hover:underline">{{ call.client.username }}</a> · {{ call.created_at|timesince }} ago</p>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-3 border-t border-[#c3c5d9]/20">
+                            {% if call.client == user %}
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="call_id" value="{{ call.id }}">
+                                <button type="submit" name="section" value="skill_call_cancel" class="inline-flex items-center justify-center gap-1.5 w-full py-2.5 bg-[#ffdad6] text-[#ba1a1a] rounded-xl font-bold text-xs hover:bg-[#ba1a1a]/15 transition-colors">
+                                    <span class="material-symbols-outlined text-[16px]">close</span>Cancel this job call
+                                </button>
+                            </form>
+                            {% elif call.my_listings %}
+                            <form method="post" class="flex flex-col sm:flex-row gap-2">
+                                {% csrf_token %}
+                                <input type="hidden" name="call_id" value="{{ call.id }}">
+                                <select name="listing_id" required class="flex-1 h-11 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs focus:ring-2 focus:ring-[#0d9488]/20">
+                                    {% for s in call.my_listings %}
+                                    <option value="{{ s.id }}">{{ s.title }}{% if s.charge %} — {{ s.charge|currency:call.currency }}{% endif %}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" name="section" value="skill_call_claim" class="inline-flex items-center justify-center gap-1.5 px-4 h-11 bg-[#0d9488] text-white rounded-xl font-bold text-xs hover:bg-[#0f766e] transition-all">
+                                    <span class="material-symbols-outlined text-[16px]">handshake</span>Claim this job
+                                </button>
+                            </form>
+                            {% else %}
+                            <p class="text-center text-[11px] text-[#737687] bg-[#f2f3ff] rounded-xl py-2.5">You don't have an active <b>{{ call.get_category_display }}</b> listing yet. <a href="{% url 'delivery_hub' %}?tab=post" class="font-bold text-[#0d9488] hover:underline">Post one</a> to claim jobs like this.</p>
+                            {% endif %}
+                            {% if call.client != user %}
+                            <details class="relative mt-2">
+                                <summary class="cursor-pointer text-center text-[11px] text-[#737687] hover:text-[#ba1a1a] transition-all">
+                                    <span class="material-symbols-outlined text-[12px] align-middle mr-0.5">flag</span>Report this job call
+                                </summary>
+                                <form method="post" class="mt-2 p-3 bg-white rounded-xl shadow-lg border border-[#c3c5d9]/30 z-20 space-y-2">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="section" value="report">
+                                    <input type="hidden" name="tab" value="{{ active_tab }}">
+                                    <input type="hidden" name="target_id" value="{{ call.client.id }}">
+                                    <input type="hidden" name="report_skill_call_id" value="{{ call.id }}">
+                                    <p class="text-xs font-bold text-[#ba1a1a]">Report {{ call.client.username }}</p>
+                                    <select name="report_reason" class="w-full h-8 px-2 bg-white rounded-lg border border-[#c3c5d9]/30 text-[11px]">
+                                        <option value="fraud">Fraud / Scam</option>
+                                        <option value="fake">Fake listing</option>
+                                        <option value="no_show">No-show / Waiting</option>
+                                        <option value="offensive">Abusive content</option>
+                                        <option value="payment">Off-platform payment</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                    <textarea name="report_note" rows="2" placeholder="Brief explanation (optional)" class="w-full px-2 py-1 bg-white rounded-lg border border-[#c3c5d9]/30 text-[11px] resize-none"></textarea>
+                                    <button type="submit" class="w-full py-1.5 bg-[#ba1a1a] text-white rounded-lg font-bold text-[11px] hover:bg-[#941716] transition-colors">Submit Report</button>
+                                </form>
+                            </details>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endwith %}
+                    {% else %}
+                    {% with skill=item.skill %}
+                    <div class="relative p-4 rounded-2xl bg-[#fafafa] border border-[#c3c5d9]/20 hover:border-[#1e5af9]/40 hover:shadow-md transition-all cursor-pointer">
+                        <a href="{% url 'worker_profile' skill.user.id %}" class="absolute inset-0 z-0 rounded-2xl" aria-label="View {{ skill.user.username }}'s profile"></a>
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-[10px] px-2 py-0.5 rounded bg-[#1e5af9]/10 text-[#1e5af9] font-bold">{{ skill.get_category_display|upper }}</span>
+                                    {% if skill.user.profile.available_now %}
+                                    <span class="text-[10px] px-2 py-0.5 rounded bg-[#006e2f]/10 text-[#006e2f] font-bold"><span class="w-1.5 h-1.5 inline-block rounded-full bg-[#006e2f] align-middle mr-1"></span>Available now</span>
+                                    {% else %}
+                                    <span class="text-[10px] px-2 py-0.5 rounded bg-[#c3c5d9]/20 text-[#737687] font-bold">Offline</span>
+                                    {% endif %}
+                                    <p class="text-sm font-bold">{{ skill.title }}</p>
+                                </div>
+                                <div class="flex items-center gap-2 mt-2 text-xs text-[#737687]">
+                                    <span class="material-symbols-outlined text-[14px]">location_on</span>
+                                    <span class="font-bold text-[#131b2e]">{{ skill.area }}</span>
+                                    {% if skill.state %}<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#1e5af9]/10 text-[#1e5af9] font-bold">{{ skill.state }}</span>{% endif %}
+                                </div>
+                                {% if skill.description %}
+                                <p class="text-[10px] text-[#737687] mt-1 line-clamp-2">{{ skill.description }}</p>
+                                {% endif %}
+                                <p class="text-[10px] text-[#737687] mt-1">by <a href="{% url 'worker_profile' skill.user.id %}" class="font-bold text-[#0043ce] hover:underline">{{ skill.user.username }}</a> · {{ skill.created_at|timesince }} ago
+                                    {% if skill.user.profile.state %}<span class="font-bold text-[#131b2e]">· {% if skill.user.profile.area %}{{ skill.user.profile.area }}, {% endif %}{{ skill.user.profile.state }}</span>{% endif %}
+                                </p>
+                            </div>
+                            <div class="relative z-10 flex flex-col items-end gap-2 shrink-0">
+                                <p class="text-lg font-bold text-[#0043ce]">{{ skill.charge|currency }}</p>
+                                {% if skill.user != user %}
+                                <div class="flex flex-wrap items-center gap-2 justify-end">
+                                <a href="{% url 'chat_room' skill.user.id %}" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#0043ce]/10 text-[#0043ce] font-bold text-xs hover:bg-[#0043ce]/20 transition-all" title="Message {{ skill.user.username }}">
+                                    <span class="material-symbols-outlined text-[14px]">forum</span>
+                                    Message
+                                </a>
+                                <details class="relative">
+                                    <summary class="px-4 py-2 bg-[#006e2f] text-white rounded-xl font-bold text-xs hover:bg-[#1b8a4a] transition-all cursor-pointer">Order</summary>
+                                    <div class="absolute right-0 top-full mt-2 w-72 p-3 bg-white rounded-xl shadow-lg border border-[#c3c5d9]/30 z-20">
+                                        <form method="post" class="space-y-2">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="section" value="hire">
+                                            <input type="hidden" name="tab" value="{{ active_tab }}">
+                                            <input type="hidden" name="listing_id" value="{{ skill.id }}">
+                                            <input type="hidden" name="client_lat" value="">
+                                            <input type="hidden" name="client_lng" value="">
+                                            <input type="text" name="item" placeholder="What do you need? e.g. 2 kaftans" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs" required>
+                                            <div class="grid grid-cols-2 gap-2">
+                                                <input type="number" name="quantity" placeholder="Quantity" min="1" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                                                <input type="number" name="budget" placeholder="Budget (₦)" min="0" step="0.01" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-2">
+                                                <input type="date" name="when_needed" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                                                <input type="text" name="where" placeholder="Where? e.g. Yaba" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                                            </div>
+                                            <select name="state" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                                                <option value="{{ skill.state }}">{{ skill.state|default:"State (defaults to worker's state)" }}</option>
+                                                {% for code, label in state_choices %}
+                                                {% if code != skill.state %}<option value="{{ code }}">{{ label }}</option>{% endif %}
+                                                {% endfor %}
+                                            </select>
+                                            <textarea name="details" rows="2" placeholder="Extra details — style, colour, instructions (optional)" class="w-full px-3 py-2 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs"></textarea>
+                                            <div class="flex gap-2 text-[9px] font-bold">
+                                                <label class="flex-1 flex items-center gap-1 px-2 py-1.5 rounded-lg border border-[#c3c5d9]/30 bg-[#fafafa] text-[#737687] cursor-pointer">
+                                                    <input type="radio" name="payment_method" value="escrow" checked class="accent-[#006e2f]"> In-app escrow
+                                                </label>
+                                                <label class="flex-1 flex items-center gap-1 px-2 py-1.5 rounded-lg border border-[#c3c5d9]/30 bg-[#fafafa] text-[#737687] cursor-pointer">
+                                                    <input type="radio" name="payment_method" value="flutterwave" class="accent-[#7c3aed]"> Flutterwave
+                                                </label>
+                                                <label class="flex-1 flex items-center gap-1 px-2 py-1.5 rounded-lg border border-[#c3c5d9]/30 bg-[#fafafa] text-[#737687] cursor-pointer">
+                                                    <input type="radio" name="payment_method" value="bank_transfer" class="accent-[#0043ce]"> Bank transfer
+                                                </label>
+                                            </div>
+                                            <label class="flex items-center gap-1.5 text-[10px] font-bold text-[#737687] cursor-pointer">
+                                                <input type="checkbox" name="is_gift" value="1" class="gift-toggle accent-[#f59e0b]"> This is for someone else
+                                            </label>
+                                            <div class="gift-fields space-y-2 hidden">
+                                                <input type="text" name="recipient_name" placeholder="Loved one's name (e.g. Mama Ada)" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                                                <div class="grid grid-cols-2 gap-2">
+                                                    <input type="tel" name="recipient_phone" placeholder="Their phone (e.g. 0803 000 0000)" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                                                    <input type="text" name="recipient_relation" placeholder="Relationship (e.g. my mum)" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                                                </div>
+                                                <input type="text" name="recipient_address" placeholder="Where are they? e.g. Ikeja, Lagos" class="w-full h-9 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                                            </div>
+                                            <p class="text-[9px] text-[#737687] leading-tight">In-app escrow needs wallet funds now. Flutterwave = pay by card/transfer/USSD. Bank transfer = settle to our account after the work is done.</p>
+                                            <button type="submit" class="w-full py-2 bg-[#006e2f] text-white rounded-xl font-bold text-xs hover:bg-[#1b8a4a] transition-all">Send order</button>
+                                        </form>
+                                    </div>
+                                </details>
+                                <details class="relative">
+                                    <summary class="cursor-pointer px-2 py-2 rounded-xl text-[#737687] hover:bg-red-50 hover:text-[#ba1a1a] transition-all" title="Report this user">
+                                        <span class="material-symbols-outlined text-[14px]">flag</span>
+                                    </summary>
+                                    <form method="post" class="absolute right-0 top-full mt-2 w-64 p-3 bg-white rounded-xl shadow-lg border border-[#c3c5d9]/30 z-20 space-y-2">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="section" value="report">
+                                        <input type="hidden" name="tab" value="{{ active_tab }}">
+                                        <input type="hidden" name="target_id" value="{{ skill.user.id }}">
+                                        <input type="hidden" name="report_skill_listing_id" value="{{ skill.id }}">
+                                        <p class="text-xs font-bold text-[#ba1a1a]">Report {{ skill.user.username }}</p>
+                                        <select name="report_reason" class="w-full h-8 px-2 bg-white rounded-lg border border-[#c3c5d9]/30 text-[11px]">
+                                            <option value="fraud">Fraud / Scam</option>
+                                            <option value="fake">Fake listing</option>
+                                            <option value="no_show">No-show / Waiting</option>
+                                            <option value="offensive">Abusive content</option>
+                                            <option value="payment">Off-platform payment</option>
+                                            <option value="other">Other</option>
+                                        </select>
+                                        <textarea name="report_note" rows="2" placeholder="Brief explanation (optional)" class="w-full px-2 py-1 bg-white rounded-lg border border-[#c3c5d9]/30 text-[11px] resize-none"></textarea>
+                                        <button type="submit" class="w-full py-1.5 bg-[#ba1a1a] text-white rounded-lg font-bold text-[11px] hover:bg-[#941716] transition-colors">Submit Report</button>
+                                    </form>
+                                </details>
+                                </div>
+                                {% else %}
+                                <span class="text-[10px] text-[#737687] italic">Your listing</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endwith %}
+                    {% endif %}
+                    {% empty %}
+                    <p class="text-sm text-[#737687] text-center py-8">{% if query %}No skills or job calls match "{{ query }}". Try another word or clear the search.{% elif selected_area %}Nothing here in this area right now. List your skill or post a job call.{% else %}Nothing here right now. List your skill or post a job call.{% endif %}</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+    </div>
+    </section>
+
+    <section id="tab-post" class="{% if active_tab != 'post' %}hidden{% endif %}">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm">
+                <h3 class="text-lg font-bold flex items-center gap-2 mb-4">
+                    <span class="material-symbols-outlined text-[#006e2f]" style="font-variation-settings: 'FILL' 1;">handyman</span>
+                    List Your Skill
+                </h3>
+                <form method="post" class="space-y-2" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="post_skill">
+                    <input type="hidden" name="tab" value="{{ active_tab }}">
+                    <input type="text" name="title" placeholder="e.g. Tailor — kaftan & native" class="w-full h-10 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm" required>
+                    <select name="category" class="w-full h-10 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm">
+                        {% for c in categories %}
+                        <option value="{{ c.0 }}">{{ c.1 }}</option>
+                        {% endfor %}
+                    </select>
+                    <select id="skill_state" name="state" class="w-full h-10 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm" required>
+                        <option value="">State you work in</option>
+                        {% for code, label in state_choices %}
+                        <option value="{{ code }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <select id="skill_area" name="area" class="w-full h-10 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm" required>
+                        <option value="">Your area</option>
+                    </select>
+                    <input type="number" name="charge" placeholder="Fixed price in ₦" min="0" step="0.01" class="w-full h-10 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm" required>
+                    <textarea name="description" rows="2" placeholder="About your work (optional)" class="w-full px-3 py-2 bg-white rounded-xl border border-[#c3c5d9]/20 text-sm"></textarea>
+                    <button type="submit" class="w-full py-2.5 bg-[#006e2f] text-white rounded-xl font-bold text-sm hover:bg-[#1b8a4a] transition-all">List My Skill</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section id="tab-activity" class="{% if active_tab != 'activity' %}hidden{% endif %}">
+    <div class="grid grid-cols-12 gap-6 mt-6">
+        <div class="col-span-12 lg:col-span-4">
+            <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm">
+                <h3 class="text-lg font-bold flex items-center gap-2 mb-4">
+                    <span class="material-symbols-outlined text-[#1e5af9]" style="font-variation-settings: 'FILL' 1;">handyman</span>
+                    My Skill Listings
+                </h3>
+                <div class="space-y-2">
+                    {% for skill in my_skills %}
+                    <div class="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20">
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-[#1e5af9]/10 text-[#1e5af9] font-bold">{{ skill.get_category_display }}</span>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-bold truncate">{{ skill.title }}</p>
+                            <p class="text-[10px] text-[#737687]">{{ skill.area }}{% if skill.state %}, {{ skill.state }}{% endif %} · {{ skill.charge|currency }} · {{ skill.req_count }} request{{ skill.req_count|pluralize }}</p>
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded font-bold {% if skill.is_active %}bg-[#006e2f]/10 text-[#006e2f]{% else %}bg-[#f2f3ff] text-[#737687]{% endif %}">{{ skill.is_active|yesno:"Live,Paused" }}</span>
+                        <form method="post" class="inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="section" value="toggle_skill">
+                            <input type="hidden" name="tab" value="{{ active_tab }}">
+                            <input type="hidden" name="listing_id" value="{{ skill.id }}">
+                            <button type="submit" class="p-2 text-[#0043ce] hover:bg-[#e2e7ff] rounded-lg" title="Pause / Resume">
+                                <span class="material-symbols-outlined text-[16px]">{% if skill.is_active %}pause{% else %}play_arrow{% endif %}</span>
+                            </button>
+                        </form>
+                        <form method="post" class="inline" onsubmit="return confirm('Remove this skill listing?')">
+                            {% csrf_token %}
+                            <input type="hidden" name="section" value="delete_skill">
+                            <input type="hidden" name="tab" value="{{ active_tab }}">
+                            <input type="hidden" name="listing_id" value="{{ skill.id }}">
+                            <button type="submit" class="p-2 text-[#ba1a1a]/60 hover:text-[#ba1a1a] rounded-lg">
+                                <span class="material-symbols-outlined text-[16px]">close</span>
+                            </button>
+                        </form>
+                    </div>
+                    {% empty %}
+                    <p class="text-sm text-[#737687] text-center py-6">No skill listings yet. Post one in the <strong>Post / List</strong> tab.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-span-12 lg:col-span-4">
+            <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm">
+                <h3 class="text-lg font-bold flex items-center gap-2 mb-4">
+                    <span class="material-symbols-outlined text-[#c2410c]" style="font-variation-settings: 'FILL' 1;">notifications_active</span>
+                    Orders For Me
+                </h3>
+                <div class="space-y-2">
+                    {% for req in hire_requests %}
+                    <div class="p-3 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-bold">{{ req.client.username }} <span class="text-xs font-normal text-[#737687]">ordered</span></p>
+                                <p class="text-xs font-bold text-[#1e5af9] mt-0.5">{{ req.skill.title }}</p>
+                                <p class="text-xs text-[#131b2e] mt-0.5 font-semibold">{{ req.item }}</p>
+                                <div class="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 text-[10px] text-[#737687]">
+                                    {% if req.quantity %}<span>{{ req.quantity }}×</span>{% endif %}
+                                    {% if req.when_needed %}<span>by {{ req.when_needed|date:"M d" }}</span>{% endif %}
+                                    {% if req.where %}<span>at {{ req.where }}</span>{% endif %}
+                                    {% if req.state %}<span>{{ req.state }}</span>{% endif %}
+                                    {% if req.budget %}<span>{{ req.budget|currency }}</span>{% endif %}
+                                </div>
+                                {% if req.details %}
+                                <p class="text-[10px] text-[#737687] mt-0.5">"{{ req.details }}"</p>
+                                {% endif %}
+                                {% if req.client.profile.state %}
+                                <p class="text-[10px] text-[#737687] mt-1 flex items-center gap-1.5">
+                                <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">location_on</span>{% if req.client.profile.area %}{{ req.client.profile.area }}, {% endif %}{{ req.client.profile.state }}</span>
+                                    · <a href="{% url 'chat_room' req.client.id %}" class="font-bold text-[#006e2f] hover:underline">Message</a>
+                                </p>
+                                {% endif %}
+                                <p class="text-[10px] text-[#737687] mt-1">{{ req.created_at|timesince }} ago</p>
+                            </div>
+                            {% if req.status == 'requested' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#ffedd5] text-[#c2410c] font-bold shrink-0">New</span>
+                            {% elif req.status == 'accepted' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#1e5af9]/10 text-[#1e5af9] font-bold shrink-0">Accepted</span>
+                            {% elif req.status == 'in_progress' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#7c3aed]/10 text-[#7c3aed] font-bold shrink-0">In Progress</span>
+                            {% elif req.status == 'under_review' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#0043ce]/10 text-[#0043ce] font-bold shrink-0">Under review by our team</span>
+                            {% elif req.status == 'awaiting_approval' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#ffedd5] text-[#b45309] font-bold shrink-0">Awaiting client approval</span>
+                            {% elif req.status == 'disputed' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#ba1a1a]/10 text-[#ba1a1a] font-bold shrink-0">Disputed — under review</span>
+                            {% elif req.status == 'completed' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#0043ce]/10 text-[#0043ce] font-bold shrink-0">Completed</span>
+                            {% else %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#f2f3ff] text-[#737687] font-bold shrink-0">Declined</span>
+                            {% endif %}
+                        </div>
+                        {% if req.status == 'requested' %}
+                        <div class="flex items-center gap-2 mt-2">
+                            <form method="post" class="flex-1" onsubmit="return confirm('Accept this order?')">
+                                {% csrf_token %}
+                                <input type="hidden" name="section" value="order_accept">
+                                <input type="hidden" name="tab" value="{{ active_tab }}">
+                                <input type="hidden" name="hire_id" value="{{ req.id }}">
+                                <button type="submit" class="w-full py-1.5 bg-[#006e2f] text-white rounded-lg font-bold text-[10px] hover:bg-[#1b8a4a] transition-all">Accept</button>
+                            </form>
+                            <form method="post" class="flex-1" onsubmit="return confirm('Decline this order?')">
+                                {% csrf_token %}
+                                <input type="hidden" name="section" value="order_decline">
+                                <input type="hidden" name="tab" value="{{ active_tab }}">
+                                <input type="hidden" name="hire_id" value="{{ req.id }}">
+                                <button type="submit" class="w-full py-1.5 bg-[#ba1a1a]/10 text-[#ba1a1a] rounded-lg font-bold text-[10px] hover:bg-[#ba1a1a]/20 transition-all">Decline</button>
+                            </form>
+                        </div>
+                        {% elif req.status == 'accepted' %}
+                        <form method="post" class="mt-2" onsubmit="return confirm('Start this work now?')">
+                            {% csrf_token %}
+                            <input type="hidden" name="section" value="order_start">
+                            <input type="hidden" name="tab" value="{{ active_tab }}">
+                            <input type="hidden" name="hire_id" value="{{ req.id }}">
+                            <button type="submit" class="w-full py-1.5 bg-[#7c3aed] text-white rounded-lg font-bold text-[10px] hover:bg-[#6d28d9] transition-all">Start Work</button>
+                        </form>
+                        {% elif req.status == 'in_progress' %}
+                        <form method="post" class="mt-2" onsubmit="return confirm('Submit this work report for review? Payment is released after our team approves.')">
+                            {% csrf_token %}
+                            <input type="hidden" name="section" value="order_complete">
+                            <input type="hidden" name="tab" value="{{ active_tab }}">
+                            <input type="hidden" name="hire_id" value="{{ req.id }}">
+                            <textarea name="work_report" rows="2" required minlength="30" placeholder="Report the work done (required)..." class="w-full px-3 py-2 bg-white rounded-xl border border-[#c3c5d9]/30 text-[10px] mb-2">{{ req.work_report }}</textarea>
+                            <button type="submit" class="w-full py-1.5 bg-[#0043ce] text-white rounded-lg font-bold text-[10px] hover:bg-[#1e5af9] transition-all">Submit Work for Review</button>
+                        </form>
+                        {% elif req.status == 'under_review' %}
+                        <div class="mt-2 p-3 rounded-xl border border-[#0043ce]/30 bg-[#0043ce]/5">
+                            <p class="text-[10px] text-[#737687]">Your work report is being reviewed by our team. Payment is released after approval.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <p class="text-sm text-[#737687] text-center py-6">No orders yet. When someone orders your skill, it shows up here.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-span-12 lg:col-span-4">
+            <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm">
+                <h3 class="text-lg font-bold flex items-center gap-2 mb-4">
+                    <span class="material-symbols-outlined text-[#006e2f]" style="font-variation-settings: 'FILL' 1;">person_search</span>
+                    My Orders
+                </h3>
+                <div class="space-y-2">
+                    {% for req in my_hire_requests %}
+                    <div class="flex flex-wrap items-center gap-2 p-3 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20">
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-bold truncate">{{ req.skill.title }}</p>
+                            <p class="text-[10px] text-[#737687]">to <a href="{% url 'worker_profile' req.skill.user.id %}" class="font-bold text-[#0043ce] hover:underline">{{ req.skill.user.username }}</a> · {{ req.skill.area }}{% if req.skill.state %}, {{ req.skill.state }}{% endif %}</p>
+                            <p class="text-[10px] text-[#737687]">{{ req.item }}</p>
+                            <p class="text-[10px] text-[#737687]">{% if req.where %}{{ req.where }}{% endif %}{% if req.where and req.state %} · {% endif %}{% if req.state %}{{ req.state }}{% endif %}</p>
+                            <p class="flex flex-wrap items-center gap-1 mt-1 text-[10px]">
+                                <a href="{% url 'chat_room' req.skill.user.id %}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0043ce]/10 text-[#0043ce] font-bold hover:bg-[#0043ce]/20 transition-colors"><span class="material-symbols-outlined text-[12px]">forum</span>Message</a>
+                            </p>
+                        </div>
+                        {% if req.status == 'requested' %}
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-[#ffedd5] text-[#c2410c] font-bold">Pending</span>
+                        {% elif req.status == 'accepted' %}
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-[#1e5af9]/10 text-[#1e5af9] font-bold">Accepted</span>
+                        {% elif req.status == 'in_progress' %}
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-[#7c3aed]/10 text-[#7c3aed] font-bold">In Progress</span>
+                        {% elif req.status == 'under_review' %}
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-[#0043ce]/10 text-[#0043ce] font-bold">Under review by our team</span>
+                        {% elif req.status == 'awaiting_approval' %}
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-[#ffedd5] text-[#b45309] font-bold">Awaiting Your Approval</span>
+                        {% elif req.status == 'disputed' %}
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-[#ba1a1a]/10 text-[#ba1a1a] font-bold">Disputed — under review</span>
+                        {% elif req.status == 'completed' %}
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-[#0043ce]/10 text-[#0043ce] font-bold">Completed</span>
+                        {% else %}
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-[#f2f3ff] text-[#737687] font-bold">Declined</span>
+                        {% endif %}
+                        {% if req.status == 'under_review' %}
+                        <div class="w-full flex items-center gap-2 text-[10px]">
+                            <span class="text-[#737687]">The worker submitted a work report — our team is reviewing before payment is released.</span>
+                            <form method="post" class="inline" onsubmit="var r=prompt('Tell us what went wrong — this is required so our team can review your dispute:');if(!r||!r.trim()){alert('Please give a reason for the dispute.');return false;}this.elements.dispute_reason.value=r.trim();return confirm('Raise a dispute? Your money stays safely in escrow until our team reviews it.');">
+                                {% csrf_token %}
+                                <input type="hidden" name="section" value="order_reject_work">
+                                <input type="hidden" name="tab" value="{{ active_tab }}">
+                                <input type="hidden" name="hire_id" value="{{ req.id }}">
+                                <input type="hidden" name="dispute_reason" value="">
+                                <button type="submit" class="px-3 py-1.5 bg-[#ba1a1a]/10 text-[#ba1a1a] rounded-lg font-bold hover:bg-[#ba1a1a]/20 transition-all">Raise Dispute</button>
+                            </form>
+                        </div>
+                        {% elif req.status == 'awaiting_approval' %}
+                        <div class="w-full flex items-center gap-2 text-[10px]">
+                            <span class="text-[#737687]">{% if req.payment_method == 'bank_transfer' %}Worker marked this complete — settle by Bank Transfer, then approve.{% else %}The worker marked this complete.{% endif %}</span>
+                            <form method="post" class="inline" onsubmit="return confirm('{% if req.payment_method == 'bank_transfer' %}Confirm you have made the Bank Transfer payment and approve this order?{% else %}Approve this work and release payment to the worker?{% endif %}')">
+                                {% csrf_token %}
+                                <input type="hidden" name="section" value="order_approve">
+                                <input type="hidden" name="tab" value="{{ active_tab }}">
+                                <input type="hidden" name="hire_id" value="{{ req.id }}">
+                                <button type="submit" class="px-3 py-1.5 bg-[#006e2f] text-white rounded-lg font-bold hover:bg-[#1b8a4a] transition-all">{% if req.payment_method == 'bank_transfer' %}Approve &amp; Mark Paid{% else %}Approve &amp; Pay{% endif %}</button>
+                            </form>
+                            <form method="post" class="inline" onsubmit="var r=prompt('Tell us what went wrong — this is required so our team can review your dispute:');if(!r||!r.trim()){alert('Please give a reason for the dispute.');return false;}this.elements.dispute_reason.value=r.trim();return confirm('Raise a dispute? Your money stays safely in escrow until our team reviews it.');">
+                                {% csrf_token %}
+                                <input type="hidden" name="section" value="order_reject_work">
+                                <input type="hidden" name="tab" value="{{ active_tab }}">
+                                <input type="hidden" name="hire_id" value="{{ req.id }}">
+                                <input type="hidden" name="dispute_reason" value="">
+                                <button type="submit" class="px-3 py-1.5 bg-[#ba1a1a]/10 text-[#ba1a1a] rounded-lg font-bold hover:bg-[#ba1a1a]/20 transition-all">Raise Dispute</button>
+                            </form>
+                        </div>
+                        {% elif req.status == 'completed' %}
+                        {% if req.rating %}
+                        <span class="text-[10px] font-bold text-amber-500">★{{ req.rating.stars }}</span>
+                        {% else %}
+                        <form method="post" class="inline-flex items-center gap-0.5">
+                            {% csrf_token %}
+                            <input type="hidden" name="section" value="rate_worker">
+                            <input type="hidden" name="tab" value="{{ active_tab }}">
+                            <input type="hidden" name="hire_id" value="{{ req.id }}">
+                            <span class="text-[10px] text-[#737687] mr-1">Rate:</span>
+                            {% for i in "12345" %}
+                            <button type="submit" name="stars" value="{{ i }}" class="text-amber-500 hover:scale-110 transition-transform" title="{{ i }} stars">
+                                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+                            </button>
+                            {% endfor %}
+                        </form>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <p class="text-sm text-[#737687] text-center py-6">You haven't ordered from anyone yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    </section>
+</div>
+{% endblock %}
+{% block scripts %}
+{{ state_areas|json_script:"state-areas" }}
+{{ map_items|json_script:"map-items" }}
+{{ map_center|json_script:"map-center" }}
+{% load static %}
+<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script>
+(function () {
+    var map = JSON.parse(document.getElementById('state-areas').textContent);
+    function fill(areaId, state) {
+        var sel = document.getElementById(areaId);
+        var current = sel.value;
+        sel.innerHTML = '<option value="">Area</option>';
+        (map[state] || []).forEach(function (a) {
+            var o = document.createElement('option');
+            o.value = a;
+            o.textContent = a;
+            sel.appendChild(o);
+        });
+        if (current) sel.value = current;
+    }
+    function wire(stateId, areaId) {
+        var st = document.getElementById(stateId);
+        if (!st) return;
+        st.addEventListener('change', function () { fill(areaId, st.value); });
+        if (st.value) fill(areaId, st.value);
+    }
+    wire('skill_state', 'skill_area');
+})();
+</script>
+<script>
+(function () {
+    var mapEl = document.getElementById('market-map');
+    if (!mapEl || typeof L === 'undefined') return;
+    var center, items;
+    try {
+        center = JSON.parse(document.getElementById('map-center').textContent);
+        items = JSON.parse(document.getElementById('map-items').textContent);
+    } catch (e) {
+        center = [9.0579, 7.4951];
+        items = [];
+    }
+    if (!Array.isArray(center) || !isFinite(center[0]) || !isFinite(center[1])) center = [9.0579, 7.4951];
+    if (!Array.isArray(items)) items = [];
+    var myPos = { lat: center[0], lng: center[1] };
+    var youMarker = null;
+    var hasGeo = window.location.search.indexOf('lat=') !== -1 && window.location.search.indexOf('lng=') !== -1;
+    var map = L.map('market-map', {
+        zoomControl: true,
+        attributionControl: false
+    }).setView([center[0], center[1]], hasGeo ? 16 : 7);
+    var providers = [
+        {
+            url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+            attr: '&copy; <a href="https://www.esri.com">Esri</a> &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors',
+            maxZoom: 18
+        },
+        {
+            url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+            attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            maxZoom: 19,
+            subdomains: 'abcd'
+        },
+        {
+            url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            attr: '&copy; Esri &copy; Maxar &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors',
+            maxZoom: 18
+        },
+        {
+            url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            maxZoom: 19
+        },
+        {
+            url: 'https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
+            attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://openstreetmap.fr">OSMF</a>',
+            maxZoom: 19
+        }
+    ];
+    var tileAttribution = L.control.attribution({ prefix: false });
+    tileAttribution.addTo(map);
+    var baseTiles = null, providerIdx = 0;
+    function pickTileLayer(i) {
+        if (i >= providers.length) return null;
+        var p = providers[i];
+        var opts = { maxZoom: p.maxZoom, attribution: p.attr };
+        if (p.subdomains) opts.subdomains = p.subdomains;
+        return L.tileLayer(p.url, opts);
+    }
+    function tileBlockedNotice() {
+        var el = document.getElementById('market-map');
+        if (!el) return;
+        var n = document.createElement('div');
+        n.style.cssText = 'position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:1000;background:#fff;border:1px solid #c3c5d9;border-radius:10px;font-size:11px;font-weight:700;color:#ba1a1a;padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.1);';
+        n.textContent = 'Map tiles are blocked on this network or browser — refresh or try a different browser.';
+        el.appendChild(n);
+    }
+    function activateTiles(i) {
+        var layer = pickTileLayer(i);
+        if (!layer) {
+            tileAttribution.addAttribution(providers[i - 1].attr);
+            tileBlockedNotice();
+            return;
+        }
+        tileAttribution.addAttribution(providers[i].attr);
+        var switched = false;
+        layer.on('tileerror', function () {
+            if (switched) return;
+            switched = true;
+            setTimeout(function () {
+                map.removeLayer(layer);
+                activateTiles(i + 1);
+            }, 300);
+        });
+        baseTiles = layer;
+        layer.addTo(map);
+    }
+    activateTiles(0);
+    function relayout() {
+        if (map) map.invalidateSize();
+    }
+    var resizedTimer = null;
+    window.addEventListener('resize', function () {
+        if (resizedTimer) clearTimeout(resizedTimer);
+        resizedTimer = setTimeout(relayout, 150);
+    });
+    setTimeout(relayout, 300);
+    setTimeout(relayout, 1200);
+    function directionsLink(lat, lng) {
+        return 'https://www.google.com/maps/dir/?api=1&origin=' + myPos.lat + ',' + myPos.lng
+            + '&destination=' + lat + ',' + lng + '&travelmode=driving';
+    }
+    items.forEach(function (item) {
+        var color = item.kind === 'skill' ? '#006e2f' : (item.kind === 'person' ? '#1e5af9' : '#7c3aed');
+        var icon = L.divIcon({
+            className: '',
+            html: '<div style="width:18px;height:18px;border-radius:50%;background:' + color + ';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);"></div>',
+            iconSize: [18, 18],
+            iconAnchor: [9, 9]
+        });
+        var viewLabel = item.kind === 'call' ? 'profile' : 'worker';
+        var popup = '<div style="font-size:12px;line-height:1.4;min-width:160px;">'
+            + '<p style="margin:0;font-weight:700;">' + item.title + '</p>'
+            + '<p style="margin:2px 0;color:#666;">' + item.sub + (item.amount ? ' &middot; <b>' + item.amount + '</b>' : '') + '</p>'
+            + '<div style="margin-top:6px;display:flex;gap:8px;">'
+            + '<a href="' + item.url + '" style="color:#0043ce;font-weight:600;">View</a>'
+            + '<a href="' + directionsLink(item.lat, item.lng) + '" target="_blank" rel="noopener" style="color:#006e2f;font-weight:600;">Navigate</a>'
+            + '</div>'
+            + '</div>';
+        L.marker([item.lat, item.lng], { icon: icon }).addTo(map).bindPopup(popup);
+    });
+    if (items.length && !hasGeo) {
+        var bounds = items.map(function (item) { return [item.lat, item.lng]; });
+        bounds.push([center[0], center[1]]);
+        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
+    }
+    function setYouPin(lat, lng) {
+        myPos.lat = lat;
+        myPos.lng = lng;
+        var you = L.divIcon({
+            className: '',
+            html: '<div style="width:16px;height:16px;border-radius:50%;background:#c2410c;border:3px solid #fff;box-shadow:0 0 0 2px #c2410c;"></div>',
+            iconSize: [16, 16],
+            iconAnchor: [8, 8]
+        });
+        if (!youMarker) {
+            youMarker = L.marker([lat, lng], { icon: you }).addTo(map).bindPopup('<b>You are here</b>');
+        } else {
+            youMarker.setLatLng([lat, lng]);
+        }
+    }
+    function centerOn(lat, lng) {
+        setYouPin(lat, lng);
+        map.setView([lat, lng], 16);
+    }
+    function zoomToMyStreets() {
+        if (myPos.lat && myPos.lng) map.setView([myPos.lat, myPos.lng], 16);
+    }
+    (function () {
+        var btn = L.DomUtil.create('button', 'leaflet-bar');
+        btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:16px;line-height:1;">my_location</span>';
+        btn.title = 'Zoom to my streets';
+        btn.style.cssText = 'width:30px;height:30px;background:#fff;border:2px solid rgba(0,0,0,0.2);border-radius:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;';
+        btn.addEventListener('click', zoomToMyStreets);
+        L.DomEvent.disableClickPropagation(btn);
+        var container = map.getContainer().querySelector('.leaflet-control-zoom');
+        if (container) {
+            container.appendChild(btn);
+        } else {
+            L.Control.zoom({ position: 'topleft' }).addTo(map);
+            map.getContainer().querySelector('.leaflet-control-zoom').appendChild(btn);
+        }
+    })();
+    function saveMyLocation(lat, lng) {
+        var meta = document.querySelector('meta[name="csrf-token"]');
+        var token = (meta && meta.content) || (document.cookie.match(/(?:^|; )csrftoken=([^;]+)/) || [])[1] || '';
+        var body = new FormData();
+        body.append('lat', lat.toFixed(6));
+        body.append('lng', lng.toFixed(6));
+        fetch('/delivery/location/', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': token },
+            body: body,
+            credentials: 'same-origin'
+        }).catch(function () {});
+    }
+    function applyLocation(pos) {
+        centerOn(pos.coords.latitude, pos.coords.longitude);
+        saveMyLocation(pos.coords.latitude, pos.coords.longitude);
+        if (window.location.search.indexOf('near=1') === -1) {
+            var p = new URLSearchParams(window.location.search);
+            p.set('lat', pos.coords.latitude.toFixed(5));
+            p.set('lng', pos.coords.longitude.toFixed(5));
+            p.set('near', '1');
+            if (!p.get('tab')) p.set('tab', 'browse');
+            window.location.href = window.location.pathname + '?' + p.toString();
+        }
+    }
+    function askLocation() {
+        if (!navigator.geolocation) { alert('Location is not supported on this device.'); return; }
+        navigator.geolocation.getCurrentPosition(
+            applyLocation,
+            function () { alert('Could not get your location. Allow location access in your browser.'); }
+        );
+    }
+    function status(text, ok) {
+        var el = document.getElementById('map-loc-status');
+        if (!el) return;
+        el.innerHTML = text;
+        el.className = 'text-[10px] mt-2 flex items-center gap-1 ' + (ok ? 'text-[#006e2f]' : 'text-[#737687]');
+    }
+    function setLocating(show) {
+        var el = document.getElementById('map-locating');
+        if (el) el.classList.toggle('hidden', !show);
+    }
+    if (hasGeo) {
+        centerOn(center[0], center[1]);
+        status('<span class="material-symbols-outlined text-[12px]">my_location</span> Showing jobs near your last device location', true);
+    } else {
+        setLocating(true);
+    }
+    var geoFixed = false;
+    function onGeo(pos) {
+        setLocating(false);
+        var lat = pos.coords.latitude;
+        var lng = pos.coords.longitude;
+        saveMyLocation(lat, lng);
+        status('<span class="material-symbols-outlined text-[12px]">my_location</span> Using your device location' + (geoFixed && window.location.search.indexOf('near=1') !== -1 ? '' : ' — showing what is near you'), true);
+        if (!geoFixed) {
+            geoFixed = true;
+            centerOn(lat, lng);
+            if (window.location.search.indexOf('near=1') === -1) {
+                var p = new URLSearchParams(window.location.search);
+                p.set('lat', lat.toFixed(5));
+                p.set('lng', lng.toFixed(5));
+                p.set('near', '1');
+                if (!p.get('tab')) p.set('tab', 'browse');
+                window.location.href = window.location.pathname + '?' + p.toString();
+            }
+        } else {
+            setYouPin(lat, lng);
+        }
+    }
+    function onGeoErr() {
+        if (geoFixed) return;
+        setLocating(false);
+        geoFixed = true;
+        status('Could not reach your device location — showing your saved area.', false);
+    }
+    var feedBtn = document.getElementById('locate-feed');
+    if (feedBtn) feedBtn.addEventListener('click', askLocation);
+    var btn = document.getElementById('use-my-location');
+    if (navigator.geolocation) {
+        navigator.geolocation.watchPosition(onGeo, onGeoErr, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 });
+        if (btn) btn.addEventListener('click', askLocation);
+    } else if (btn) {
+        btn.style.display = 'none';
+    }
+})();
+/* Toggle the "for someone else" fields. */
+document.querySelectorAll('.gift-toggle').forEach(function (toggle) {
+    toggle.addEventListener('change', function () {
+        var wrapper = toggle.closest('form').querySelector('.gift-fields');
+        if (wrapper) wrapper.classList.toggle('hidden', !toggle.checked);
+    });
+});
+/* Auto-share my location when placing an order, so the worker can find me. */
+document.querySelectorAll('form').forEach(function (form) {
+    if (form.querySelector('input[name="section"][value="hire"]') || form.querySelector('input[name="section"][value="skill_call_post"]')) {
+        var latInput = form.querySelector('input[name="client_lat"]');
+        var lngInput = form.querySelector('input[name="client_lng"]');
+        if (!latInput || !lngInput) return;
+        form.addEventListener('submit', function (e) {
+            var gift = form.querySelector('input[name="is_gift"]');
+            if (gift && gift.checked) return;
+            var fill = function (lat, lng) {
+                latInput.value = lat.toFixed(6);
+                lngInput.value = lng.toFixed(6);
+            };
+            if (window.myPos && myPos.lat && myPos.lng) {
+                fill(myPos.lat, myPos.lng);
+                return;
+            }
+            if (navigator.geolocation) {
+                var done = false;
+                navigator.geolocation.getCurrentPosition(
+                    function (pos) { done = true; fill(pos.coords.latitude, pos.coords.longitude); },
+                    function () { done = true; },
+                    { timeout: 3000, maximumAge: 60000 }
+                );
+                setTimeout(function () { if (!done) done = true; }, 3000);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

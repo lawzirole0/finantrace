@@ -2,18 +2,18 @@
 {% load currency_tags %}
 {% block title %}Idea Discovery - finanTrace{% endblock %}
 {% block content %}
-<div class="flex justify-between items-end mb-8">
+<div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-8">
     <div>
-        <h2 class="text-[32px] font-bold text-[#131b2e]">Idea Discovery</h2>
-        <p class="text-lg text-[#434656] mt-2 max-w-2xl">Research business ideas with transparent costs, timelines, and AI-powered personalized suggestions.</p>
+        <h2 class="text-2xl md:text-[32px] font-bold text-[#131b2e]">Business Ideas</h2>
+        <p class="text-base md:text-lg text-[#434656] mt-2 max-w-2xl">Find real business ideas with real costs, real timelines, and what fits you.</p>
     </div>
-    <div class="flex gap-3">
-        <button class="flex items-center px-4 py-2 bg-white border border-[#c3c5d9] rounded-xl text-sm hover:bg-[#f2f3ff] transition-colors">
+    <div class="flex flex-col sm:flex-row gap-3 shrink-0">
+        <a href="#ai-suggestions" class="flex items-center px-4 py-2 bg-white border border-[#c3c5d9] rounded-xl text-sm hover:bg-[#f2f3ff] transition-colors">
             <span class="material-symbols-outlined mr-2">tune</span>Personalize Feed
-        </button>
-        <button class="flex items-center px-5 py-2 bg-[#0043ce] text-white rounded-xl text-sm shadow-md hover:bg-[#1e5af9] transition-colors">
+        </a>
+        <a href="{% url 'idea_notepad' %}" class="flex items-center px-5 py-2 bg-[#0043ce] text-white rounded-xl text-sm shadow-md hover:bg-[#1e5af9] transition-colors">
             <span class="material-symbols-outlined mr-2">add</span>Submit Idea
-        </button>
+        </a>
     </div>
 </div>
 
@@ -28,46 +28,50 @@
 </div>
 {% endif %}
 
-<div class="grid grid-cols-12 gap-6">
-    <aside class="col-span-3 space-y-6">
+<div class="flex flex-col lg:grid lg:grid-cols-12 gap-6">
+    <aside class="w-full lg:col-span-3 space-y-6">
         <div class="bg-white p-6 rounded-2xl border border-[#c3c5d9]/30 shadow-sm">
             <h3 class="text-xl font-bold mb-4">Filters</h3>
-            <div class="space-y-6">
+            <form method="GET" class="space-y-6">
+                {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}">{% endif %}
                 <div>
                     <label class="text-sm text-[#737687] block mb-3">Industry</label>
                     <div class="space-y-2">
-                        <label class="flex items-center p-2 rounded-lg hover:bg-[#f2f3ff] cursor-pointer"><input checked type="checkbox" class="rounded text-[#0043ce] border-[#c3c5d9] focus:ring-[#0043ce] mr-3"><span class="text-sm">FinTech & SaaS</span></label>
-                        <label class="flex items-center p-2 rounded-lg hover:bg-[#f2f3ff] cursor-pointer"><input checked type="checkbox" class="rounded text-[#0043ce] border-[#c3c5d9] focus:ring-[#0043ce] mr-3"><span class="text-sm">Sustainable Energy</span></label>
-                        <label class="flex items-center p-2 rounded-lg hover:bg-[#f2f3ff] cursor-pointer"><input type="checkbox" class="rounded text-[#0043ce] border-[#c3c5d9] focus:ring-[#0043ce] mr-3"><span class="text-sm">Health & Wellness</span></label>
-                        <label class="flex items-center p-2 rounded-lg hover:bg-[#f2f3ff] cursor-pointer"><input type="checkbox" class="rounded text-[#0043ce] border-[#c3c5d9] focus:ring-[#0043ce] mr-3"><span class="text-sm">EdTech</span></label>
+                        {% for code, label in all_industries %}
+                        <label class="flex items-center p-2 rounded-lg hover:bg-[#f2f3ff] cursor-pointer"><input type="checkbox" name="industry" value="{{ code }}" class="rounded text-[#0043ce] border-[#c3c5d9] focus:ring-[#0043ce] mr-3" {% if not active_industry %}checked{% elif code in active_industry %}checked{% endif %}><span class="text-sm">{{ label }}</span></label>
+                        {% endfor %}
                     </div>
                 </div>
                 <div>
-                    <div class="flex justify-between items-center mb-3"><label class="text-sm text-[#737687]">Startup Cost</label><span class="text-[#0043ce] font-bold">Under {{ currency_symbol }}10k</span></div>
-                    <input type="range" class="w-full h-2 bg-[#e2e7ff] rounded-lg appearance-none cursor-pointer accent-[#0043ce]">
+                    <div class="flex justify-between items-center mb-3"><label class="text-sm text-[#737687]">Startup Cost</label><span class="text-[#0043ce] font-bold">Under {{ currency_symbol }}100k</span></div>
+                    <input type="range" name="max_cost" min="0" max="100000" step="5000" value="{{ request.GET.max_cost|default:'100000' }}" class="w-full h-2 bg-[#e2e7ff] rounded-lg appearance-none cursor-pointer accent-[#0043ce]" onchange="this.previousElementSibling.querySelector('span').textContent='Under '+{{ currency_symbol }}+Number(this.value/1000).toFixed(0)+'k'; this.form.submit()">
                 </div>
                 <div>
                     <label class="text-sm text-[#737687] block mb-3">Risk Level</label>
                     <div class="flex flex-wrap gap-2">
-                        <button class="px-3 py-1 bg-[#006e2f]/10 text-[#006e2f] rounded-full text-xs font-bold">Low</button>
-                        <button class="px-3 py-1 bg-[#e2e7ff] text-[#737687] rounded-full text-xs font-bold">Medium</button>
-                        <button class="px-3 py-1 bg-[#e2e7ff] text-[#737687] rounded-full text-xs font-bold">High</button>
+                        <label class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition-all {% if 'low' in active_risk %}bg-[#006e2f]/10 text-[#006e2f] ring-1 ring-[#006e2f]/30{% else %}bg-[#e2e7ff] text-[#737687]{% endif %}"><input type="checkbox" name="risk" value="low" class="sr-only" {% if 'low' in active_risk %}checked{% endif %}>Low</label>
+                        <label class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition-all {% if 'medium' in active_risk %}bg-[#006e2f]/10 text-[#006e2f] ring-1 ring-[#006e2f]/30{% else %}bg-[#e2e7ff] text-[#737687]{% endif %}"><input type="checkbox" name="risk" value="medium" class="sr-only" {% if 'medium' in active_risk %}checked{% endif %}>Medium</label>
+                        <label class="px-3 py-1 rounded-full text-xs font-bold cursor-pointer transition-all {% if 'high' in active_risk %}bg-[#006e2f]/10 text-[#006e2f] ring-1 ring-[#006e2f]/30{% else %}bg-[#e2e7ff] text-[#737687]{% endif %}"><input type="checkbox" name="risk" value="high" class="sr-only" {% if 'high' in active_risk %}checked{% endif %}>High</label>
                     </div>
                 </div>
-            </div>
+                <button type="submit" class="w-full py-2 bg-[#0043ce] text-white rounded-xl text-sm font-bold hover:bg-[#1e5af9] transition-all">Apply Filters</button>
+                {% if request.GET.industry or request.GET.risk or request.GET.max_cost %}
+                <a href="{% url 'ideas' %}{% if request.GET.sort %}?sort={{ request.GET.sort }}{% endif %}" class="block text-center text-xs text-[#737687] hover:text-[#0043ce]">Clear all filters</a>
+                {% endif %}
+            </form>
         </div>
-        <div class="bg-gradient-to-br from-[#0043ce]/5 to-[#1e5af9]/10 p-6 rounded-2xl border-2 border-[#0043ce]/20">
+        <div id="ai-suggestions" class="scroll-mt-24 bg-gradient-to-br from-[#0043ce]/5 to-[#1e5af9]/10 p-6 rounded-2xl border-2 border-[#0043ce]/20">
             <div class="flex items-center mb-4 text-[#0043ce]">
                 <span class="material-symbols-outlined mr-2" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
                 <h3 class="text-xl font-bold">AI Suggestions</h3>
             </div>
-            <p class="text-sm text-[#434656] mb-4">Get 3 personalized business ideas powered by Gemini AI — tailored to your profession and interests.</p>
+            <p class="text-sm text-[#434656] mb-4">Tell AI what you're into — it'll suggest ideas that fit your skills.</p>
             <form method="POST">
                 {% csrf_token %}
                 <input type="hidden" name="get_ai_suggestions" value="1">
                 <div class="mb-4">
                     <label class="text-xs font-bold text-[#131b2e] block mb-2">Your interests (optional)</label>
-                    <input type="text" name="interests" placeholder="e.g. tech, environment, education" class="w-full px-3 py-2 bg-white border border-[#c3c5d9] rounded-xl text-sm focus:ring-[#0043ce] focus:border-[#0043ce]">
+                    <input type="text" name="interests" placeholder="e.g. hair, tech, food, fashion" class="w-full px-3 py-2 bg-white border border-[#c3c5d9] rounded-xl text-sm focus:ring-[#0043ce] focus:border-[#0043ce]">
                 </div>
                 <button type="submit" class="w-full py-3 bg-[#0043ce] text-white rounded-xl text-sm font-bold hover:bg-[#1e5af9] transition-all shadow-md flex items-center justify-center gap-2">
                     <span class="material-symbols-outlined text-[18px]">auto_awesome</span>
@@ -75,13 +79,32 @@
                 </button>
             </form>
         </div>
+        <div class="bg-white p-6 rounded-2xl border border-[#c3c5d9]/30 shadow-sm">
+            <div class="flex items-center mb-4 text-[#131b2e]">
+                <span class="material-symbols-outlined mr-2">travel_explore</span>
+                <h3 class="text-xl font-bold">Search Web</h3>
+            </div>
+            <p class="text-sm text-[#434656] mb-4">Search the internet for real business ideas and opportunities.</p>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="search_google" value="1">
+                <div class="mb-4">
+                    <label class="text-xs font-bold text-[#131b2e] block mb-2">What are you looking for?</label>
+                    <input type="text" name="google_query" placeholder="e.g. POS business, fashion store, catering" value="{{ request.POST.google_query|default:'' }}" class="w-full px-3 py-2 bg-white border border-[#c3c5d9] rounded-xl text-sm focus:ring-[#0043ce] focus:border-[#0043ce]">
+                </div>
+                <button type="submit" class="w-full py-3 bg-white text-[#0043ce] border-2 border-[#0043ce] rounded-xl text-sm font-bold hover:bg-[#0043ce] hover:text-white transition-all flex items-center justify-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">search</span>
+                    Search Google
+                </button>
+            </form>
+        </div>
         <div class="bg-[#0043ce]/5 p-6 rounded-2xl border-2 border-dashed border-[#0043ce]/20">
-            <div class="flex items-center mb-4 text-[#0043ce]"><span class="material-symbols-outlined mr-2">compare_arrows</span><h3 class="text-xl font-bold">Compare Ideas</h3></div>
-            <p class="text-sm text-[#434656] mb-4">Click &#9733; on ideas to save them for side-by-side comparison.</p>
-            <button class="w-full py-3 bg-white text-[#0043ce] border border-[#0043ce] rounded-xl text-sm hover:bg-[#0043ce] hover:text-white transition-all">Open Workspace (0)</button>
+            <div class="flex items-center mb-4 text-[#0043ce]"><span class="material-symbols-outlined mr-2">compare_arrows</span><h3 class="text-xl font-bold">Saved Ideas</h3></div>
+            <p class="text-sm text-[#434656] mb-4">Save ideas to your notepad and compare them side by side.</p>
+            <a href="{% url 'idea_notepad' %}" class="block w-full py-3 bg-white text-[#0043ce] border border-[#0043ce] rounded-xl text-sm hover:bg-[#0043ce] hover:text-white transition-all text-center font-bold">Open Notepad</a>
         </div>
     </aside>
-    <div class="col-span-9 space-y-8">
+    <div class="w-full lg:col-span-9 space-y-8">
         {% if ai_ideas %}
         <div>
             <div class="flex items-center gap-3 mb-4">
@@ -106,7 +129,7 @@
                                     </div>
                                     <span class="material-symbols-outlined text-[#c3c5d9] group-hover:text-[#0043ce] transition-colors shrink-0">chevron_right</span>
                                 </div>
-                                <div class="mt-4 grid grid-cols-5 gap-4">
+                                <div class="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
                                     <div class="p-3 bg-[#f2f3ff] rounded-xl text-center">
                                         <p class="text-[10px] uppercase tracking-wider text-[#737687] font-bold">Demand</p>
                                         <span class="text-lg font-bold text-[#006e2f]">{{ idea.market_demand }}%</span>
@@ -141,19 +164,77 @@
             </div>
         </div>
         {% endif %}
+        {% if google_results %}
+        <div>
+            <div class="flex items-center gap-3 mb-4">
+                <span class="material-symbols-outlined text-[#0043ce]">travel_explore</span>
+                <h3 class="text-2xl font-bold text-[#131b2e]">Google Search Results</h3>
+                <span class="px-3 py-1 bg-[#0043ce]/10 text-[#0043ce] rounded-full text-xs font-bold">Google Custom Search</span>
+            </div>
+            <p class="text-sm text-[#434656] mb-6">Real business ideas fetched from the web.</p>
+            <div class="space-y-4">
+                {% for result in google_results %}
+                <a href="{{ result.link }}" target="_blank" rel="noopener noreferrer" class="block bg-white rounded-2xl border border-[#c3c5d9]/30 hover:shadow-lg hover:border-[#0043ce]/30 transition-all group">
+                    <div class="p-6">
+                        <div class="flex items-start gap-5">
+                            <div class="w-14 h-14 bg-[#dce1ff] rounded-2xl flex items-center justify-center text-[#0043ce] shrink-0">
+                                <span class="material-symbols-outlined text-3xl">travel_explore</span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-start justify-between gap-4">
+                                    <div>
+                                        <h4 class="text-xl font-bold group-hover:text-[#0043ce] transition-colors">{{ result.title }}</h4>
+                                        <p class="text-sm text-[#434656] mt-1">{{ result.snippet }}</p>
+                                    </div>
+                                    <span class="material-symbols-outlined text-[#c3c5d9] group-hover:text-[#0043ce] transition-colors shrink-0">open_in_new</span>
+                                </div>
+                                <div class="mt-3 flex items-center gap-2">
+                                    <span class="text-xs text-[#737687]">{{ result.source }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
         <div>
             <div class="flex items-center justify-between mb-6">
                 <span class="text-sm text-[#434656]">Showing <span class="font-bold text-[#131b2e]">{{ ideas|length }}</span> researched ideas</span>
-                <select class="bg-transparent border-none focus:ring-0 text-[#0043ce] cursor-pointer font-bold text-sm">
-                    <option>Best Match</option>
-                    <option>Market Demand (High)</option>
-                    <option>Lowest Startup Cost</option>
-                    <option>Fastest to Profit</option>
-                </select>
+                <form method="GET" class="inline">
+                    <select name="sort" onchange="this.form.submit()" class="bg-transparent border-none focus:ring-0 text-[#0043ce] cursor-pointer font-bold text-sm">
+                        <option value="">Best Match</option>
+                        <option value="demand" {% if request.GET.sort == 'demand' %}selected{% endif %}>Market Demand (High)</option>
+                        <option value="cost" {% if request.GET.sort == 'cost' %}selected{% endif %}>Lowest Startup Cost</option>
+                        <option value="profit" {% if request.GET.sort == 'profit' %}selected{% endif %}>Fastest to Profit</option>
+                    </select>
+                </form>
             </div>
             <div class="space-y-4">
+                {% if not ideas and not ai_ideas and not google_results %}
+                <div class="bg-white rounded-2xl border border-[#c3c5d9]/30 shadow-sm p-16 text-center">
+                    <div class="w-20 h-20 bg-[#e2e7ff] rounded-3xl flex items-center justify-center text-[#0043ce] mx-auto mb-6">
+                        <span class="material-symbols-outlined text-5xl" style="font-variation-settings: 'FILL' 1;">explore</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-[#131b2e]">No ideas found</h3>
+                    <p class="text-[#434656] max-w-md mx-auto mb-8">Try something different, or let AI suggest ideas for you.</p>
+                    <a href="{% url 'idea_notepad' %}" class="inline-flex items-center px-8 py-4 bg-[#0043ce] text-white rounded-xl font-bold hover:bg-[#1e5af9] transition-all shadow-lg">
+                        <span class="material-symbols-outlined mr-2">edit_note</span>Save Your Own Idea
+                    </a>
+                </div>
+                {% elif not ideas and search_query %}
+                <div class="bg-white rounded-2xl border border-[#c3c5d9]/30 shadow-sm p-12 text-center">
+                    <div class="w-16 h-16 bg-[#e2e7ff] rounded-2xl flex items-center justify-center text-[#0043ce] mx-auto mb-4">
+                        <span class="material-symbols-outlined text-4xl">search</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-[#131b2e] mb-2">No results for "{{ search_query }}"</h3>
+                    <p class="text-sm text-[#434656] max-w-md mx-auto">Try different keywords, or browse all ideas instead.</p>
+                    <a href="{% url 'ideas' %}" class="mt-4 inline-flex items-center gap-2 text-sm text-[#0043ce] font-bold hover:underline">Clear search</a>
+                </div>
+                {% endif %}
                 {% for idea in ideas %}
-                <a href="/ideas/{{ idea.id }}/" class="block bg-white rounded-2xl border border-[#c3c5d9]/30 hover:shadow-lg transition-all group">
+                <a href="{% url 'idea_detail' idea.id %}" class="block bg-white rounded-2xl border border-[#c3c5d9]/30 hover:shadow-lg transition-all group">
                     <div class="p-6">
                         <div class="flex items-start gap-5">
                             <div class="w-14 h-14 bg-[#dce1ff] rounded-2xl flex items-center justify-center text-[#0043ce] shrink-0">
@@ -167,14 +248,14 @@
                                     </div>
                                     <span class="material-symbols-outlined text-[#c3c5d9] group-hover:text-[#0043ce] transition-colors shrink-0">chevron_right</span>
                                 </div>
-                                <div class="mt-4 grid grid-cols-5 gap-4">
+                                <div class="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
                                     <div class="p-3 bg-[#f2f3ff] rounded-xl text-center">
                                         <p class="text-[10px] uppercase tracking-wider text-[#737687] font-bold">Demand</p>
                                         <span class="text-lg font-bold text-[#006e2f]">{{ idea.market_demand }}%</span>
                                     </div>
                                     <div class="p-3 bg-[#f2f3ff] rounded-xl text-center">
                                         <p class="text-[10px] uppercase tracking-wider text-[#737687] font-bold">Start Cost</p>
-                                        <span class="text-lg font-bold">{{ currency_symbol }}{{ idea.startup_cost_min|floatformat:0 }}</span>
+                                        <span class="text-lg font-bold">{{ idea.startup_cost_min|currency:currency_code }}</span>
                                     </div>
                                     <div class="p-3 bg-[#f2f3ff] rounded-xl text-center">
                                         <p class="text-[10px] uppercase tracking-wider text-[#737687] font-bold">To Revenue</p>
@@ -190,7 +271,7 @@
                                     </div>
                                 </div>
                                 <div class="mt-4 flex items-center gap-4 text-xs text-[#737687]">
-                                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">savings</span> Yearly: {{ currency_symbol }}{{ idea.profit_range_min }} - {{ currency_symbol }}{{ idea.profit_range_max }}</span>
+                                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">savings</span> Yearly: {{ idea.profit_range_min|currency:currency_code }} - {{ idea.profit_range_max|currency:currency_code }}</span>
                                     <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">trending_up</span> Growth: {{ idea.growth_potential }}%</span>
                                     <span class="flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">groups</span> {{ idea.get_industry_display }}</span>
                                 </div>

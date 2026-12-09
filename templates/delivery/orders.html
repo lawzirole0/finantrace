@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+{% block title %}My Orders - Market{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-3">
+        <div>
+            <h2 class="text-2xl md:text-[32px] font-bold text-[#131b2e]">My Orders</h2>
+            <p class="text-sm text-[#737687] mt-1">Every order you've placed and every job you've received.</p>
+        </div>
+        <a href="{% url 'delivery_hub' %}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0043ce] text-white rounded-xl font-bold text-xs hover:bg-[#1e5af9] transition-all">
+            <span class="material-symbols-outlined text-[16px]">storefront</span>
+            Back to Market
+        </a>
+    </div>
+
+    <div class="grid grid-cols-12 gap-6">
+        <div class="col-span-12 lg:col-span-6">
+            <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm">
+                <h3 class="text-lg font-bold flex items-center gap-2 mb-4">
+                    <span class="material-symbols-outlined text-[#006e2f]" style="font-variation-settings: 'FILL' 1;">outbox</span>
+                    Orders I Placed
+                </h3>
+                <div class="space-y-2">
+                    {% for req in placed %}
+                    <div class="p-3 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex-1 min-w-0">
+                                <a href="{% url 'worker_profile' req.skill.user.id %}" class="text-sm font-bold truncate hover:text-[#0043ce] block">{{ req.skill.title }}</a>
+                                <p class="text-[10px] text-[#737687]">to <a href="{% url 'worker_profile' req.skill.user.id %}" class="font-bold text-[#0043ce] hover:underline">{{ req.skill.user.username }}</a> · {{ req.skill.area }}{% if req.skill.state %}, {{ req.skill.state }}{% endif %} · <a href="{% url 'chat_room' req.skill.user.id %}" class="font-bold text-[#006e2f] hover:underline">Message</a></p>
+                                <p class="text-xs text-[#131b2e] mt-1 font-semibold">{{ req.item }}</p>
+                                <div class="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 text-[10px] text-[#737687]">
+                                    {% if req.skill.charge %}<span class="font-bold text-[#131b2e]">service {{ req.skill.charge|currency }}</span>{% endif %}
+                                    {% if req.quantity %}<span>{{ req.quantity }}×</span>{% endif %}
+                                    {% if req.when_needed %}<span>by {{ req.when_needed|date:"M d, Y" }}</span>{% endif %}
+                                    {% if req.where %}<span>at {{ req.where }}</span>{% endif %}
+                                    {% if req.state %}<span>{{ req.state }}</span>{% endif %}
+                                    {% if req.budget %}<span>budget {{ req.budget|currency }}</span>{% endif %}
+                                </div>
+                                <p class="text-[10px] text-[#737687] mt-1">{{ req.created_at|date:"M d, Y" }}</p>
+                                {% if req.status == 'accepted' or req.status == 'in_progress' %}
+                                <p class="text-[10px] mt-1 inline-flex items-center gap-1 {% if req.eta_at %}font-bold text-[#006e2f]{% else %}text-[#737687]{% endif %}">
+                                    <span class="material-symbols-outlined text-[12px]">schedule</span>
+                                    {% if req.eta_at %}Worker arriving by {{ req.eta_at|date:"h:i A" }} (in about {{ req.eta_minutes }} min){% else %}No arrival time set yet{% endif %}
+                                </p>
+                                {% endif %}
+                                {% if req.payment_status == 'held' %}
+                                <p class="text-[10px] font-bold text-[#c2410c] mt-1 inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">lock</span>{{ req.escrow_amount|currency }} in escrow</p>
+                                {% elif req.payment_status == 'released' %}
+                                <p class="text-[10px] font-bold text-[#006e2f] mt-1 inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">savings</span>{{ req.escrow_amount|currency }} paid to worker</p>
+                                {% elif req.payment_status == 'refunded' %}
+                                <p class="text-[10px] font-bold text-[#7c3aed] mt-1 inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">restore</span>{{ req.escrow_amount|currency }} refunded</p>
+                                {% elif req.payment_method == 'flutterwave' and req.payment_status == 'none' %}
+                                <p class="text-[10px] font-bold text-[#7c3aed] mt-1 inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">account_balance_wallet</span>{{ req.escrow_amount|currency }} due — pay with Flutterwave once the work is done</p>
+                                {% elif req.payment_method == 'bank_transfer' and req.payment_status != 'released' %}
+                                <p class="text-[10px] font-bold text-[#c2410c] mt-1 inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">account_balance_wallet</span>{{ req.escrow_amount|currency }} due via Bank Transfer</p>
+                                {% endif %}
+                            </div>
+                            {% if req.status == 'requested' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#ffedd5] text-[#c2410c] font-bold shrink-0">Pending</span>
+                            {% elif req.status == 'accepted' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#1e5af9]/10 text-[#1e5af9] font-bold shrink-0">Accepted</span>
+                            {% elif req.status == 'in_progress' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#7c3aed]/10 text-[#7c3aed] font-bold shrink-0">In Progress</span>
+                            {% elif req.status == 'under_review' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#0043ce]/10 text-[#0043ce] font-bold shrink-0">Under review by our team</span>
+                            {% elif req.status == 'awaiting_approval' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#ffedd5] text-[#b45309] font-bold shrink-0">Awaiting Your Approval</span>
+                            {% elif req.status == 'disputed' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#ba1a1a]/10 text-[#ba1a1a] font-bold shrink-0">Disputed — under review</span>
+                            {% elif req.status == 'completed' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#0043ce]/10 text-[#0043ce] font-bold shrink-0">Completed</span>
+                            {% elif req.status == 'cancelled' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#ba1a1a]/10 text-[#ba1a1a] font-bold shrink-0">Cancelled</span>
+                            {% else %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#f2f3ff] text-[#737687] font-bold shrink-0">Declined</span>
+                            {% endif %}
+                            <a href="{% url 'hire_tracking' req.id %}" class="text-[10px] px-2 py-0.5 rounded bg-[#0043ce]/10 text-[#0043ce] font-bold shrink-0 hover:bg-[#0043ce]/20 transition-colors">Track</a>
+                        </div>
+                        {% if req.status == 'under_review' %}
+                        <div class="mt-2 p-3 rounded-xl border border-[#0043ce]/30 bg-[#0043ce]/5">
+                            <p class="text-[10px] text-[#737687]">The worker submitted a work report. Our team is reviewing the work before any payment is released to them.</p>
+                            <form method="post" action="{% url 'delivery_hub' %}" class="mt-2" onsubmit="var r=prompt('Tell us what went wrong — this is required so our team can review your dispute:');if(!r||!r.trim()){alert('Please give a reason for the dispute.');return false;}this.elements.dispute_reason.value=r.trim();return confirm('Raise a dispute? Your money stays safely in escrow until our team reviews it.');">
+                                {% csrf_token %}
+                                <input type="hidden" name="section" value="order_reject_work">
+                                <input type="hidden" name="hire_id" value="{{ req.id }}">
+                                <input type="hidden" name="dispute_reason" value="">
+                                <button type="submit" class="w-full py-1.5 bg-[#ba1a1a]/10 text-[#ba1a1a] rounded-lg font-bold text-[10px] hover:bg-[#ba1a1a]/20 transition-all">Raise Dispute</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                        {% if req.status == 'awaiting_approval' %}
+                        {% if req.payment_method == 'flutterwave' and req.payment_status == 'none' %}
+                        <div class="mt-3 p-3 rounded-xl border border-[#7c3aed]/30 bg-[#faf7ff]">
+                            <p class="text-[11px] font-bold text-[#7c3aed] flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[14px]">account_balance_wallet</span>How to pay (Flutterwave)
+                            </p>
+                            <p class="text-[10px] text-[#737687] mt-1">{{ req.escrow_amount|currency }} due. Pay by card/transfer/USSD now, then approve after paying.</p>
+                            <a href="{% url 'flutterwave_pay' req.id %}" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 bg-[#7c3aed] text-white rounded-lg font-bold text-[10px] hover:bg-[#6d28d9] transition-all">
+                                <span class="material-symbols-outlined text-[12px]">payment</span>Pay now with Flutterwave
+                            </a>
+                        </div>
+                        {% elif req.payment_method == 'bank_transfer' and req.payment_status != 'released' %}
+                        <div class="mt-3 p-3 rounded-xl border border-[#c2410c]/30 bg-[#fff7ed]">
+                            <p class="text-[11px] font-bold text-[#c2410c] flex items-center gap-1">
+                                <span class="material-symbols-outlined text-[14px]">account_balance</span>How to pay (Bank Transfer)
+                            </p>
+                            <p class="text-[10px] text-[#737687] mt-1">Transfer {{ req.escrow_amount|currency }} to the worker's payout account shown on the order page, then approve to mark as paid. A 5% platform fee is included.</p>
+                            <p class="text-[10px] text-[#737687] mt-2">Tip: Open the order to copy the account details.</p>
+                        </div>
+                        {% endif %}
+                        <div class="flex items-center gap-2 mt-2">
+                            <form method="post" action="{% url 'delivery_hub' %}" class="flex-1" onsubmit="return confirm('{% if req.payment_method == 'bank_transfer' %}Confirm you have made the Bank Transfer payment and approve this order?{% else %}Approve this work and release payment to the worker?{% endif %}')">
+                                {% csrf_token %}
+                                <input type="hidden" name="section" value="order_approve">
+                                <input type="hidden" name="hire_id" value="{{ req.id }}">
+                                <button type="submit" class="w-full py-1.5 bg-[#006e2f] text-white rounded-lg font-bold text-[10px] hover:bg-[#1b8a4a] transition-all">{% if req.payment_method == 'bank_transfer' %}Approve &amp; Mark Paid{% else %}Approve &amp; Pay{% endif %}</button>
+                            </form>
+                            <form method="post" action="{% url 'delivery_hub' %}" class="flex-1" onsubmit="var r=prompt('Tell us what went wrong — this is required so our team can review your dispute:');if(!r||!r.trim()){alert('Please give a reason for the dispute.');return false;}this.elements.dispute_reason.value=r.trim();return confirm('Raise a dispute? Your money stays safely in escrow until our team reviews it.');">
+                                {% csrf_token %}
+                                <input type="hidden" name="section" value="order_reject_work">
+                                <input type="hidden" name="hire_id" value="{{ req.id }}">
+                                <input type="hidden" name="dispute_reason" value="">
+                                <button type="submit" class="w-full py-1.5 bg-[#ba1a1a]/10 text-[#ba1a1a] rounded-lg font-bold text-[10px] hover:bg-[#ba1a1a]/20 transition-all">Raise Dispute</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                        {% if req.status == 'requested' or req.status == 'accepted' or req.status == 'in_progress' %}
+                        <form method="post" action="{% url 'delivery_hub' %}" class="mt-2" onsubmit="return confirm('Cancel this order? The worker will be notified to stop and any escrow will be refunded to you.')">
+                            {% csrf_token %}
+                            <input type="hidden" name="section" value="order_cancel">
+                            <input type="hidden" name="hire_id" value="{{ req.id }}">
+                            <button type="submit" class="py-1.5 px-3 bg-[#ba1a1a]/10 text-[#ba1a1a] rounded-lg font-bold text-[10px] hover:bg-[#ba1a1a]/20 transition-all">Cancel Order</button>
+                        </form>
+                        <p class="text-[10px] text-[#737687] mt-1">Cancel anytime before the work is marked completed — money held in escrow is returned to your wallet.</p>
+                        {% endif %}
+                        {% if req.status == 'completed' %}
+                        {% if req.rating %}
+                        <div class="mt-2 pt-2 border-t border-[#c3c5d9]/20 flex items-center justify-between">
+                            <span class="text-[10px] text-[#737687]">You rated this order</span>
+                            <span class="text-xs font-bold text-amber-500">★{{ req.rating.stars }}</span>
+                        </div>
+                        {% else %}
+                        <form method="post" class="mt-2 pt-2 border-t border-[#c3c5d9]/20 inline-flex items-center gap-0.5">
+                            {% csrf_token %}
+                            <input type="hidden" name="section" value="rate_worker">
+                            <input type="hidden" name="hire_id" value="{{ req.id }}">
+                            <span class="text-[10px] text-[#737687] mr-1">Rate this job:</span>
+                            {% for i in "12345" %}
+                            <button type="submit" name="stars" value="{{ i }}" class="text-amber-500 hover:scale-110 transition-transform" title="{{ i }} stars">
+                                <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">star</span>
+                            </button>
+                            {% endfor %}
+                        </form>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <p class="text-sm text-[#737687] text-center py-6">You haven't placed any orders yet. Visit the Market and order a service.</p>
+                    {% endfor %}
+                </div>
+                {% if placed_page.has_other_pages %}
+                <div class="flex items-center justify-center gap-3 mt-4 pt-3 border-t border-[#c3c5d9]/20 text-[10px] font-bold">
+                    {% if placed_page.has_previous %}
+                    <a href="{% querystring page_placed=placed_page.previous_page_number %}" class="text-[#0043ce] hover:underline">Previous</a>
+                    {% endif %}
+                    <span class="text-[#737687]">Page {{ placed_page.number }} of {{ placed_page.paginator.num_pages }}</span>
+                    {% if placed_page.has_next %}
+                    <a href="{% querystring page_placed=placed_page.next_page_number %}" class="text-[#0043ce] hover:underline">Next</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-span-12 lg:col-span-6">
+            <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm">
+                <h3 class="text-lg font-bold flex items-center gap-2 mb-4">
+                    <span class="material-symbols-outlined text-[#c2410c]" style="font-variation-settings: 'FILL' 1;">inbox</span>
+                    Jobs For Me
+                </h3>
+                <div class="space-y-2">
+                    {% for req in received %}
+                    <div class="p-3 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-bold"><a href="{% url 'worker_profile' req.client.id %}" class="hover:text-[#0043ce]">{{ req.client.username }}</a> <span class="text-xs font-normal text-[#737687]">ordered</span></p>
+                                <p class="text-xs font-bold text-[#1e5af9] mt-0.5">{{ req.skill.title }}</p>
+                                <p class="text-xs text-[#131b2e] mt-0.5 font-semibold">{{ req.item }}</p>
+                                <div class="flex flex-wrap gap-x-3 gap-y-0.5 mt-1 text-[10px] text-[#737687]">
+                                    {% if req.skill.charge %}<span class="font-bold text-[#131b2e]">service {{ req.skill.charge|currency }}</span>{% endif %}
+                                    {% if req.quantity %}<span>{{ req.quantity }}×</span>{% endif %}
+                                    {% if req.when_needed %}<span>by {{ req.when_needed|date:"M d, Y" }}</span>{% endif %}
+                                    {% if req.where %}<span>at {{ req.where }}</span>{% endif %}
+                                    {% if req.state %}<span>{{ req.state }}</span>{% endif %}
+                                    {% if req.budget %}<span>budget {{ req.budget|currency }}</span>{% endif %}
+                                </div>
+                                {% if req.details %}
+                                <p class="text-[10px] text-[#737687] mt-0.5">"{{ req.details }}"</p>
+                                {% endif %}
+                                {% if req.client.profile.state %}
+                                <p class="text-[10px] text-[#737687] mt-1 flex items-center gap-1.5">
+                                    <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">location_on</span>{% if req.client.profile.area %}{{ req.client.profile.area }}, {% endif %}{{ req.client.profile.state }}</span>
+                                    · <a href="{% url 'chat_room' req.client.id %}" class="font-bold text-[#006e2f] hover:underline">Message</a>
+                                </p>
+                                {% endif %}
+                                <p class="text-[10px] text-[#737687] mt-1">{{ req.created_at|date:"M d, Y" }}</p>
+                                {% if req.payment_method == 'bank_transfer' and req.payment_status != 'released' %}
+                                <p class="text-[10px] font-bold text-[#c2410c] mt-1 inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">account_balance_wallet</span>{{ req.escrow_amount|currency }} due via Bank Transfer</p>
+                                {% elif req.payment_status == 'held' %}
+                                <p class="text-[10px] font-bold text-[#c2410c] mt-1 inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">lock</span>{{ req.escrow_amount|currency }} in escrow</p>
+                                {% elif req.payment_status == 'released' %}
+                                <p class="text-[10px] font-bold text-[#006e2f] mt-1 inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">savings</span>{{ req.escrow_amount|currency }} paid to you{% if req.payment_method == 'bank_transfer' %} via Bank Transfer{% endif %}</p>
+                                {% elif req.payment_status == 'refunded' %}
+                                <p class="text-[10px] font-bold text-[#7c3aed] mt-1 inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">restore</span>{{ req.escrow_amount|currency }} refunded to client</p>
+                                {% elif req.payment_method == 'flutterwave' and req.payment_status == 'none' %}
+                                <p class="text-[10px] font-bold text-[#7c3aed] mt-1 inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">account_balance_wallet</span>{{ req.escrow_amount|currency }} — client pays by Flutterwave</p>
+                                {% endif %}
+                            </div>
+                            {% if req.status == 'requested' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#ffedd5] text-[#c2410c] font-bold shrink-0">New</span>
+                            {% elif req.status == 'accepted' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#1e5af9]/10 text-[#1e5af9] font-bold shrink-0">Accepted</span>
+                            {% elif req.status == 'in_progress' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#7c3aed]/10 text-[#7c3aed] font-bold shrink-0">In Progress</span>
+                            {% elif req.status == 'under_review' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#0043ce]/10 text-[#0043ce] font-bold shrink-0">Under review by our team</span>
+                            {% elif req.status == 'awaiting_approval' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#ffedd5] text-[#b45309] font-bold shrink-0">Awaiting client approval</span>
+                            {% elif req.status == 'disputed' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#ba1a1a]/10 text-[#ba1a1a] font-bold shrink-0">Disputed — under review</span>
+                            {% elif req.status == 'completed' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#0043ce]/10 text-[#0043ce] font-bold shrink-0">Completed</span>
+                            {% elif req.status == 'cancelled' %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#ba1a1a]/10 text-[#ba1a1a] font-bold shrink-0">Cancelled</span>
+                            {% else %}
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#f2f3ff] text-[#737687] font-bold shrink-0">Declined</span>
+                            {% endif %}
+                            <a href="{% url 'hire_tracking' req.id %}" class="text-[10px] px-2 py-0.5 rounded bg-[#0043ce]/10 text-[#0043ce] font-bold shrink-0 hover:bg-[#0043ce]/20 transition-colors">Track</a>
+                        </div>
+                        {% if req.status == 'requested' %}
+                        <div class="flex items-center gap-2 mt-2">
+                            <form method="post" action="{% url 'delivery_hub' %}" class="flex-1" onsubmit="return confirm('Accept this order?')">
+                                {% csrf_token %}
+                                <input type="hidden" name="section" value="order_accept">
+                                <input type="hidden" name="hire_id" value="{{ req.id }}">
+                                <button type="submit" class="w-full py-1.5 bg-[#006e2f] text-white rounded-lg font-bold text-[10px] hover:bg-[#1b8a4a] transition-all">Accept</button>
+                            </form>
+                            <form method="post" action="{% url 'delivery_hub' %}" class="flex-1" onsubmit="return confirm('Decline this order?')">
+                                {% csrf_token %}
+                                <input type="hidden" name="section" value="order_decline">
+                                <input type="hidden" name="hire_id" value="{{ req.id }}">
+                                <button type="submit" class="w-full py-1.5 bg-[#ba1a1a]/10 text-[#ba1a1a] rounded-lg font-bold text-[10px] hover:bg-[#ba1a1a]/20 transition-all">Decline</button>
+                            </form>
+                        </div>
+                        {% elif req.status == 'accepted' %}
+                        <form method="post" action="{% url 'delivery_hub' %}" class="mt-2" onsubmit="return confirm('Start this work now?')">
+                            {% csrf_token %}
+                            <input type="hidden" name="section" value="order_start">
+                            <input type="hidden" name="hire_id" value="{{ req.id }}">
+                            <button type="submit" class="w-full py-1.5 bg-[#7c3aed] text-white rounded-lg font-bold text-[10px] hover:bg-[#6d28d9] transition-all">Start Work</button>
+                        </form>
+                        {% elif req.status == 'in_progress' %}
+                        <form method="post" action="{% url 'delivery_hub' %}" class="mt-2" onsubmit="return confirm('Submit this work report for review? Payment is released after our team approves.')">
+                            {% csrf_token %}
+                            <input type="hidden" name="section" value="order_complete">
+                            <input type="hidden" name="hire_id" value="{{ req.id }}">
+                            <textarea name="work_report" rows="2" required minlength="30" placeholder="Report the work done (required)..." class="w-full px-3 py-2 bg-white rounded-xl border border-[#c3c5d9]/30 text-[10px] mb-2">{{ req.work_report }}</textarea>
+                            <button type="submit" class="w-full py-1.5 bg-[#0043ce] text-white rounded-lg font-bold text-[10px] hover:bg-[#1e5af9] transition-all">Submit Work for Review</button>
+                        </form>
+                        {% elif req.status == 'under_review' %}
+                        <div class="mt-2 p-3 rounded-xl border border-[#0043ce]/30 bg-[#0043ce]/5">
+                            <p class="text-[10px] text-[#737687]">Your work report is being reviewed by our team. Payment is released after approval.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <p class="text-sm text-[#737687] text-center py-6">No jobs yet. List a skill in the Market to start receiving orders.</p>
+                    {% endfor %}
+                </div>
+                {% if received_page.has_other_pages %}
+                <div class="flex items-center justify-center gap-3 mt-4 pt-3 border-t border-[#c3c5d9]/20 text-[10px] font-bold">
+                    {% if received_page.has_previous %}
+                    <a href="{% querystring page_received=received_page.previous_page_number %}" class="text-[#0043ce] hover:underline">Previous</a>
+                    {% endif %}
+                    <span class="text-[#737687]">Page {{ received_page.number }} of {{ received_page.paginator.num_pages }}</span>
+                    {% if received_page.has_next %}
+                    <a href="{% querystring page_received=received_page.next_page_number %}" class="text-[#0043ce] hover:underline">Next</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

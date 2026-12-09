@@ -1,6 +1,9 @@
+from decimal import Decimal, InvalidOperation
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db.models import F, Count, Q
+from accounts.models import UserProfile
 from .models import DailyReport
 from .services.trace_engine import TraceResult
 
@@ -17,11 +20,11 @@ def trace_result_view(request):
     profile = request.user.profile
     if request.method == 'POST':
         try:
-            opening = float(request.POST.get('opening', 0))
-            deposits = float(request.POST.get('deposits', 0))
-            withdrawals = float(request.POST.get('withdrawals', 0))
-            closing = float(request.POST.get('closing', 0))
-        except (ValueError, TypeError):
+            opening = Decimal(str(request.POST.get('opening', 0)))
+            deposits = Decimal(str(request.POST.get('deposits', 0)))
+            withdrawals = Decimal(str(request.POST.get('withdrawals', 0)))
+            closing = Decimal(str(request.POST.get('closing', 0)))
+        except (InvalidOperation, TypeError):
             messages.error(request, 'Please enter valid numeric values.')
             return redirect('new_report')
 
@@ -36,8 +39,9 @@ def trace_result_view(request):
                 closing_balance=closing,
             )
             if profile.subscription_status == 'free':
-                profile.trial_uses_remaining -= 1
-                profile.save(update_fields=['trial_uses_remaining'])
+                UserProfile.objects.filter(pk=profile.pk, trial_uses_remaining__gt=0).update(
+                    trial_uses_remaining=F('trial_uses_remaining') - 1
+                )
 
             context = result.to_context()
             context['report'] = report
@@ -50,3 +54,21 @@ def trace_result_view(request):
             return redirect('payments_pricing')
 
     return redirect('new_report')
+
+
+@login_required
+def report_history_view(request):
+    stats = DailyReport.objects.filter(user=request.user).aggregate(
+        total=Count('id'),
+        balanced=Count('id', filter=Q(is_balanced=True)),
+    )
+    total = stats['total']
+    balanced = stats['balanced']
+    accuracy = round(balanced / total * 100, 1) if total else 0
+    reports = DailyReport.objects.filter(user=request.user).order_by('-created_at')
+    return render(request, 'reconciliation/history.html', {
+        'reports': reports,
+        'total': total,
+        'balanced_count': balanced,
+        'accuracy': accuracy,
+    })

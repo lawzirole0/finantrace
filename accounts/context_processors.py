@@ -1,4 +1,7 @@
+import logging
 from .models import CURRENCY_SYMBOLS
+
+logger = logging.getLogger(__name__)
 
 def profile_context(request):
     """Makes user profile fields available directly in templates."""
@@ -12,10 +15,12 @@ def profile_context(request):
                 'trial_uses_percent': profile.trial_uses_percent,
                 'currency_code': currency_code,
                 'currency_symbol': CURRENCY_SYMBOLS.get(currency_code, '₦'),
+                'lang': profile.language or 'english',
             }
-        except Exception:
-            pass
+        except Exception as e:
+            logger.warning("Profile context error: %s", e)
     return {
         'currency_code': 'NGN',
         'currency_symbol': '₦',
+        'lang': 'english',
     }

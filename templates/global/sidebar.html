@@ -1,65 +1,142 @@
-<aside class="h-screen w-64 fixed left-0 top-0 bg-[#f2f3ff] shadow-sm z-50 flex flex-col py-8 border-r border-[#c3c5d9]/30">
-    <div class="px-6 mb-10 flex items-center gap-3">
-        <div class="w-10 h-10 bg-[#1e5af9] rounded-lg flex items-center justify-center text-white">
+{% load currency_tags %}
+<aside id="sidebar" class="h-screen w-64 fixed left-0 top-0 bg-[#f2f3ff] shadow-sm z-50 flex flex-col py-6 border-r border-[#c3c5d9]/30 -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+    <div class="px-6 mb-6 flex items-center gap-3">
+        <div class="w-9 h-9 bg-[#1e5af9] rounded-lg flex items-center justify-center text-white">
             <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">account_balance</span>
         </div>
-        <div>
-            <h1 class="text-[24px] font-bold text-[#0043ce] leading-tight">finanTrace</h1>
-            <p class="text-[10px] uppercase tracking-widest font-bold text-[#737687]">Business Co-pilot</p>
+        <div class="flex-1">
+            <h1 class="text-xl font-bold text-[#0043ce] leading-tight">finanTrace</h1>
         </div>
+        <button id="sidebar-close" class="lg:hidden p-1 rounded-lg hover:bg-[#e2e7ff] text-[#434656]">
+            <span class="material-symbols-outlined">close</span>
+        </button>
     </div>
-    <nav class="flex-1 px-4 space-y-1">
-        <a href="/dashboard/" class="flex items-center gap-4 px-4 py-3 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors">
-            <span class="material-symbols-outlined">dashboard</span>
+    <nav class="flex-1 px-3 space-y-0.5">
+        <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors text-sm">
+            <span class="material-symbols-outlined text-[20px]">dashboard</span>
             <span>Dashboard</span>
         </a>
-        <a href="/ideas/" class="flex items-center gap-4 px-4 py-3 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors">
-            <span class="material-symbols-outlined">explore</span>
-            <span>Idea Discovery</span>
+        <a href="{% url 'new_report' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors text-sm">
+            <span class="material-symbols-outlined text-[20px]">sync_alt</span>
+            <span>Check Your Numbers</span>
         </a>
-        <a href="/roadmap/" class="flex items-center gap-4 px-4 py-3 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors">
-            <span class="material-symbols-outlined">map</span>
-            <span>Business Roadmap</span>
+        <a href="{% url 'finance' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors text-sm">
+            <span class="material-symbols-outlined text-[20px]">payments</span>
+            <span>Your Money</span>
         </a>
-        <a href="/finance/" class="flex items-center gap-4 px-4 py-3 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors">
-            <span class="material-symbols-outlined">payments</span>
-            <span>Financial Tracking</span>
+        <a href="{% url 'tax_calculator' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors text-sm">
+            <span class="material-symbols-outlined text-[20px]">account_balance</span>
+            <span>Tax & Fees</span>
         </a>
-        <a href="/paths/" class="flex items-center gap-4 px-4 py-3 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors">
-            <span class="material-symbols-outlined">directions_walk</span>
-            <span>Your Path</span>
+        <a href="{% url 'wallet' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors text-sm">
+            <span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+            <span>Wallet</span>
+            {% if wallet %}<span class="ml-auto text-[10px] font-bold text-[#006e2f]">{{ wallet.balance|currency }}</span>{% endif %}
         </a>
-        <a href="/reconciliation/" class="flex items-center gap-4 px-4 py-3 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors">
-            <span class="material-symbols-outlined">sync_alt</span>
-            <span>Reconciliation</span>
+        <a href="{% url 'ideas' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors text-sm">
+            <span class="material-symbols-outlined text-[20px]">explore</span>
+            <span>Business Ideas</span>
         </a>
-        <a href="/connections/" class="flex items-center gap-4 px-4 py-3 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors">
-            <span class="material-symbols-outlined">link</span>
+        <a href="{% url 'idea_notepad' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors text-sm">
+            <span class="material-symbols-outlined text-[20px]">edit_note</span>
+            <span>My Ideas</span>
+        </a>
+
+        <a href="{% url 'business_directory' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors text-sm">
+            <span class="material-symbols-outlined text-[20px]">groups</span>
+            <span>Business Network</span>
+        </a>
+        <a href="{% url 'business_hub' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors text-sm">
+            <span class="material-symbols-outlined text-[20px]">business_center</span>
+            <span>Daily Hub</span>
+        </a>
+        <a href="{% url 'delivery_hub' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors text-sm">
+            <span class="material-symbols-outlined text-[20px]">storefront</span>
+            <span>Market</span>
+        </a>
+        <a href="{% url 'skill_call_board' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors text-sm">
+            <span class="material-symbols-outlined text-[20px]">workspaces</span>
+            <span>Skill Calls</span>
+        </a>
+        <a href="{% url 'people_near' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors text-sm">
+            <span class="material-symbols-outlined text-[20px]">near_me</span>
+            <span>People Near You</span>
+        </a>
+        <a href="{% url 'my_orders' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors text-sm">
+            <span class="material-symbols-outlined text-[20px]">receipt_long</span>
+            <span>Orders</span>
+        </a>
+        <a href="{% url 'chat_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors text-sm">
+            <span class="material-symbols-outlined text-[20px]">forum</span>
+            <span>Chat</span>
+            <span id="sidebar-chat-unread" class="ml-auto px-2 py-0.5 bg-[#006e2f] text-white text-[10px] font-bold rounded-full {% if chat_unread <= 0 %}hidden{% endif %}">{{ chat_unread }}</span>
+        </a>
+        <a href="{% url 'notifications' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors text-sm">
+            <span class="material-symbols-outlined text-[20px]">notifications</span>
+            <span>Notifications</span>
+            {% if unread_count > 0 %}
+            <span class="ml-auto px-2 py-0.5 bg-[#ba1a1a] text-white text-[10px] font-bold rounded-full">{{ unread_count }}</span>
+            {% endif %}
+        </a>
+        <a href="{% url 'inbox' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors text-sm">
+            <span class="material-symbols-outlined text-[20px]">inbox</span>
+            <span>Inbox</span>
+        </a>
+        <a href="{% url 'connections' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors text-sm">
+            <span class="material-symbols-outlined text-[20px]">link</span>
             <span>Connections</span>
         </a>
-        <a href="/settings/" class="flex items-center gap-4 px-4 py-3 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors">
-            <span class="material-symbols-outlined">settings</span>
+        <a href="{% url 'settings' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-[#434656] hover:bg-[#e2e7ff] transition-colors text-sm">
+            <span class="material-symbols-outlined text-[20px]">settings</span>
             <span>Settings</span>
         </a>
+        {% if user.profile.subscription_status == 'free' %}
+        <a href="{% url 'payments_pricing' %}" class="flex items-center gap-3 px-3 py-3 mt-2 rounded-xl bg-[#0043ce]/5 border border-[#0043ce]/20 text-[#0043ce] hover:bg-[#0043ce]/10 transition-colors text-sm font-bold">
+            <span class="material-symbols-outlined text-[20px]">rocket_launch</span>
+            <span>Upgrade — {{ currency_symbol }}7,500.00/mo</span>
+        </a>
+        {% endif %}
     </nav>
-    <div class="px-6 pt-6 mt-auto border-t border-[#c3c5d9]/20">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-[#1e5af9] flex items-center justify-center text-white font-bold text-sm">
+    <div class="px-5 pt-4 mt-auto border-t border-[#c3c5d9]/20">
+        <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-full bg-[#1e5af9] flex items-center justify-center text-white font-bold text-sm">
                 {{ user.username|first|upper }}
             </div>
-            <div>
-                <p class="text-sm font-bold text-[#131b2e]">{{ user.username }}</p>
+            <div class="flex-1 min-w-0">
+                <p class="text-sm font-bold text-[#131b2e] truncate">{{ user.username }}</p>
                 <p class="text-[10px] text-[#434656]">{{ user_profession|title|default:"Beginner" }}</p>
             </div>
         </div>
-        <div class="mt-4 p-3 bg-[#0043ce]/5 rounded-xl border border-[#0043ce]/10">
-            <div class="flex items-center justify-between text-xs">
-                <span class="text-[#0043ce] font-bold">Free uses left</span>
-                <span class="text-[#0043ce] font-bold">{{ trial_uses_remaining|default:"3" }}/3</span>
+        <div class="p-2.5 bg-white rounded-xl border border-[#c3c5d9]/20 shadow-sm">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-bold text-[#131b2e]">{{ user.profile.subscription_status|title|default:"Free" }}</span>
+                {% if user.profile.subscription_status == 'free' %}
+                <a href="{% url 'payments_pricing' %}" class="text-[#0043ce] font-bold text-[10px] hover:underline">Upgrade</a>
+                {% else %}
+                <a href="{% url 'manage_subscription' %}" class="text-[#0043ce] font-bold text-[10px] hover:underline">Manage</a>
+                {% endif %}
             </div>
-            <div class="mt-2 h-1.5 bg-[#e2e7ff] rounded-full overflow-hidden">
+            {% if user.profile.subscription_status == 'free' %}
+            <div class="flex items-center justify-between text-[10px]">
+                <span class="text-[#737687]">Free checks left</span>
+                <span class="font-bold">{{ trial_uses_remaining|default:"3" }}/3</span>
+            </div>
+            <div class="mt-1 h-1 bg-[#e2e7ff] rounded-full overflow-hidden">
                 <div class="h-full bg-[#0043ce] rounded-full" style="width: {{ trial_uses_percent|default:'100' }}%"></div>
             </div>
+            {% else %}
+            <div class="flex items-center gap-1 text-[10px] text-[#006e2f]">
+                <span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+                <span class="font-bold">Unlimited</span>
+            </div>
+            {% endif %}
         </div>
+        <form method="post" action="{% url 'logout' %}" class="mt-3">
+            {% csrf_token %}
+            <button type="submit" class="w-full flex items-center justify-center gap-2 px-3 py-3 rounded-lg text-xs text-[#737687] hover:text-[#ba1a1a] hover:bg-[#ffdad6]/30 transition-all">
+                <span class="material-symbols-outlined text-[16px]">logout</span>
+                Sign Out
+            </button>
+        </form>
     </div>
 </aside>

@@ -4,7 +4,9 @@ from . import views
 
 urlpatterns = [
     path('', pricing_view, name='payments_pricing'),
-    path('subscribe/', views.subscribe_view, name='subscribe'),
-    path('callback/', views.callback_view, name='paystack_callback'),
-    path('webhook/', views.webhook_view, name='paystack_webhook'),
+    path('manage/', views.manage_subscription_view, name='manage_subscription'),
+    path('cancel/', views.cancel_subscription_view, name='cancel_subscription'),
+    path('flutterwave/pay/<int:hire_id>/', views.flutterwave_pay, name='flutterwave_pay'),
+    path('flutterwave/callback/', views.flutterwave_callback, name='flutterwave_callback'),
+    path('flutterwave/webhook/', views.flutterwave_webhook, name='flutterwave_webhook'),
 ]

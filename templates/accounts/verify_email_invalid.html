@@ -1,0 +1,24 @@
+{% extends 'landing/index.html' %}
+{% block title %}Verification link invalid - finanTrace{% endblock %}
+{% block standalone %}
+<div class="min-h-screen bg-[#faf8ff] flex items-center justify-center">
+    <div class="w-full max-w-md mx-4">
+        <div class="text-center mb-8">
+            <a href="{% url 'landing' %}" class="inline-flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#1e5af9] rounded-lg flex items-center justify-center text-white">
+                    <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">account_balance</span>
+                </div>
+                <span class="text-2xl font-bold text-[#0043ce]">finanTrace</span>
+            </a>
+        </div>
+        <div class="bg-white rounded-2xl p-8 shadow-sm border border-[#c3c5d9]/30 text-center">
+            <div class="w-14 h-14 mx-auto rounded-full bg-[#ffdad6] flex items-center justify-center mb-4">
+                <span class="material-symbols-outlined text-[#ba1a1a]" style="font-variation-settings: 'FILL' 1;">link_off</span>
+            </div>
+            <h2 class="text-2xl font-bold mb-2">Link invalid or expired</h2>
+            <p class="text-[#434656] mb-6">This verification link is no longer valid. If you are already logged in, you can request a fresh link from your dashboard.</p>
+            <a href="{% url 'login' %}" class="block w-full h-12 bg-[#0043ce] text-white rounded-xl font-bold hover:bg-[#1e5af9] transition-all shadow-md flex items-center justify-center">Log in</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load lang_tags %}
+{% block title %}Notifications - finanTrace{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <h2 class="text-2xl font-bold text-[#131b2e]">Notifications</h2>
+            <p class="text-sm text-[#737687]">{{ unread_count }} unread</p>
+        </div>
+        {% if unread_count > 0 %}
+        <form method="post" action="{% url 'notifications_read_all' %}">
+            {% csrf_token %}
+            <button type="submit" class="px-4 py-2 text-sm font-bold text-[#0043ce] bg-[#f2f3ff] rounded-xl hover:bg-[#e2e7ff] transition-all">Mark all read</button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if notifications %}
+    <div class="space-y-2">
+        {% for n in notifications %}
+        <div class="bg-white border {% if n.is_read %}border-[#c3c5d9]/20{% else %}border-[#0043ce]/20 bg-[#f2f3ff]/50{% endif %} rounded-xl p-4 transition-all">
+            <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background-color: {{ n.color }}15;">
+                    <span class="material-symbols-outlined text-[18px]" style="color: {{ n.color }}; font-variation-settings: 'FILL' 1;">{{ n.icon }}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <p class="text-sm font-bold {% if not n.is_read %}text-[#131b2e]{% else %}text-[#434656]{% endif %}">{{ n.title }}</p>
+                            <p class="text-xs text-[#737687] mt-0.5">{{ n.message }}</p>
+                        </div>
+                        <form method="post" action="{% url 'notification_read' n.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="p-1.5 rounded-lg hover:bg-[#e2e7ff] text-[#737687] {% if n.is_read %}opacity-0{% endif %}">
+                                <span class="material-symbols-outlined text-[14px]">check</span>
+                            </button>
+                        </form>
+                    </div>
+                    <p class="text-[10px] text-[#737687] mt-1.5">{{ n.created_at|timesince }} ago</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-16">
+        <div class="w-16 h-16 bg-[#f2f3ff] rounded-2xl flex items-center justify-center text-[#0043ce] mx-auto mb-4">
+            <span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">notifications_off</span>
+        </div>
+        <h3 class="text-lg font-bold text-[#131b2e]">No notifications</h3>
+        <p class="text-sm text-[#737687] mt-1">{% tr "We go notify you when something important happun." "We will notify you when something important happens." %}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

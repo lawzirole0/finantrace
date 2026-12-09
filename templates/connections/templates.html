@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Message Templates - finanTrace{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
+        <div>
+            <h2 class="text-[32px] font-bold text-[#131b2e]">Message Templates</h2>
+            <p class="text-sm text-[#737687] mt-1">Save auto-reply templates for WhatsApp, Email, and Instagram.</p>
+        </div>
+        <a href="{% url 'create_template' %}" class="px-5 py-2.5 bg-[#0043ce] text-white rounded-xl font-bold text-sm hover:bg-[#1e5af9] transition-all shadow-sm flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">add</span>
+            New Template
+        </a>
+    </div>
+
+    {% regroup templates by get_platform_display as platform_groups %}
+    {% for group in platform_groups %}
+    <div class="mb-8">
+        <h3 class="text-lg font-bold text-[#131b2e] mb-3 flex items-center gap-2">
+            {% if group.grouper == 'WhatsApp' %}
+            <span class="text-[#25D366] material-symbols-outlined">chat</span>
+            {% elif group.grouper == 'Email' %}
+            <span class="text-[#ea4335] material-symbols-outlined">mail</span>
+            {% elif group.grouper == 'Instagram' %}
+            <span class="text-[#e4405f] material-symbols-outlined">photo_camera</span>
+            {% endif %}
+            {{ group.grouper }}
+        </h3>
+        <div class="space-y-3">
+            {% for t in group.list %}
+            <div class="bg-white border border-[#c3c5d9]/30 rounded-xl p-5 shadow-sm">
+                <div class="flex items-start justify-between">
+                    <div class="flex-1 mr-4">
+                        <div class="flex items-center gap-2">
+                            <h4 class="font-bold text-[#131b2e]">{{ t.name }}</h4>
+                            {% if t.subject %}
+                            <span class="text-xs text-[#737687]">Subject: {{ t.subject }}</span>
+                            {% endif %}
+                        </div>
+                        <p class="text-sm text-[#434656] mt-2 whitespace-pre-wrap">{{ t.content }}</p>
+                        <p class="text-[10px] text-[#737687] mt-2">Created {{ t.created_at|date:"M d, Y" }}</p>
+                    </div>
+                    <form method="post" action="{% url 'delete_template' t.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="text-[#ba1a1a] hover:text-[#93000a] p-1" onclick="return confirm('Delete template &quot;{{ t.name }}&quot;?')">
+                            <span class="material-symbols-outlined text-[16px]">delete</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="text-center py-16 bg-white rounded-xl border border-[#c3c5d9]/20">
+        <div class="w-16 h-16 bg-[#f2f3ff] rounded-2xl flex items-center justify-center text-[#0043ce] mx-auto mb-4">
+            <span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+        </div>
+        <h3 class="text-lg font-bold text-[#131b2e] mb-1">No templates yet</h3>
+        <p class="text-sm text-[#737687] mb-4">Create message templates for quick replies on WhatsApp, Email, and Instagram.</p>
+        <a href="{% url 'create_template' %}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0043ce] text-white rounded-xl font-bold text-sm hover:bg-[#1e5af9] transition-all shadow-sm">
+            <span class="material-symbols-outlined text-[16px]">add</span>
+            Create Template
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

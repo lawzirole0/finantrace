@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+{% block title %}{{ client.username }} - Client{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="mb-8">
+        <a href="{% url 'skill_call_board' %}" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#737687] hover:text-[#0043ce] transition-colors">
+            <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+            Back to Skill Calls
+        </a>
+    </div>
+
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-[#7c3aed] flex items-center justify-center text-white text-2xl font-bold shrink-0">
+                {{ client.username|first|upper }}
+            </div>
+            <div class="flex-1 min-w-0">
+                <h2 class="text-2xl font-bold text-[#131b2e] flex items-center gap-2">{{ client.username }}
+                    {% if profile_obj.email_verified %}
+                    <span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-[#006e2f]/10 text-[#006e2f] font-bold" title="Email confirmed">
+                        <span class="material-symbols-outlined text-[12px]" style="font-variation-settings: 'FILL' 1;">verified</span>Verified
+                    </span>
+                    {% endif %}
+                </h2>
+                <div class="flex flex-wrap items-center gap-3 mt-1 text-sm text-[#737687]">
+                    <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">badge</span>Client</span>
+                    {% if profile_obj.state %}<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">location_on</span>{% if profile_obj.area %}{{ profile_obj.area }}, {% endif %}{{ profile_obj.state }}</span>{% endif %}
+                    </div>
+                <div class="flex flex-wrap items-center gap-3 mt-2 text-[10px] text-[#737687]">
+                    <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">calendar_today</span>Member since {{ member_since|date:"M Y" }}</span>
+                    <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">handshake</span>{{ hires_completed }} job{{ hires_completed|pluralize }} completed</span>
+                    <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">star</span>{{ ratings_given }} rating{{ ratings_given|pluralize }} given</span>
+                </div>
+            </div>
+            {% if client != user %}
+            <div class="flex items-center gap-2 shrink-0 mt-4 sm:mt-0">
+                <a href="{% url 'chat_room' client.id %}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0043ce] text-white rounded-xl font-bold text-xs hover:bg-[#1e5af9] transition-all">
+                    <span class="material-symbols-outlined text-[16px]">forum</span>
+                    Message
+                </a>
+                <button type="button" class="call-btn inline-flex items-center gap-2 px-4 py-2.5 bg-[#006e2f]/10 text-[#006e2f] rounded-xl font-bold text-xs hover:bg-[#006e2f]/20 transition-all" data-call-id="{{ client.id }}" data-call-name="{{ client.username }}">
+                    <span class="material-symbols-outlined text-[16px]">call</span>
+                    Call
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if profile_obj.bio %}
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm mb-6">
+        <h3 class="text-xs font-bold text-[#737687] uppercase tracking-wide mb-2">About</h3>
+        <p class="text-sm text-[#131b2e]">{{ profile_obj.bio }}</p>
+    </div>
+    {% endif %}
+
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm">
+        <h3 class="text-lg font-bold flex items-center gap-2 mb-4">
+            <span class="material-symbols-outlined text-[#0d9488]" style="font-variation-settings: 'FILL' 1;">campaign</span>
+            Recent Job Calls
+        </h3>
+        <div class="space-y-2">
+            {% for call in calls %}
+            <div class="p-4 rounded-xl border border-[#c3c5d9]/20">
+                <div class="flex items-center justify-between gap-3 flex-wrap">
+                    <p class="text-sm font-bold text-[#131b2e]">{{ call.title }}</p>
+                    <span class="text-[10px] px-2 py-0.5 rounded font-bold
+                        {% if call.status == 'open' %}bg-[#0d9488]/10 text-[#0d9488]
+                        {% elif call.status == 'completed' %}bg-[#006e2f]/10 text-[#006e2f]
+                        {% elif call.status == 'cancelled' %}bg-[#f2f3ff] text-[#737687]
+                        {% else %}bg-[#0043ce]/10 text-[#0043ce]{% endif %}">
+                        {{ call.get_status_display }}
+                    </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-[10px] text-[#737687]">
+                    <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">category</span>{{ call.get_category_display }}</span>
+                    {% if call.state %}<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[12px]">location_on</span>{% if call.area %}{{ call.area }}, {% endif %}{{ call.get_state_display }}</span>{% endif %}
+                    {% if call.budget is not None %}<span class="flex items-center gap-1 font-bold text-[#131b2e]"><span class="material-symbols-outlined text-[12px]">payments</span>{{ call.budget|currency:call.currency }}</span>{% endif %}
+                </div>
+                {% if call.details %}
+                <p class="text-xs text-[#737687] mt-2 line-clamp-2">{{ call.details }}</p>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p class="text-sm text-[#737687] text-center py-6">No job calls posted yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

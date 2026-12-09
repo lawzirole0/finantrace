@@ -7,6 +7,8 @@ from .models import PlatformConnection
 class PlatformConnectionModelTest(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username="testuser", password="pass123")
+        self.user.profile.subscription_status = 'startup'
+        self.user.profile.save(update_fields=['subscription_status'])
 
     def test_create_connection(self):
         conn = PlatformConnection.objects.create(
@@ -46,6 +48,8 @@ class ConnectionsViewsTest(TestCase):
     def setUp(self):
         self.client = Client()
         self.user = User.objects.create_user(username="testuser", password="pass123")
+        self.user.profile.subscription_status = 'startup'
+        self.user.profile.save(update_fields=['subscription_status'])
         self.client.login(username='testuser', password='pass123')
 
     def test_connections_list_empty(self):
@@ -104,6 +108,36 @@ class ConnectionsViewsTest(TestCase):
         self.assertRedirects(response, reverse('connections'))
         conn.refresh_from_db()
         self.assertIsNotNone(conn.last_synced_at)
+
+    def test_all_social_platforms_are_available(self):
+        from .models import InboxMessage, MessageTemplate
+        expected = ['whatsapp', 'facebook', 'instagram', 'x', 'tiktok', 'youtube',
+                    'telegram', 'pinterest', 'snapchat', 'linkedin']
+        available = dict(PlatformConnection.PLATFORM_CHOICES)
+        for p in expected:
+            self.assertIn(p, available)
+        for p in ['facebook', 'x', 'telegram']:
+            self.assertIn(p, dict(MessageTemplate.PLATFORM_CHOICES))
+
+    def test_sync_social_platform_seeds_inbox_messages(self):
+        from .models import InboxMessage
+        conn = PlatformConnection.objects.create(user=self.user, platform='facebook', account_name='My Page')
+        response = self.client.post(reverse('sync_connection', args=[conn.id]))
+        self.assertRedirects(response, reverse('connections'))
+        self.assertGreater(InboxMessage.objects.filter(user=self.user, platform='facebook').count(), 0)
+        conn.refresh_from_db()
+        self.assertIsNotNone(conn.last_synced_at)
+
+    def test_inbox_filters_by_social_platform(self):
+        from .models import InboxMessage
+        InboxMessage.objects.create(user=self.user, platform='x', sender_name='@lagos_shopper',
+                                    content='How much?', status='unread')
+        InboxMessage.objects.create(user=self.user, platform='tiktok', sender_name='@zainab_vibes',
+                                    content='How do I order?', status='unread')
+        response = self.client.get(reverse('inbox'), {'platform': 'x'})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '@lagos_shopper')
+        self.assertNotContains(response, '@zainab_vibes')
 
 
 class ConnectionTagsTest(TestCase):

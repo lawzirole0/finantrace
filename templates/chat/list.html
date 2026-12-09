@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Chat - finanTrace{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="mb-8">
+        <h2 class="text-2xl md:text-[32px] font-bold text-[#131b2e]">Chat</h2>
+        <p class="text-sm text-[#737687] mt-1">Talk directly to workers and customers near you.</p>
+    </div>
+
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl shadow-sm divide-y divide-[#c3c5d9]/20">
+        {% for row in rows %}
+        <a href="{% url 'chat_room' row.other.id %}" class="flex items-center gap-4 p-4 hover:bg-[#f2f3ff]/60 transition-colors">
+            <div class="w-11 h-11 rounded-xl bg-[#1e5af9]/10 text-[#1e5af9] flex items-center justify-center text-lg font-bold shrink-0">
+                {{ row.other.username|first|upper }}
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between gap-2">
+                    <p class="text-sm font-bold text-[#131b2e] truncate">{{ row.other.username }}</p>
+                    {% if row.last %}
+                    <span class="text-[10px] text-[#737687] shrink-0">{{ row.last.created_at|timesince }} ago</span>
+                    {% endif %}
+                </div>
+                <div class="flex items-center justify-between gap-2 mt-0.5">
+                    <p class="text-xs text-[#737687] truncate">
+                        {% if row.last %}
+                        {% if row.last.sender == user %}<span class="font-bold text-[#434656]">You: </span>{% endif %}{{ row.last.body }}
+                        {% else %}
+                        <span class="italic">No messages yet. Say hello.</span>
+                        {% endif %}
+                    </p>
+                    {% if row.unread %}
+                    <span class="px-2 py-0.5 bg-[#006e2f] text-white text-[10px] font-bold rounded-full shrink-0">{{ row.unread }} new</span>
+                    {% endif %}
+                </div>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-[#c3c5d9] shrink-0">chevron_right</span>
+        </a>
+        {% empty %}
+        <div class="p-10 text-center">
+            <span class="material-symbols-outlined text-[40px] text-[#c3c5d9]">forum</span>
+            <p class="text-sm font-bold text-[#131b2e] mt-3">No chats yet</p>
+            <p class="text-xs text-[#737687] mt-1">Find people in the Market or People Near You and tap Message to start a chat.</p>
+            <a href="{% url 'people_near' %}" class="inline-block mt-4 px-5 py-2.5 bg-[#0043ce] text-white rounded-xl font-bold text-xs hover:bg-[#1e5af9] transition-all">Find People Near You</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

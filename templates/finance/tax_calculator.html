@@ -1,0 +1,556 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+{% load lang_tags %}
+{% block title %}Tax & Fees Calculator - finanTrace{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div>
+        <h1 class="text-2xl md:text-[32px] font-bold text-[#131b2e]">Tax & Fees</h1>
+        <p class="text-[#434656] text-sm">{% tr "Everything you go pay — taxes and business fees — on one page." "Everything you will pay — taxes and business fees — on one page." %}</p>
+    </div>
+    <a href="{% url 'dashboard' %}" aria-label="Go back to Dashboard" class="flex items-center gap-2 px-4 py-2.5 bg-[#f2f3ff] text-[#0043ce] font-bold rounded-xl hover:bg-[#e2e7ff] active:scale-95 transition-all text-sm focus-visible:outline-2 focus-visible:outline-[#0043ce] focus-visible:outline-offset-2">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+        Back to Dashboard
+    </a>
+</div>
+
+<div class="bg-white border border-[#c3c5d9]/30 rounded-xl shadow-sm mb-6">
+
+    <div class="p-5 md:p-6 border-b border-[#c3c5d9]/10 bg-gradient-to-br from-[#f2f3ff] to-white" aria-label="Individual setup">
+        <div class="flex items-center gap-2.5 mb-1">
+            <div class="w-9 h-9 rounded-xl bg-[#0043ce]/10 flex items-center justify-center text-[#0043ce] flex-shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-lg">tune</span>
+            </div>
+            <div>
+                <h2 class="text-base font-bold text-[#131b2e]">{% tr "Make am Your Own" "Make it Your Own" %}</h2>
+                <p class="text-[11px] text-[#737687]">{% tr "Choose your business type and enter your income — your own numbers go show below." "Choose your business type and enter your income — your own numbers will show below." %}</p>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            <div role="group" aria-labelledby="setup-biz-label">
+                <p id="setup-biz-label" class="text-[10px] font-bold text-[#737687] uppercase tracking-wider mb-2">1. Business Type</p>
+                <form method="post" class="flex items-center gap-1.5 flex-wrap">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="set_business_type">
+                    <button name="business_type" value="individual_freelancer" class="min-h-[44px] px-4 py-2 text-xs font-bold rounded-xl {% if all_taxes.business_type_key == 'individual_freelancer' %}bg-[#0043ce] text-white shadow-sm{% else %}bg-white text-[#434656] hover:bg-[#e2e7ff] border-2 border-[#c3c5d9]/30 hover:border-[#0043ce]/30 active:scale-[0.97]{% endif %} transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0043ce]" aria-pressed="{% if all_taxes.business_type_key == 'individual_freelancer' %}true{% else %}false{% endif %}">Freelancer</button>
+                    <button name="business_type" value="registered_business" class="min-h-[44px] px-4 py-2 text-xs font-bold rounded-xl {% if all_taxes.business_type_key == 'registered_business' %}bg-[#0043ce] text-white shadow-sm{% else %}bg-white text-[#434656] hover:bg-[#e2e7ff] border-2 border-[#c3c5d9]/30 hover:border-[#0043ce]/30 active:scale-[0.97]{% endif %} transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0043ce]" aria-pressed="{% if all_taxes.business_type_key == 'registered_business' %}true{% else %}false{% endif %}">BN</button>
+                    <button name="business_type" value="company_ltd" class="min-h-[44px] px-4 py-2 text-xs font-bold rounded-xl {% if all_taxes.business_type_key == 'company_ltd' %}bg-[#0043ce] text-white shadow-sm{% else %}bg-white text-[#434656] hover:bg-[#e2e7ff] border-2 border-[#c3c5d9]/30 hover:border-[#0043ce]/30 active:scale-[0.97]{% endif %} transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0043ce]" aria-pressed="{% if all_taxes.business_type_key == 'company_ltd' %}true{% else %}false{% endif %}">LTD</button>
+                </form>
+                {% if not biz_chosen %}
+                <p class="text-[10px] text-[#c2410c] mt-2 flex items-center gap-1" role="note">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_upward</span>
+                    {% tr "Pick this one first — na am dey decide which taxes apply to you." "Pick this one first — it decides which taxes apply to you." %}
+                </p>
+                {% endif %}
+            </div>
+            <div role="group" aria-labelledby="setup-income-label">
+                <p id="setup-income-label" class="text-[10px] font-bold text-[#737687] uppercase tracking-wider mb-2">2. Your Income</p>
+                <form method="post" class="flex items-center gap-1.5">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="set_income">
+                    <label for="setup-income" class="sr-only">Your income for the period</label>
+                    <input id="setup-income" type="number" name="income" value="{% if manual_income > 0 %}{{ manual_income|floatformat:0 }}{% endif %}" placeholder="Income for {{ all_taxes.period_label }}" step="any" min="0" class="flex-1 min-h-[44px] px-3 bg-white rounded-xl border-2 border-[#c3c5d9]/30 text-xs outline-none focus:border-[#0043ce] transition-all focus-visible:outline-2 focus-visible:outline-[#0043ce]" aria-describedby="setup-income-helper">
+                    <button type="submit" class="min-h-[44px] px-4 py-2 text-xs font-bold {% if manual_income > 0 %}bg-[#c2410c] hover:bg-[#ba1a1a]{% else %}bg-[#1e5af9] hover:bg-[#0043ce]{% endif %} text-white rounded-xl active:scale-[0.97] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0043ce]">{% if manual_income > 0 %}Update{% else %}Set{% endif %}</button>
+                    {% if manual_income > 0 %}
+                    <a href="{% url 'tax_calculator' %}?clear_income=1" aria-label="Use my logged income instead" class="min-h-[44px] px-3 py-2 text-xs font-bold bg-white text-[#ba1a1a] rounded-xl border-2 border-[#c3c5d9]/30 hover:bg-[#ffdad6] hover:border-[#ba1a1a]/30 active:scale-[0.97] transition-all cursor-pointer inline-flex items-center focus-visible:outline-2 focus-visible:outline-[#ba1a1a]">Use logged</a>
+                    {% endif %}
+                </form>
+                <p id="setup-income-helper" class="text-[10px] text-[#737687] mt-1">{% tr "Type your {} income here, or leave am empty to use your logged transactions." "Type your {} income here, or leave it empty to use your logged transactions." all_taxes.period_label|lower %}</p>
+            </div>
+        </div>
+    </div>
+
+    {% if biz_chosen %}
+    {% if period_income > 0 %}
+
+    <div class="p-4 md:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-[#c3c5d9]/10">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[#1e5af9]/10 flex items-center justify-center text-[#1e5af9]">
+                <span class="material-symbols-outlined text-lg" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">account_balance</span>
+            </div>
+            <div>
+                <h2 class="text-base font-bold text-[#131b2e]">Your Tax & Fees Picture</h2>
+                <p class="text-[11px] text-[#737687]">For {{ all_taxes.period_label|lower }}</p>
+            </div>
+        </div>
+        <form method="post" class="flex items-center bg-[#f2f3ff] rounded-xl p-1" role="group" aria-label="Select time period">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="set_period">
+            <button name="period" value="weekly" class="min-h-[40px] px-4 py-1.5 text-xs font-bold rounded-lg {% if period == 'weekly' %}bg-white text-[#0043ce] shadow-sm{% else %}text-[#737687] hover:text-[#131b2e]{% endif %} transition-all focus-visible:outline-2 focus-visible:outline-[#0043ce]" aria-pressed="{% if period == 'weekly' %}true{% else %}false{% endif %}">Week</button>
+            <button name="period" value="monthly" class="min-h-[40px] px-4 py-1.5 text-xs font-bold rounded-lg {% if period == 'monthly' %}bg-white text-[#0043ce] shadow-sm{% else %}text-[#737687] hover:text-[#131b2e]{% endif %} transition-all focus-visible:outline-2 focus-visible:outline-[#0043ce]" aria-pressed="{% if period == 'monthly' %}true{% else %}false{% endif %}">Month</button>
+            <button name="period" value="yearly" class="min-h-[40px] px-4 py-1.5 text-xs font-bold rounded-lg {% if period == 'yearly' %}bg-white text-[#0043ce] shadow-sm{% else %}text-[#737687] hover:text-[#131b2e]{% endif %} transition-all focus-visible:outline-2 focus-visible:outline-[#0043ce]" aria-pressed="{% if period == 'yearly' %}true{% else %}false{% endif %}">Year</button>
+        </form>
+    </div>
+
+    {% if using_estimate %}
+    <div class="mb-0 p-3 md:p-4 bg-[#eef2ff] border-b border-[#c3c5d9]/20 text-[#0043ce] text-xs flex items-start gap-2" role="note">
+        <span class="material-symbols-outlined text-[16px] flex-shrink-0" aria-hidden="true">info</span>
+        <span>{% tr "You no get income for this {} yet, so this calculation dey based on your average income over the last 12 months. Log more transactions to make am more accurate." "You have no income for this {} yet, so this calculation is based on your average income over the last 12 months. Log more transactions to make it more accurate." all_taxes.period_label|lower %}</span>
+    </div>
+    {% endif %}
+
+    <section class="p-5 md:p-6" aria-label="Your money story">
+        <div class="rounded-2xl bg-gradient-to-br from-[#131b2e] to-[#1e2a4a] text-white p-5 md:p-6 shadow-sm">
+            <div class="flex items-center gap-2 mb-4">
+                <span class="material-symbols-outlined text-[18px] text-[#febd2f]" aria-hidden="true">auto_graph</span>
+                <h2 class="text-base font-bold">Your Money Story</h2>
+                <span class="text-[11px] text-[#c3c5d9] font-normal ml-1">for every month</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="rounded-xl bg-white/10 p-4">
+                    <p class="text-[10px] text-[#c3c5d9] uppercase font-bold tracking-wider mb-1">You earn</p>
+                    <p class="text-2xl md:text-[28px] font-bold leading-tight">{{ monthly_income|currency:currency_code }}<span class="text-sm text-[#c3c5d9] font-normal ml-1">/mo</span></p>
+                    <p class="text-[11px] text-[#c3c5d9] mt-2">{% tr "Na wetin enter your pocket every month." "That's what enters your pocket every month." %}</p>
+                </div>
+                <div class="rounded-xl bg-[#febd2f]/10 border border-[#febd2f]/30 p-4">
+                    <p class="text-[10px] text-[#c3c5d9] uppercase font-bold tracking-wider mb-1">{% tr "Tax & fees go take" "Tax & fees will take" %}</p>
+                    <p class="text-2xl md:text-[28px] font-bold text-[#febd2f] leading-tight">{{ all_taxes.grand_total_monthly|currency:currency_code }}<span class="text-sm text-[#c3c5d9] font-normal ml-1">/mo</span></p>
+                    <p class="text-[11px] text-[#c3c5d9] mt-2">{% tr "{}% of your income go leave you." "{}% of your income will leave you." combined_burden_pct|floatformat:1 %}</p>
+                </div>
+                <div class="rounded-xl bg-[#7ef0a5]/10 border border-[#7ef0a5]/30 p-4">
+                    <p class="text-[10px] text-[#c3c5d9] uppercase font-bold tracking-wider mb-1">{% tr "You go keep" "You will keep" %}</p>
+                    <p class="text-2xl md:text-[28px] font-bold text-[#7ef0a5] leading-tight">{{ all_taxes.net_after_everything|currency:currency_code }}<span class="text-sm text-[#c3c5d9] font-normal ml-1">/mo</span></p>
+                    <p class="text-[11px] text-[#c3c5d9] mt-2">{% if keep_pct >= 0 %}{% tr "Na your own — {}% of your money dey remain for you." "It's yours — {}% of your money stays with you." keep_pct|floatformat:0 %}{% else %}{% tr "Everything don finish before tax. Check wetin dey take too much." "Everything is gone before tax. Check what's taking too much." %}{% endif %}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <details class="group/break" aria-label="Full tax and fees breakdown">
+        <summary class="flex items-center justify-center gap-2 min-h-[52px] px-4 text-sm font-bold text-[#0043ce] hover:bg-[#e2e7ff] active:bg-[#d2d7ff] transition-all cursor-pointer select-none list-none focus-visible:outline-2 focus-visible:outline-[#0043ce] focus-visible:outline-offset-[-2px]" aria-label="See full breakdown of your taxes and fees">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+            <span class="group-open/break:hidden">See Full Breakdown</span>
+            <span class="hidden group-open/break:inline">Hide Full Breakdown</span>
+            <span class="material-symbols-outlined text-[18px] group-open/break:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+        </summary>
+
+        <div class="p-5 md:p-6">
+
+        <section class="mb-6" aria-label="Money flow">
+            <div class="flex items-center gap-2 md:gap-3 flex-col md:flex-row">
+                <div class="flex-1 w-full text-center p-4 md:p-5 rounded-xl bg-white border-2 border-[#c3c5d9]/20 shadow-sm">
+                    <p class="text-[10px] text-[#737687] uppercase font-bold tracking-wider mb-1.5">Income</p>
+                    <p class="text-2xl md:text-[28px] font-bold text-[#131b2e] leading-tight" aria-label="{{ period_income|currency:currency_code }} for {{ all_taxes.period_label|lower }}">{{ period_income|currency:currency_code }}<span class="text-sm text-[#737687] font-normal ml-1">/{{ all_taxes.period_label_short }}</span></p>
+                    <p class="text-[10px] text-[#737687] mt-1.5">{% tr "Na your money wey enter for {}." "This is the money that came in for {}." all_taxes.period_label|lower %}</p>
+                </div>
+                <div class="flex-shrink-0 -rotate-90 md:rotate-0" aria-hidden="true">
+                    <span class="material-symbols-outlined text-[#737687]" style="font-size: 24px;">chevron_right</span>
+                </div>
+                <div class="flex-1 w-full text-center p-4 md:p-5 rounded-xl bg-[#ffedd5]/60 border-2 border-[#c2410c]/20 shadow-sm">
+                    <p class="text-[10px] text-[#737687] uppercase font-bold tracking-wider mb-1.5">Taxes</p>
+                    <p class="text-2xl md:text-[28px] font-bold text-[#c2410c] leading-tight" aria-label="{{ all_taxes.monthly_all_taxes|currency:currency_code }} per month in taxes">{{ all_taxes.monthly_all_taxes|currency:currency_code }}<span class="text-sm text-[#c2410c]/60 font-normal ml-1">/mo</span></p>
+                    <p class="text-[10px] text-[#737687] mt-1">{{ all_taxes.total_tax_burden_pct }}% of income</p>
+                    <p class="text-[10px] text-[#737687] mt-0.5">{% tr "Wetin go leave your pocket go government." "What will leave your pocket and go to the government." %}</p>
+                </div>
+                <div class="flex-shrink-0 -rotate-90 md:rotate-0" aria-hidden="true">
+                    <span class="material-symbols-outlined text-[#737687]" style="font-size: 24px;">chevron_right</span>
+                </div>
+                <div class="flex-1 w-full text-center p-4 md:p-5 rounded-xl bg-[#fef3c7]/40 border-2 border-[#a16207]/20 shadow-sm">
+                    <p class="text-[10px] text-[#737687] uppercase font-bold tracking-wider mb-1.5">Business Fees</p>
+                    <p class="text-2xl md:text-[28px] font-bold text-[#a16207] leading-tight" aria-label="{{ all_taxes.business_fees.monthly_fees|currency:currency_code }} per month in business fees">{{ all_taxes.business_fees.monthly_fees|currency:currency_code }}<span class="text-sm text-[#a16207]/60 font-normal ml-1">/mo</span></p>
+                    <p class="text-[10px] text-[#737687] mt-1">{{ all_taxes.total_fee_burden_pct }}% of income</p>
+                    <p class="text-[10px] text-[#737687] mt-0.5">{% tr "Small charges wey your business dey pay." "Small charges your business pays." %}</p>
+                </div>
+                <div class="flex-shrink-0 -rotate-90 md:rotate-0" aria-hidden="true">
+                    <span class="material-symbols-outlined text-[#737687]" style="font-size: 24px;">chevron_right</span>
+                </div>
+                <div class="flex-1 w-full text-center p-4 md:p-5 rounded-xl bg-[#f0fdf4] border-2 border-[#006e2f]/20 shadow-sm">
+                    <p class="text-[10px] text-[#737687] uppercase font-bold tracking-wider mb-1.5">Take Home</p>
+                    <p class="text-2xl md:text-[28px] font-bold text-[#006e2f] leading-tight" aria-label="{{ all_taxes.net_after_everything|currency:currency_code }} per month after everything">{{ all_taxes.net_after_everything|currency:currency_code }}<span class="text-sm text-[#006e2f]/60 font-normal ml-1">/mo</span></p>
+                    <p class="text-[10px] text-[#737687] mt-1">{{ all_taxes.income_after_tax_pct }}% of income</p>
+                    <p class="text-[10px] text-[#737687] mt-0.5">{% tr "Wetin remain for you — na your own money." "What remains for you — it's your own money." %}</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-6 p-4 md:p-5 rounded-xl bg-[#f2f3ff]/50 border border-[#c3c5d9]/20" aria-label="{% tr 'Where your numbers dey come from' 'Where your numbers come from' %}">
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-lg text-[#131b2e]" aria-hidden="true">account_tree</span>
+                    <h2 class="text-base font-bold text-[#131b2e]">{% tr "Where Your Numbers Dey Come From" "Where Your Numbers Come From" %}</h2>
+                </div>
+                <a href="{% url 'finance' %}" class="inline-flex items-center gap-1 text-xs font-bold text-[#0043ce] min-h-[44px] px-3 rounded-xl hover:bg-[#e2e7ff] active:bg-[#d2d7ff] transition-all focus-visible:outline-2 focus-visible:outline-[#0043ce]">Add more transactions <span class="material-symbols-outlined text-[14px]" aria-hidden="true">arrow_forward</span></a>
+            </div>
+            <div class="flex items-start gap-2 text-xs text-[#434656] mb-3">
+                <span class="material-symbols-outlined text-[16px] text-[#0043ce] flex-shrink-0" aria-hidden="true">data_object</span>
+                <span>{% tr "Income dey based on:" "Income is based on:" %} <span class="font-bold">{{ income_source_label }}</span></span>
+            </div>
+            {% if income_source == 'manual' %}
+            <p class="text-xs text-[#737687] bg-white rounded-xl border border-[#c3c5d9]/20 p-3">{% tr 'You dey use your typed income of {} for {}. Click "Use logged" inside the setup box if you wan use your logged transactions instead.' 'You are using your typed income of {} for {}. Click "Use logged" inside the setup box if you want to use your logged transactions instead.' manual_income|currency:currency_code all_taxes.period_label|lower %}</p>
+            {% elif income_txns %}
+            <ul class="divide-y divide-[#c3c5d9]/10 bg-white rounded-xl border border-[#c3c5d9]/20" role="list" aria-label="Transactions feeding this calculation">
+                {% for t in income_txns %}
+                <li class="flex items-center justify-between gap-3 p-3" role="listitem">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="material-symbols-outlined flex-shrink-0 text-[18px] {% if t.transaction_type == 'income' %}text-[#006e2f]{% else %}text-[#ba1a1a]{% endif %}" aria-hidden="true">{% if t.transaction_type == 'income' %}south_west{% else %}north_east{% endif %}</span>
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold truncate">{{ t.vendor }}</p>
+                            <p class="text-[10px] text-[#737687]">{{ t.date|date:"M d, Y" }} · {{ t.get_transaction_type_display }}</p>
+                        </div>
+                    </div>
+                    <span class="text-sm font-bold {% if t.transaction_type == 'income' %}text-[#006e2f]{% else %}text-[#ba1a1a]{% endif %} flex-shrink-0">{{ t.amount|currency:currency_code }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-xs text-[#737687] bg-white rounded-xl border border-[#c3c5d9]/20 p-3">{% tr "No transactions for this {} yet. Log some on the Finance page and dem go feed this calculation." "No transactions for this {} yet. Log some on the Finance page and they will feed this calculation." all_taxes.period_label|lower %}</p>
+            {% endif %}
+        </section>
+
+        <div class="p-4 md:p-5 rounded-xl bg-[#131b2e] text-white mb-6">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#c2410c]/20 flex items-center justify-center text-[#febd2f] flex-shrink-0" aria-hidden="true">
+                        <span class="material-symbols-outlined" style="font-size: 20px;">receipt_long</span>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-[#c3c5d9] uppercase font-bold tracking-wider">Total taxes</p>
+                        <p class="text-xl font-bold">{{ all_taxes.total_all_taxes|currency:currency_code }}<span class="text-xs text-[#c3c5d9] font-normal ml-1">/yr</span></p>
+                        <p class="text-[10px] text-[#c3c5d9] mt-1">{% tr "Wetin you go pay as tax for one full year." "What you will pay as tax for one full year." %}</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#a16207]/20 flex items-center justify-center text-[#febd2f] flex-shrink-0" aria-hidden="true">
+                        <span class="material-symbols-outlined" style="font-size: 20px;">business</span>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-[#c3c5d9] uppercase font-bold tracking-wider">Total fees</p>
+                        <p class="text-xl font-bold">{{ all_taxes.business_fees.annual_fees|currency:currency_code }}<span class="text-xs text-[#c3c5d9] font-normal ml-1">/yr</span></p>
+                        <p class="text-[10px] text-[#c3c5d9] mt-1">Business charges for one full year.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#febd2f]/20 flex items-center justify-center text-[#febd2f] flex-shrink-0" aria-hidden="true">
+                        <span class="material-symbols-outlined" style="font-size: 20px;">savings</span>
+                    </div>
+                    <div>
+                        <p class="text-[10px] text-[#c3c5d9] uppercase font-bold tracking-wider">Set aside /mo</p>
+                        <p class="text-xl font-bold text-[#febd2f]">{{ all_taxes.grand_total_monthly|currency:currency_code }}</p>
+                        <p class="text-[10px] text-[#c3c5d9] mt-1">{% tr "Put this amount side every month, so you no go jam wahala." "Set this amount aside every month, so you won't face any trouble." %}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 p-4 md:p-5 rounded-xl bg-[#f2f3ff]/50 border border-[#c3c5d9]/20" aria-label="Settings">
+            <div role="group" aria-labelledby="biz-type-label">
+                <p id="biz-type-label" class="text-[10px] font-bold text-[#737687] uppercase tracking-wider mb-2">Business Type</p>
+                <form method="post" class="flex items-center gap-1.5 flex-wrap">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="set_business_type">
+                    <button name="business_type" value="individual_freelancer" class="min-h-[44px] px-4 py-2 text-xs font-bold rounded-xl {% if all_taxes.business_type_key == 'individual_freelancer' %}bg-[#0043ce] text-white shadow-sm{% else %}bg-white text-[#434656] hover:bg-[#e2e7ff] border-2 border-[#c3c5d9]/30 hover:border-[#0043ce]/30 active:scale-[0.97]{% endif %} transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0043ce]" aria-pressed="{% if all_taxes.business_type_key == 'individual_freelancer' %}true{% else %}false{% endif %}">Freelancer</button>
+                    <button name="business_type" value="registered_business" class="min-h-[44px] px-4 py-2 text-xs font-bold rounded-xl {% if all_taxes.business_type_key == 'registered_business' %}bg-[#0043ce] text-white shadow-sm{% else %}bg-white text-[#434656] hover:bg-[#e2e7ff] border-2 border-[#c3c5d9]/30 hover:border-[#0043ce]/30 active:scale-[0.97]{% endif %} transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0043ce]" aria-pressed="{% if all_taxes.business_type_key == 'registered_business' %}true{% else %}false{% endif %}">BN</button>
+                    <button name="business_type" value="company_ltd" class="min-h-[44px] px-4 py-2 text-xs font-bold rounded-xl {% if all_taxes.business_type_key == 'company_ltd' %}bg-[#0043ce] text-white shadow-sm{% else %}bg-white text-[#434656] hover:bg-[#e2e7ff] border-2 border-[#c3c5d9]/30 hover:border-[#0043ce]/30 active:scale-[0.97]{% endif %} transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0043ce]" aria-pressed="{% if all_taxes.business_type_key == 'company_ltd' %}true{% else %}false{% endif %}">LTD</button>
+                </form>
+            </div>
+            <div role="group" aria-labelledby="cg-label">
+                <p id="cg-label" class="text-[10px] font-bold text-[#737687] uppercase tracking-wider mb-2">Asset Sale Gain</p>
+                <form method="post" class="flex items-center gap-1.5">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="set_capital_gain">
+                    <label for="cg-input" class="sr-only">Capital gain amount</label>
+                    <input id="cg-input" type="number" name="capital_gain" value="{% if capital_gain > 0 %}{{ capital_gain|floatformat:0 }}{% endif %}" placeholder="Gain amount" step="any" min="0" class="flex-1 min-h-[44px] px-3 bg-white rounded-xl border-2 border-[#c3c5d9]/30 text-xs outline-none focus:border-[#0043ce] transition-all focus-visible:outline-2 focus-visible:outline-[#0043ce]" aria-describedby="cg-helper">
+                    <button type="submit" class="min-h-[44px] px-4 py-2 text-xs font-bold {% if capital_gain > 0 %}bg-[#c2410c] hover:bg-[#ba1a1a]{% else %}bg-[#1e5af9] hover:bg-[#0043ce]{% endif %} text-white rounded-xl active:scale-[0.97] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0043ce]">{% if capital_gain > 0 %}Update{% else %}Set{% endif %}</button>
+                    {% if capital_gain > 0 %}
+                    <a href="{% url 'tax_calculator' %}?clear_cg=1" aria-label="Clear capital gain amount" class="min-h-[44px] px-3 py-2 text-xs font-bold bg-white text-[#ba1a1a] rounded-xl border-2 border-[#c3c5d9]/30 hover:bg-[#ffdad6] hover:border-[#ba1a1a]/30 active:scale-[0.97] transition-all cursor-pointer inline-flex items-center focus-visible:outline-2 focus-visible:outline-[#ba1a1a]">Clear</a>
+                    {% endif %}
+                </form>
+                <p id="cg-helper" class="text-[10px] text-[#737687] mt-1">Profit from selling land, buildings, or shares.</p>
+            </div>
+        </section>
+
+        <section aria-label="{% tr 'What you go pay' 'What you will pay' %}">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-lg text-[#131b2e]" aria-hidden="true">list_alt</span>
+                    <h2 class="text-base font-bold text-[#131b2e]">{% tr "What You Go Pay" "What You'll Pay" %}</h2>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#f2f3ff] text-[#737687] font-medium">{{ all_taxes.applicable_taxes|length }} tax{{ all_taxes.applicable_taxes|length|pluralize:"es" }}{% if all_taxes.business_fees.breakdown %} + fees{% endif %}</span>
+                </div>
+            </div>
+
+            <p class="text-sm text-[#434656] leading-relaxed bg-[#fafafa] border border-[#c3c5d9]/10 rounded-xl p-4 mb-4">{{ all_taxes.what_this_means_summary }}</p>
+
+            {% if all_taxes.vat_threshold_note %}
+            <div class="mb-4 p-3 rounded-xl bg-[#ffedd5] border border-[#c2410c]/20 text-[#434656] text-xs flex items-start gap-2" role="note">
+                <span class="material-symbols-outlined text-[16px] text-[#c2410c] flex-shrink-0" aria-hidden="true">info</span>
+                <span>{{ all_taxes.vat_threshold_note }}</span>
+            </div>
+            {% endif %}
+
+            <div class="space-y-2.5">
+                {% for t in all_taxes.applicable_taxes %}
+                <details class="group/tax rounded-xl border border-[#c3c5d9]/20 overflow-hidden {% cycle '' 'bg-[#fafafa]' %}">
+                    <summary class="flex items-center justify-between p-3 md:p-4 cursor-pointer hover:bg-[#f2f3ff]/80 active:bg-[#e2e7ff]/50 transition-all min-h-[52px] select-none list-none focus-visible:outline-2 focus-visible:outline-[#0043ce] focus-visible:outline-offset-[-2px]" aria-label="{{ t.name }}: {{ t.annual|currency:currency_code }} per year">
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                            <div class="w-8 h-8 rounded-lg bg-[#0043ce]/10 flex items-center justify-center text-[#0043ce] flex-shrink-0" aria-hidden="true">
+                                <span class="material-symbols-outlined text-lg">receipt</span>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="font-bold text-[#131b2e] text-sm truncate">{{ t.name }}</p>
+                                <p class="text-[10px] text-[#737687]">{{ t.schedule }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <span class="text-xs font-bold text-[#0043ce] bg-[#eef2ff] px-2.5 py-1 rounded-lg">{{ t.annual|currency:currency_code }}/yr</span>
+                            <span class="material-symbols-outlined text-[20px] text-[#737687] group-open/tax:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+                        </div>
+                    </summary>
+                    <div class="px-4 pb-4 md:px-5 md:pb-5 space-y-3">
+                        <div class="p-3 md:p-4 rounded-xl bg-white border border-[#c3c5d9]/20 space-y-3">
+                            <p class="text-sm text-[#434656] leading-relaxed">{{ t.plain }}</p>
+
+                            {% if t.tip %}
+                            <div class="p-3 rounded-xl bg-[#ffedd5]/50 border border-[#c2410c]/10 text-[#c2410c] text-xs flex items-start gap-2" role="note">
+                                <span class="material-symbols-outlined text-[16px] flex-shrink-0" aria-hidden="true">lightbulb</span>
+                                <span>{{ t.tip }}</span>
+                            </div>
+                            {% endif %}
+
+                            {% if t.how_to_pay_steps %}
+                            <details class="group/pay">
+                                <summary class="flex items-center gap-2 font-bold text-[#006e2f] cursor-pointer hover:text-[#1b8a4a] text-sm p-2 -mx-2 rounded-xl hover:bg-[#f0fdf4] transition-all min-h-[44px] select-none focus-visible:outline-2 focus-visible:outline-[#006e2f] focus-visible:outline-offset-[-2px]" aria-label="How to pay {{ t.name }}">
+                                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span>
+                                    <span class="flex-1">How to pay this tax</span>
+                                    <span class="material-symbols-outlined text-[18px] group-open/pay:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+                                </summary>
+                                <div class="mt-2 p-3 md:p-4 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20 space-y-2">
+                                    {% for step in t.how_to_pay_steps %}
+                                    <div class="flex items-start gap-2.5 text-sm text-[#434656]">
+                                        <span class="material-symbols-outlined text-[16px] text-[#006e2f] flex-shrink-0 mt-0.5" aria-hidden="true" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                                        <span>{{ step }}</span>
+                                    </div>
+                                    {% endfor %}
+                                    <div class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-[#c3c5d9]/20" role="group" aria-label="Actions for {{ t.name }}">
+                                        {% if t.file_online %}
+                                        <a href="{{ t.file_online }}" target="_blank" class="min-h-[44px] px-4 py-2.5 bg-[#0043ce] text-white rounded-xl text-sm font-bold hover:bg-[#0033a0] active:scale-95 transition-all inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-[#0043ce]">File online <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span><span class="sr-only">(opens new tab)</span></a>
+                                        {% endif %}
+                                        {% if t.pay_online %}
+                                        <a href="{{ t.pay_online }}" target="_blank" class="min-h-[44px] px-4 py-2.5 bg-[#006e2f] text-white rounded-xl text-sm font-bold hover:bg-[#1b8a4a] active:scale-95 transition-all inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-[#006e2f]">Pay online <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span><span class="sr-only">(opens new tab)</span></a>
+                                        {% endif %}
+                                        {% if t.reference_url %}
+                                        <a href="{{ t.reference_url }}" target="_blank" class="min-h-[44px] px-4 py-2.5 bg-[#f2f3ff] text-[#0043ce] rounded-xl text-sm font-bold hover:bg-[#e2e7ff] active:scale-95 transition-all inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-[#0043ce]">Learn more <span class="material-symbols-outlined text-[14px]" aria-hidden="true">open_in_new</span><span class="sr-only">(opens new tab)</span></a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </details>
+                            {% endif %}
+                        </div>
+                    </div>
+                </details>
+                {% endfor %}
+
+                {% if all_taxes.business_fees.breakdown %}
+                <div class="rounded-xl border border-[#a16207]/20 overflow-hidden">
+                    <div class="flex items-center gap-2 p-3 md:p-4 bg-[#fef3c7]/40 min-h-[52px]">
+                        <div class="w-8 h-8 rounded-lg bg-[#a16207]/10 flex items-center justify-center text-[#a16207] flex-shrink-0" aria-hidden="true">
+                            <span class="material-symbols-outlined text-lg">business</span>
+                        </div>
+                        <p class="font-bold text-[#131b2e] text-sm flex-1">Business Fees</p>
+                        <span class="text-xs font-bold text-[#a16207] bg-[#fef3c7] px-2.5 py-1 rounded-lg">{{ all_taxes.business_fees.monthly_fees|currency:currency_code }}/mo</span>
+                    </div>
+                    <div class="divide-y divide-[#c3c5d9]/10">
+                        {% for fee in all_taxes.business_fees.breakdown %}
+                        <div class="flex items-center justify-between p-3 md:p-4 bg-white hover:bg-[#fefce8]/50 transition-all">
+                            <span class="text-sm text-[#434656]">{{ fee.name }}</span>
+                            <span class="text-sm font-bold text-[#a16207]">{{ fee.monthly|currency:currency_code }}/mo</span>
+                        </div>
+                        {% endfor %}
+                        {% for advice in all_taxes.business_fees.advices %}
+                        <div class="p-3 md:p-4 bg-[#fefce8]/60 text-[#a16207] text-xs flex items-start gap-2" role="note">
+                            <span class="material-symbols-outlined text-[16px] flex-shrink-0" aria-hidden="true">info</span>
+                            <span>{{ advice }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <div class="p-5 md:p-6 rounded-xl bg-gradient-to-br from-[#131b2e] to-[#1e2a4a] text-white mt-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="font-bold text-base">Your Total for the Year</h2>
+                <span class="text-sm text-[#c3c5d9]">{{ all_taxes.period_label|lower }}</span>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div>
+                    <p class="text-[10px] text-[#c3c5d9] uppercase font-bold tracking-wider mb-1">Taxes</p>
+                    <p class="text-xl md:text-2xl font-bold">{{ all_taxes.total_all_taxes|currency:currency_code }}<span class="text-xs text-[#c3c5d9] font-normal ml-1">/yr</span></p>
+                    <p class="text-[10px] text-[#c3c5d9] mt-1">Your full year of tax.</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-[#c3c5d9] uppercase font-bold tracking-wider mb-1">Fees</p>
+                    <p class="text-xl md:text-2xl font-bold">{{ all_taxes.business_fees.annual_fees|currency:currency_code }}<span class="text-xs text-[#c3c5d9] font-normal ml-1">/yr</span></p>
+                    <p class="text-[10px] text-[#c3c5d9] mt-1">Your full year of business charges.</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-[#c3c5d9] uppercase font-bold tracking-wider mb-1">Taxes + Fees</p>
+                    <p class="text-xl md:text-2xl font-bold text-[#febd2f]">{{ currency_symbol }}{{ all_taxes.grand_total_fees_and_taxes|floatformat:0 }}<span class="text-xs text-[#c3c5d9] font-normal ml-1">/yr</span></p>
+                    <p class="text-[10px] text-[#c3c5d9] mt-1">{% tr "Everything go leave you for one year." "Everything that will leave you in one year." %}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-[#c3c5d9] uppercase font-bold tracking-wider mb-1">Tax burden</p>
+                    <p class="text-xl md:text-2xl font-bold text-[#febd2f]">{{ all_taxes.total_tax_burden_pct }}%</p>
+                    <p class="text-[10px] text-[#c3c5d9] mt-1">{% tr "Percent of your income wey go go tax." "Percent of your income that goes to tax." %}</p>
+                </div>
+            </div>
+        </div>
+
+        <section class="mt-6" aria-label="Your tax records">
+            <div class="flex items-center justify-between mb-3 gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-lg text-[#131b2e]" aria-hidden="true">receipt_long</span>
+                    <h2 class="text-base font-bold text-[#131b2e]">Your Tax Records</h2>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#f2f3ff] text-[#737687] font-medium">{{ tax_records|length }}</span>
+                </div>
+                <details class="group/add">
+                    <summary class="flex items-center gap-1.5 px-4 py-2.5 bg-[#1e5af9] text-white rounded-xl text-xs font-bold cursor-pointer hover:bg-[#0043ce] active:scale-[0.97] transition-all min-h-[44px] select-none list-none focus-visible:outline-2 focus-visible:outline-[#0043ce] focus-visible:outline-offset-2" aria-label="Add new tax record">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                        <span>Add Record</span>
+                        <span class="material-symbols-outlined text-[16px] group-open/add:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+                    </summary>
+                    <div class="mt-2">
+                        <form method="post" class="p-4 bg-[#f2f3ff] rounded-xl border border-[#c3c5d9]/20 space-y-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="section" value="add_tax">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <div>
+                                    <label for="add-tax-type" class="text-[10px] font-bold text-[#737687] uppercase tracking-wider mb-1 block">Tax Type</label>
+                                    <select id="add-tax-type" name="tax_type" class="w-full min-h-[44px] px-3 bg-white rounded-xl border-2 border-[#c3c5d9]/30 text-xs outline-none focus:border-[#0043ce] transition-all focus-visible:outline-2 focus-visible:outline-[#0043ce]">
+                                        <option value="vat">VAT</option>
+                                        <option value="income_tax">Income Tax</option>
+                                        <option value="paye">PAYE</option>
+                                        <option value="withholding">WHT</option>
+                                        <option value="business_premises">Premises</option>
+                                        <option value="development_levy">Dev Levy</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="add-tax-amount" class="text-[10px] font-bold text-[#737687] uppercase tracking-wider mb-1 block">Amount</label>
+                                    <input id="add-tax-amount" type="number" name="amount" placeholder="Amount" step="0.01" min="0" class="w-full min-h-[44px] px-3 bg-white rounded-xl border-2 border-[#c3c5d9]/30 text-xs outline-none focus:border-[#0043ce] transition-all focus-visible:outline-2 focus-visible:outline-[#0043ce]" required>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="add-tax-desc" class="text-[10px] font-bold text-[#737687] uppercase tracking-wider mb-1 block">Description</label>
+                                <input id="add-tax-desc" type="text" name="description" placeholder="Description" class="w-full min-h-[44px] px-3 bg-white rounded-xl border-2 border-[#c3c5d9]/30 text-xs outline-none focus:border-[#0043ce] transition-all focus-visible:outline-2 focus-visible:outline-[#0043ce]">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label for="add-tax-date" class="text-[10px] font-bold text-[#737687] uppercase tracking-wider mb-1 block">Date</label>
+                                    <input id="add-tax-date" type="date" name="date" value="{{ today_date|date:'Y-m-d' }}" class="w-full min-h-[44px] px-3 bg-white rounded-xl border-2 border-[#c3c5d9]/30 text-xs outline-none focus:border-[#0043ce] transition-all focus-visible:outline-2 focus-visible:outline-[#0043ce]">
+                                </div>
+                                <label for="add-tax-paid" class="flex items-center justify-center gap-2 text-xs text-[#737687] min-h-[44px] px-3 bg-white rounded-xl border-2 border-[#c3c5d9]/30 cursor-pointer hover:border-[#006e2f]/30 transition-all focus-visible:outline-2 focus-visible:outline-[#006e2f]">
+                                    <input id="add-tax-paid" type="checkbox" name="paid" class="w-4 h-4 accent-[#006e2f]"> Paid
+                                </label>
+                            </div>
+                            <button type="submit" class="w-full min-h-[44px] py-2 bg-[#1e5af9] text-white rounded-xl text-sm font-bold hover:bg-[#0043ce] active:scale-[0.98] transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0043ce] focus-visible:outline-offset-2">Save Record</button>
+                        </form>
+                    </div>
+                </details>
+            </div>
+
+            {% if tax_records %}
+            <div class="space-y-1.5" role="list" aria-label="Tax record entries">
+                {% for t in tax_records %}
+                <div class="flex items-center justify-between p-3 rounded-xl border border-[#c3c5d9]/20 hover:bg-[#fafafa] hover:border-[#c3c5d9]/40 active:bg-[#f2f3ff]/50 transition-all" role="listitem">
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        <span class="material-symbols-outlined flex-shrink-0 {% if t.paid %}text-[#006e2f]{% else %}text-[#ba1a1a]{% endif %}" aria-hidden="true" style="font-variation-settings: 'FILL' 1; font-size: 20px;">{% if t.paid %}check_circle{% else %}radio_button_unchecked{% endif %}</span>
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold truncate">{{ t.get_tax_type_display }}</p>
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                <span class="text-[11px] text-[#737687]">{{ t.date|date:"M d, Y" }}</span>
+                                {% if 'Computed' in t.description %}
+                                <span class="text-[9px] px-1.5 py-0.5 rounded-full bg-[#eef2ff] text-[#0043ce] font-medium">auto</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 flex-shrink-0">
+                        <span class="text-sm font-bold {% if t.paid %}text-[#006e2f]{% else %}text-[#ba1a1a]{% endif %} mr-1">{{ t.amount|currency:currency_code }}</span>
+                        <form method="post" class="inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="section" value="toggle_tax">
+                            <input type="hidden" name="tax_id" value="{{ t.id }}">
+                            <button type="submit" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#737687] hover:text-[#0043ce] rounded-xl hover:bg-[#eef2ff] active:bg-[#d2d7ff] transition-all focus-visible:outline-2 focus-visible:outline-[#0043ce] focus-visible:outline-offset-2" aria-label="{% if t.paid %}Mark {{ t.get_tax_type_display }} as unpaid{% else %}Mark {{ t.get_tax_type_display }} as paid{% endif %}">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">{% if t.paid %}undo{% else %}check{% endif %}</span>
+                            </button>
+                        </form>
+                        <form method="post" class="inline" onsubmit="return confirm('Delete this tax record?')">
+                            {% csrf_token %}
+                            <input type="hidden" name="section" value="delete_tax">
+                            <input type="hidden" name="tax_id" value="{{ t.id }}">
+                            <button type="submit" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#ba1a1a]/50 hover:text-[#ba1a1a] rounded-xl hover:bg-[#ffdad6]/50 active:bg-[#ffdad6] transition-all focus-visible:outline-2 focus-visible:outline-[#ba1a1a] focus-visible:outline-offset-2" aria-label="Delete {{ t.get_tax_type_display }} record">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="flex items-center justify-between mt-3 pt-3 border-t border-[#c3c5d9]/20">
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="material-symbols-outlined text-[#006e2f]" aria-hidden="true" style="font-size: 16px; font-variation-settings: 'FILL' 1;">check_circle</span>
+                    <span class="text-[#737687]">Paid: <span class="font-bold text-[#006e2f]">{{ tax_paid|currency:currency_code }}</span></span>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="material-symbols-outlined text-[#ba1a1a]" aria-hidden="true" style="font-size: 16px; font-variation-settings: 'FILL' 1;">radio_button_unchecked</span>
+                    <span class="text-[#737687]">Unpaid: <span class="font-bold text-[#ba1a1a]">{{ tax_unpaid|currency:currency_code }}</span></span>
+                </div>
+            </div>
+            {% else %}
+            <div class="text-center py-10 rounded-xl border border-dashed border-[#c3c5d9]/30 bg-[#fafafa]/50" role="note">
+                <span class="material-symbols-outlined text-3xl text-[#737687]" aria-hidden="true">receipt_long</span>
+                <p class="text-sm text-[#737687] font-bold mt-2">No tax records yet.</p>
+                <p class="text-xs text-[#737687] mt-1">{% tr "We go auto-log your computed taxes here. You fit also add ones you don pay manually." "We will auto-log your computed taxes here. You can also add ones you have paid manually." %}</p>
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6" aria-label="Quick links">
+            <a href="{{ all_taxes.reference_links.taxpro_max }}" target="_blank" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-[#eef2ff] border border-[#0043ce]/20 hover:bg-[#0043ce] hover:text-white active:scale-[0.98] transition-all group min-h-[80px] focus-visible:outline-2 focus-visible:outline-[#0043ce]">
+                <span class="material-symbols-outlined text-[#0043ce] group-hover:text-white text-2xl" aria-hidden="true">description</span>
+                <span class="font-bold group-hover:text-white text-[11px] text-center leading-tight">TaxPro Max</span>
+                <span class="sr-only">(opens new tab)</span>
+            </a>
+            <a href="{{ all_taxes.reference_links.remita }}" target="_blank" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-[#f0fdf4] border border-[#006e2f]/20 hover:bg-[#006e2f] hover:text-white active:scale-[0.98] transition-all group min-h-[80px] focus-visible:outline-2 focus-visible:outline-[#006e2f]">
+                <span class="material-symbols-outlined text-[#006e2f] group-hover:text-white text-2xl" aria-hidden="true">payments</span>
+                <span class="font-bold group-hover:text-white text-[11px] text-center leading-tight">Remita</span>
+                <span class="sr-only">(opens new tab)</span>
+            </a>
+            <a href="{{ all_taxes.reference_links.cac }}" target="_blank" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-[#f2f3ff] border border-[#c3c5d9]/30 hover:bg-[#131b2e] hover:text-white active:scale-[0.98] transition-all group min-h-[80px] focus-visible:outline-2 focus-visible:outline-[#131b2e]">
+                <span class="material-symbols-outlined text-[#131b2e] group-hover:text-white text-2xl" aria-hidden="true">apartment</span>
+                <span class="font-bold group-hover:text-white text-[11px] text-center leading-tight">CAC</span>
+                <span class="sr-only">(opens new tab)</span>
+            </a>
+            <a href="{{ all_taxes.reference_links.firs }}" target="_blank" class="flex flex-col items-center gap-2 p-4 rounded-xl bg-[#f2f3ff] border border-[#c3c5d9]/30 hover:bg-[#1e5af9] hover:text-white active:scale-[0.98] transition-all group min-h-[80px] focus-visible:outline-2 focus-visible:outline-[#1e5af9]">
+                <span class="material-symbols-outlined text-[#1e5af9] group-hover:text-white text-2xl" aria-hidden="true">account_balance</span>
+                <span class="font-bold group-hover:text-white text-[11px] text-center leading-tight">FIRS</span>
+                <span class="sr-only">(opens new tab)</span>
+            </a>
+        </section>
+    </div>
+    </details>
+
+    {% else %}
+    <div class="text-center py-16 md:py-20" role="status">
+        <div class="w-16 h-16 bg-[#f2f3ff] rounded-2xl flex items-center justify-center text-[#737687] mx-auto mb-4">
+            <span class="material-symbols-outlined text-3xl" aria-hidden="true">account_balance</span>
+        </div>
+        <p class="text-base text-[#737687] font-bold">No income yet.</p>
+        <p class="text-sm text-[#737687] mt-1 max-w-sm mx-auto">{% tr 'Type your income in the "Make am Your Own" box above, or log income for this {} to see your full tax and fees breakdown.' 'Type your income in the "Make it Your Own" box above, or log income for this {} to see your full tax and fees breakdown.' all_taxes.period_label|lower %}</p>
+        <a href="{% url 'finance' %}" class="inline-flex items-center gap-2 mt-5 px-5 py-2.5 bg-[#0043ce] text-white font-bold rounded-xl hover:bg-[#1e5af9] active:scale-95 transition-all text-sm focus-visible:outline-2 focus-visible:outline-[#0043ce]">Go to Finance Tracking</a>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="text-center py-16 md:py-20" role="note">
+        <div class="w-16 h-16 bg-[#f2f3ff] rounded-2xl flex items-center justify-center text-[#0043ce] mx-auto mb-4">
+            <span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">tune</span>
+        </div>
+        <p class="text-base font-bold text-[#131b2e]">Pick your setup first.</p>
+        <p class="text-sm text-[#737687] mt-1 max-w-sm mx-auto">{% tr "Select your business type and enter your income above — then your own tax & fees numbers go show here." "Select your business type and enter your income above — then your own tax & fees numbers will show here." %}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

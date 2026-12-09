@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+{% block title %}{{ listing.business_name }} - finanTrace{% endblock %}
+{% block content %}
+<div class="mb-6">
+    <a href="{% url 'business_directory' %}" class="inline-flex items-center gap-1 text-sm text-[#737687] hover:text-[#0043ce] transition-colors">
+        <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+        Back to Network
+    </a>
+</div>
+<div class="grid grid-cols-12 gap-6">
+    <div class="col-span-12 lg:col-span-8">
+        <div class="bg-white rounded-xl border border-[#c3c5d9]/30 p-6 shadow-sm">
+            <div class="flex items-start gap-5">
+                <div class="w-20 h-20 rounded-2xl bg-[#0043ce]/10 flex items-center justify-center text-[#0043ce] shrink-0 text-3xl font-bold">
+                    {{ listing.business_name|first|upper }}
+                </div>
+                <div class="flex-1">
+                    <div class="flex items-center gap-3 mb-1">
+                        <h2 class="text-2xl font-bold text-[#131b2e]">{{ listing.business_name }}</h2>
+                        {% if is_own %}
+                        <span class="text-[10px] bg-[#0043ce]/10 text-[#0043ce] font-bold px-2 py-0.5 rounded-full">Your Business</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-sm text-[#737687]">{{ listing.get_industry_display }}</p>
+                    {% if listing.location %}
+                    <p class="text-sm text-[#434656] mt-1 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px]">location_on</span>
+                        {{ listing.location }}
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+            {% if listing.description %}
+            <div class="mt-6 p-5 bg-[#f2f3ff] rounded-xl">
+                <p class="text-sm text-[#434656] leading-relaxed">{{ listing.description }}</p>
+            </div>
+            {% endif %}
+            <div class="mt-6 grid grid-cols-2 gap-4">
+                {% if listing.phone %}
+                <div class="p-4 bg-[#faf8ff] rounded-xl border border-[#c3c5d9]/20">
+                    <p class="text-xs text-[#737687] uppercase tracking-wider font-bold mb-1">Phone</p>
+                    <p class="text-sm font-bold">{{ listing.phone }}</p>
+                </div>
+                {% endif %}
+                {% if listing.email %}
+                <div class="p-4 bg-[#faf8ff] rounded-xl border border-[#c3c5d9]/20">
+                    <p class="text-xs text-[#737687] uppercase tracking-wider font-bold mb-1">Email</p>
+                    <p class="text-sm font-bold">{{ listing.email }}</p>
+                </div>
+                {% endif %}
+                {% if listing.website %}
+                <div class="p-4 bg-[#faf8ff] rounded-xl border border-[#c3c5d9]/20">
+                    <p class="text-xs text-[#737687] uppercase tracking-wider font-bold mb-1">Website</p>
+                    <a href="{{ listing.website }}" onclick="if(!this.href.startsWith('http')){return false}" target="_blank" rel="noopener noreferrer" class="text-sm font-bold text-[#0043ce] hover:underline truncate block">{{ listing.website }}</a>
+                </div>
+                {% endif %}
+                <div class="p-4 bg-[#faf8ff] rounded-xl border border-[#c3c5d9]/20">
+                    <p class="text-xs text-[#737687] uppercase tracking-wider font-bold mb-1">Connections</p>
+                    <p class="text-sm font-bold">{{ follower_count }}</p>
+                </div>
+            </div>
+            {% if listing.instagram_handle or listing.whatsapp_number or listing.tiktok_handle or listing.email %}
+            <div class="mt-6 p-5 bg-[#f2f3ff] rounded-xl">
+                <h4 class="text-sm font-bold text-[#131b2e] mb-3">Message them directly</h4>
+                <div class="flex flex-wrap gap-2">
+                    {% if listing.instagram_handle %}
+                    <a href="https://instagram.com/{{ listing.instagram_handle }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 bg-white rounded-lg border border-[#c3c5d9]/20 text-sm font-bold hover:bg-[#fde8ed] hover:border-[#e4405f]/30 transition-all">
+                        <span class="material-symbols-outlined text-[#e4405f] text-[16px]">photo_camera</span>
+                        Instagram
+                    </a>
+                    {% endif %}
+                    {% if listing.whatsapp_number %}
+                    <a href="https://wa.me/{{ listing.whatsapp_number|cut:'+'|cut:' ' }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 bg-white rounded-lg border border-[#c3c5d9]/20 text-sm font-bold hover:bg-[#e6f9ee] hover:border-[#25D366]/30 transition-all">
+                        <span class="material-symbols-outlined text-[#25D366] text-[16px]">chat</span>
+                        WhatsApp
+                    </a>
+                    {% endif %}
+                    {% if listing.tiktok_handle %}
+                    <a href="https://tiktok.com/@{{ listing.tiktok_handle }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 bg-white rounded-lg border border-[#c3c5d9]/20 text-sm font-bold hover:bg-[#f2f2f2] hover:border-[#010101]/30 transition-all">
+                        <span class="material-symbols-outlined text-[#010101] text-[16px]">music_note</span>
+                        TikTok
+                    </a>
+                    {% endif %}
+                    {% if listing.email %}
+                    <a href="mailto:{{ listing.email }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-white rounded-lg border border-[#c3c5d9]/20 text-sm font-bold hover:bg-[#fce8e6] hover:border-[#ea4335]/30 transition-all">
+                        <span class="material-symbols-outlined text-[#ea4335] text-[16px]">mail</span>
+                        Email
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            <div class="mt-6 flex items-center gap-3">
+                {% if not is_own %}
+                <a href="{% url 'chat_room' listing.user.id %}" class="px-6 py-2.5 rounded-xl font-bold text-sm transition-all shadow-sm flex items-center gap-2 bg-[#006e2f] text-white hover:bg-[#1b8a4a]">
+                    <span class="material-symbols-outlined text-[16px]">forum</span>
+                    Message
+                </a>
+                <form method="post" action="{% url 'toggle_connect' listing.user.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="px-6 py-2.5 rounded-xl font-bold text-sm transition-all shadow-sm flex items-center gap-2 {% if is_following %}bg-white border border-[#ba1a1a]/30 text-[#ba1a1a] hover:bg-[#ffdad6]/30{% else %}bg-[#0043ce] text-white hover:bg-[#1e5af9]{% endif %}">
+                        <span class="material-symbols-outlined text-[16px]">{% if is_following %}remove_link{% else %}group_add{% endif %}</span>
+                        {% if is_following %}Disconnect{% else %}Connect{% endif %}
+                    </button>
+                </form>
+                {% else %}
+                <a href="{% url 'my_business' %}" class="px-6 py-2.5 bg-[#0043ce] text-white rounded-xl font-bold text-sm hover:bg-[#1e5af9] transition-all shadow-sm flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">edit</span>
+                    Edit Business
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-span-12 lg:col-span-4 space-y-4">
+        <div class="bg-white border border-[#c3c5d9]/30 rounded-xl p-5 shadow-sm">
+            <h3 class="text-base font-bold mb-3">About the Owner</h3>
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-[#1e5af9] flex items-center justify-center text-white font-bold">
+                    {{ listing.user.username|first|upper }}
+                </div>
+                <div>
+                    <p class="text-sm font-bold">{{ listing.user.username }}</p>
+                    <p class="text-xs text-[#737687]">{{ listing.user.profile.profession|title|default:'Entrepreneur' }}</p>
+                </div>
+            </div>
+            <div class="mt-4 flex items-center justify-between text-xs text-[#737687]">
+                <span>Member since {{ listing.user.date_joined|date:"M Y" }}</span>
+            </div>
+        </div>
+        {% if other_listings %}
+        <div class="bg-white border border-[#c3c5d9]/30 rounded-xl p-5 shadow-sm">
+            <h3 class="text-base font-bold mb-3">Similar Businesses</h3>
+            <div class="space-y-3">
+                {% for other in other_listings %}
+                <a href="{% url 'business_detail' other.id %}" class="flex items-center gap-3 p-2.5 rounded-lg hover:bg-[#f2f3ff] transition-all">
+                    <div class="w-9 h-9 rounded-lg bg-[#0043ce]/10 flex items-center justify-center text-[#0043ce] text-sm font-bold shrink-0">
+                        {{ other.business_name|first|upper }}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-bold truncate">{{ other.business_name }}</p>
+                        <p class="text-xs text-[#737687] truncate">{{ other.location|default:other.get_industry_display }}</p>
+                    </div>
+                    <span class="material-symbols-outlined text-[#737687] text-[16px]">chevron_right</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

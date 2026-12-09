@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+{% block title %}Skill Calls - finanTrace{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-3">
+        <div>
+            <h2 class="text-2xl md:text-[32px] font-bold text-[#131b2e]">Skill Calls</h2>
+            <p class="text-sm text-[#737687] mt-1">Jobs posted by clients near you. Claim one directly with your own listing — no bidding war.</p>
+        </div>
+        <button type="button" onclick="document.getElementById('post-call').classList.toggle('hidden')" class="inline-flex items-center gap-2 px-4 py-2.5 bg-[#131b2e] text-white rounded-xl font-bold text-xs hover:bg-[#434656] transition-all">
+            <span class="material-symbols-outlined text-[16px]">add_circle</span>
+            Post a job
+        </button>
+    </div>
+
+    <div id="post-call" class="hidden bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm mb-6">
+        <h3 class="text-sm font-bold text-[#131b2e] mb-4">What work do you need done?</h3>
+        <form method="post" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {% csrf_token %}
+            <input type="hidden" name="client_lat" value="">
+            <input type="hidden" name="client_lng" value="">
+            <div class="md:col-span-2">
+                <label for="call_title" class="block text-[10px] font-bold text-[#737687] uppercase tracking-wide mb-1">Title</label>
+                <input id="call_title" type="text" name="title" maxlength="200" required placeholder="e.g. Fix my generator" class="w-full h-11 px-4 bg-[#f2f3ff] border-none rounded-xl text-sm focus:ring-2 focus:ring-[#0043ce]/20">
+            </div>
+            <div>
+                <label for="call_category" class="block text-[10px] font-bold text-[#737687] uppercase tracking-wide mb-1">Skill needed</label>
+                <select id="call_category" name="category" class="w-full h-11 px-3 bg-[#f2f3ff] rounded-xl text-sm focus:ring-2 focus:ring-[#0043ce]/20">
+                    {% for code, label in categories %}
+                    <option value="{{ code }}" {% if code == selected_category %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="call_state" class="block text-[10px] font-bold text-[#737687] uppercase tracking-wide mb-1">State</label>
+                <select id="call_state" name="state" class="w-full h-11 px-3 bg-[#f2f3ff] rounded-xl text-sm focus:ring-2 focus:ring-[#0043ce]/20">
+                    <option value="" {% if not my_state %}selected{% endif %}>Pick a state</option>
+                    {% for code, label in state_choices %}
+                    <option value="{{ code }}" {% if code == my_state %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="call_area" class="block text-[10px] font-bold text-[#737687] uppercase tracking-wide mb-1">Area (optional)</label>
+                <select id="call_area" name="area" class="w-full h-11 px-3 bg-[#f2f3ff] rounded-xl text-sm focus:ring-2 focus:ring-[#0043ce]/20 {% if not my_state %}opacity-50{% endif %}" {% if not my_state %}disabled{% endif %}>
+                    <option value="">e.g. Yaba, Lagos</option>
+                    {% if my_state %}{% for a in state_areas|get_item:my_state %}
+                    <option value="{{ a }}">{{ a }}</option>
+                    {% endfor %}{% endif %}
+                </select>
+            </div>
+            <div>
+                <label for="call_budget" class="block text-[10px] font-bold text-[#737687] uppercase tracking-wide mb-1">Budget (optional)</label>
+                <input id="call_budget" type="number" name="budget" step="0.01" min="0" placeholder="e.g. 5000" class="w-full h-11 px-4 bg-[#f2f3ff] border-none rounded-xl text-sm focus:ring-2 focus:ring-[#0043ce]/20">
+            </div>
+            <div class="md:col-span-2">
+                <label for="call_details" class="block text-[10px] font-bold text-[#737687] uppercase tracking-wide mb-1">Details</label>
+                <textarea id="call_details" name="details" rows="3" placeholder="What's wrong, what you need, any instructions" class="w-full px-4 py-3 bg-[#f2f3ff] border-none rounded-xl text-sm focus:ring-2 focus:ring-[#0043ce]/20"></textarea>
+            </div>
+            <div class="md:col-span-2">
+                <button type="submit" name="section" value="skill_call_post" class="inline-flex items-center gap-2 px-6 h-11 bg-[#0043ce] text-white rounded-xl font-bold text-sm hover:bg-[#1e5af9] transition-all">
+                    <span class="material-symbols-outlined text-[16px]">campaign</span>
+                    Post job call
+                </button>
+                <p class="text-[10px] text-[#737687] mt-2">Nearby workers with this skill get a notification and can claim it directly.</p>
+            </div>
+        </form>
+    </div>
+
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-4 shadow-sm mb-6">
+        <form method="get" class="flex flex-wrap items-end gap-3">
+            <div>
+                <label for="call_filter_state" class="block text-[10px] font-bold text-[#737687] uppercase tracking-wide mb-1">State</label>
+                <select id="call_filter_state" name="state" class="h-10 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                    <option value="">All states</option>
+                    {% for code, label in state_choices %}
+                    <option value="{{ code }}" {% if code == selected_state %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="call_filter_category" class="block text-[10px] font-bold text-[#737687] uppercase tracking-wide mb-1">Skill</label>
+                <select id="call_filter_category" name="category" class="h-10 px-3 bg-white rounded-xl border border-[#c3c5d9]/20 text-xs">
+                    <option value="">All skills</option>
+                    {% for code, label in categories %}
+                    <option value="{{ code }}" {% if code == selected_category %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="h-10 px-5 bg-[#0043ce] text-white rounded-xl font-bold text-xs hover:bg-[#1e5af9] transition-all">Show jobs</button>
+            <button type="button" id="use-my-location" class="h-10 inline-flex items-center gap-1.5 px-5 bg-[#006e2f] text-white rounded-xl font-bold text-xs hover:bg-[#1b8a4a] transition-all">
+                <span class="material-symbols-outlined text-[14px]">my_location</span>Use my location
+            </button>
+            {% if selected_state or selected_category %}
+            <a href="{% url 'skill_call_board' %}" class="h-10 inline-flex items-center text-[#737687] hover:text-[#ba1a1a] text-xs font-bold">Clear</a>
+            {% endif %}
+        </form>
+        <p id="near-loc-status" class="text-[10px] text-[#737687] mt-3 flex items-center gap-1">
+            <span class="material-symbols-outlined text-[12px]">info</span>
+            {% if geo %}Jobs near your current location appear first, sorted by distance to you.{% else %}Tap “Use my location” to sort by where you are right now.{% endif %}
+        </p>
+    </div>
+
+    {% if calls %}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% for call in calls %}
+        <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-5 shadow-sm flex flex-col">
+            <div class="flex items-start gap-3">
+                <a href="{% url 'client_profile' call.client.id %}" class="w-11 h-11 rounded-xl bg-[#7c3aed]/10 text-[#7c3aed] flex items-center justify-center text-lg font-bold shrink-0 hover:bg-[#7c3aed]/20 transition-colors">{{ call.client.username|first|upper }}</a>
+                <div class="flex-1 min-w-0">
+                    <p class="text-sm font-bold text-[#131b2e]">{{ call.title }}</p>
+                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-[#0d9488]/10 text-[#0d9488] font-bold">{{ call.get_category_display }}</span>
+                        {% if call.state %}
+                        <span class="flex items-center gap-1 text-[10px] text-[#737687]"><span class="material-symbols-outlined text-[12px]">location_on</span>{% if call.area %}{{ call.area }}, {% endif %}{{ call.get_state_display }}</span>
+                        {% endif %}
+                        {% if call.dist_km is not None %}
+                        <span class="flex items-center gap-1 text-[10px] text-[#737687]"><span class="material-symbols-outlined text-[12px]">near_me</span>{{ call.dist_km|floatformat:1 }} km away</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if call.client == user %}
+                <span class="text-[10px] px-2 py-0.5 rounded bg-[#0043ce]/10 text-[#0043ce] font-bold shrink-0">Your job</span>
+                {% endif %}
+            </div>
+
+            {% if call.budget is not None %}
+            <p class="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[#131b2e]"><span class="material-symbols-outlined text-[16px] text-[#006e2f]">payments</span>{{ call.budget|currency:call.currency }}</p>
+            {% endif %}
+
+            {% if call.details %}
+            <p class="text-xs text-[#737687] mt-2 line-clamp-3">{{ call.details }}</p>
+            {% endif %}
+
+            <div class="mt-4 pt-3 border-t border-[#c3c5d9]/20 text-[10px] text-[#737687]">
+                Posted by <a href="{% url 'client_profile' call.client.id %}" class="font-bold text-[#131b2e] hover:text-[#0043ce]">{{ call.client.username }}</a> · {{ call.created_at|timesince }} ago
+            </div>
+
+            <div class="mt-4">
+                {% if call.client == user %}
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="call_id" value="{{ call.id }}">
+                    <button type="submit" name="section" value="skill_call_cancel" class="inline-flex items-center justify-center gap-2 w-full py-2.5 bg-[#ffdad6] text-[#ba1a1a] rounded-xl font-bold text-xs hover:bg-[#ba1a1a]/15 transition-colors">
+                        <span class="material-symbols-outlined text-[16px]">close</span>
+                        Cancel this job call
+                    </button>
+                </form>
+                {% elif call.my_listings %}
+                <form method="post" class="space-y-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="call_id" value="{{ call.id }}">
+                    <select name="listing_id" required class="w-full h-11 px-3 bg-[#f2f3ff] rounded-xl text-xs focus:ring-2 focus:ring-[#0d9488]/20">
+                        {% for s in call.my_listings %}
+                        <option value="{{ s.id }}">{{ s.title }}{% if s.charge %} — {{ s.charge|currency:call.currency }}{% endif %}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" name="section" value="skill_call_claim" class="inline-flex items-center justify-center gap-2 w-full py-2.5 bg-[#0d9488] text-white rounded-xl font-bold text-xs hover:bg-[#0f766e] transition-all">
+                        <span class="material-symbols-outlined text-[16px]">handshake</span>
+                        Claim this job
+                    </button>
+                </form>
+                {% else %}
+                <p class="text-center text-[11px] text-[#737687] bg-[#f2f3ff] rounded-xl py-2.5">You don't have an active <b>{{ call.get_category_display }}</b> listing yet. Post one on the Market to claim jobs like this.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% if page_obj.has_other_pages %}
+    <nav class="flex items-center justify-center gap-3 mt-8">
+        {% if page_obj.has_previous %}
+        <a href="{% querystring page=page_obj.previous_page_number %}" class="px-4 py-2 bg-white border border-[#c3c5d9]/30 rounded-xl text-xs font-bold text-[#131b2e] hover:bg-[#c3c5d9]/10 transition-colors">Previous</a>
+        {% endif %}
+        <span class="text-xs font-bold text-[#737687]">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="{% querystring page=page_obj.next_page_number %}" class="px-4 py-2 bg-white border border-[#c3c5d9]/30 rounded-xl text-xs font-bold text-[#131b2e] hover:bg-[#c3c5d9]/10 transition-colors">Next</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-10 text-center">
+        <span class="material-symbols-outlined text-[40px] text-[#c3c5d9]">campaign</span>
+        <p class="text-sm font-bold text-[#131b2e] mt-3">No open job calls here yet</p>
+        <p class="text-xs text-[#737687] mt-1">Clients post what they need; workers with the matching skill claim it directly.{% if selected_state or selected_category %} Try a wider area or another skill.{% endif %}</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+{{ state_areas|json_script:"call-state-areas" }}
+<script>
+(function () {
+    var map = JSON.parse(document.getElementById('call-state-areas').textContent);
+    var st = document.getElementById('call_state');
+    var area = document.getElementById('call_area');
+    if (st && area) {
+        function fill() {
+            area.innerHTML = '<option value="">e.g. Yaba, Lagos</option>';
+            (map[st.value] || []).forEach(function (a) {
+                var o = document.createElement('option');
+                o.value = a;
+                o.textContent = a;
+                area.appendChild(o);
+            });
+            area.disabled = !st.value;
+        }
+        st.addEventListener('change', fill);
+        fill();
+    }
+})();
+/* Auto-share my location when posting a job call, so workers can find me. */
+(function () {
+    var form = document.querySelector('form input[name="section"][value="skill_call_post"]');
+    if (!form) return;
+    var f = form.closest('form');
+    var latInput = f.querySelector('input[name="client_lat"]');
+    var lngInput = f.querySelector('input[name="client_lng"]');
+    if (!latInput || !lngInput) return;
+    var shared = false;
+    f.addEventListener('submit', function (e) {
+        if (shared) return;
+        if (!navigator.geolocation) return;
+        e.preventDefault();
+        navigator.geolocation.getCurrentPosition(function (pos) {
+            shared = true;
+            latInput.value = pos.coords.latitude.toFixed(6);
+            lngInput.value = pos.coords.longitude.toFixed(6);
+            f.submit();
+        }, function () {
+            shared = true;
+            f.submit();
+        }, { timeout: 5000 });
+    });
+})();
+/* Use my location button — save the fix and re-sort the board by distance to me. */
+(function () {
+    function csrfToken() {
+        var meta = document.querySelector('meta[name="csrf-token"]');
+        var m = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
+        return (meta && meta.content) || (m && m[1]) || '';
+    }
+    var geoBtn = document.getElementById('use-my-location');
+    if (geoBtn && !navigator.geolocation) geoBtn.style.display = 'none';
+    if (geoBtn) {
+        geoBtn.addEventListener('click', function () {
+            if (!navigator.geolocation) { alert('Location is not supported on this device.'); return; }
+            geoBtn.disabled = true;
+            navigator.geolocation.getCurrentPosition(function (pos) {
+                var lat = pos.coords.latitude;
+                var lng = pos.coords.longitude;
+                var body = new FormData();
+                body.append('lat', lat.toFixed(6));
+                body.append('lng', lng.toFixed(6));
+                fetch('{% url "save_location" %}', {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': csrfToken() },
+                    body: body,
+                    credentials: 'same-origin'
+                }).then(function (res) {
+                    var p = new URLSearchParams(window.location.search);
+                    p.set('lat', lat.toFixed(5));
+                    p.set('lng', lng.toFixed(5));
+                    p.set('near', '1');
+                    p.delete('page');
+                    window.location.href = p.toString() ? window.location.pathname + '?' + p.toString() : window.location.pathname;
+                }).catch(function () { geoBtn.disabled = false; alert('Could not save your location. Try again.'); });
+            }, function () {
+                geoBtn.disabled = false;
+                alert('Could not get your location. Allow location access in your browser.');
+            }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 });
+        });
+    }
+})();
+</script>
+{% endblock %}

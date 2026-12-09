@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Create your account - finanTrace | Business Co-pilot</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #faf8ff; color: #131b2e; -webkit-font-smoothing: antialiased; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(8px); border: 1px solid #e2e8f0; }
+    .sidebar-active { box-shadow: inset 4px 0 0 0 #0043ce; }
+    .idea-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 24px; }
+    *:focus-visible { outline: 2px solid #0043ce; outline-offset: 2px; border-radius: 4px; }
+    *:focus:not(:focus-visible) { outline: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0; }
+</style>
+</head>
+<body class="overflow-x-hidden">
+
+
+<div class="min-h-screen bg-[#faf8ff] flex items-center justify-center py-10">
+    <div class="w-full max-w-xl mx-4">
+        <div class="text-center mb-8">
+            <a href="/" class="inline-flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#1e5af9] rounded-lg flex items-center justify-center text-white">
+                    <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">account_balance</span>
+                </div>
+                <span class="text-2xl font-bold text-[#0043ce]">finanTrace</span>
+            </a>
+        </div>
+        <div class="bg-white rounded-2xl p-8 shadow-sm border border-[#c3c5d9]/30">
+            <h2 class="text-2xl font-bold mb-1">Create your account</h2>
+            <p class="text-[#434656] mb-6">Tell us about yourself so real people can find you — it takes a minute.</p>
+
+            <div class="flex items-center gap-2 mb-8" id="wz-progress">
+                <div class="wz-prog flex-1" data-step="1">
+                    <div class="wz-dot w-8 h-8 mx-auto rounded-full flex items-center justify-center text-xs font-bold bg-[#0043ce] text-white">1</div>
+                    <p class="text-[10px] text-center mt-1.5 font-bold text-[#0043ce]">Account</p>
+                </div>
+                <div class="w-6 h-px bg-[#c3c5d9]/50 flex-1 max-w-8"></div>
+                <div class="wz-prog flex-1" data-step="2">
+                    <div class="wz-dot w-8 h-8 mx-auto rounded-full flex items-center justify-center text-xs font-bold bg-[#e2e7ff] text-[#737687]">2</div>
+                    <p class="text-[10px] text-center mt-1.5 font-bold text-[#737687]">Your role</p>
+                </div>
+                <div class="w-6 h-px bg-[#c3c5d9]/50 flex-1 max-w-8"></div>
+                <div class="wz-prog flex-1" data-step="3">
+                    <div class="wz-dot w-8 h-8 mx-auto rounded-full flex items-center justify-center text-xs font-bold bg-[#e2e7ff] text-[#737687]">3</div>
+                    <p class="text-[10px] text-center mt-1.5 font-bold text-[#737687]">Details</p>
+                </div>
+            </div>
+
+            <form method="post" novalidate id="signup-form">
+                <input type="hidden" name="csrfmiddlewaretoken" value="065Ljlj8JFzlYm83b3gpteRQao1em53ynN8efl5QN5WT9a0SQGwSw8coBay6te2T">
+                <input type="text" name="website" class="hp-field" autocomplete="off" tabindex="-1" aria-hidden="true" id="id_website">
+                
+                
+
+                <div class="wz-step" data-step="1">
+                    <div data-req>
+                        <label class="text-sm font-medium text-[#131b2e] block mb-2">Email</label>
+                        <input type="email" name="email" placeholder="your@email.com" maxlength="320" required id="id_email">
+                        
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 mt-4" data-req>
+                        <div>
+                            <label class="text-sm font-medium text-[#131b2e] block mb-2">Password</label>
+                            <input type="password" name="password1" autocomplete="new-password" required aria-describedby="id_password1_helptext" id="id_password1">
+                            
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-[#131b2e] block mb-2">Confirm password</label>
+                            <input type="password" name="password2" autocomplete="new-password" required aria-describedby="id_password2_helptext" id="id_password2">
+                            
+                        </div>
+                    </div>
+                    <p class="text-xs text-[#737687] mt-3">We'll email you a verification link later. Keep your password safe.</p>
+                </div>
+
+                <div class="wz-step hidden" data-step="2">
+                    <p class="text-sm font-bold text-[#131b2e] mb-2">I'm joining to...</p>
+                    <div class="grid gap-3 mb-5" data-req>
+                        
+                        <label class="flex items-center gap-3 p-4 rounded-xl border border-[#c3c5d9]/30 cursor-pointer hover:bg-[#e2e7ff] transition-colors has-[:checked]:border-[#0043ce] has-[:checked]:bg-[#0043ce]/5">
+                            <input type="radio" name="role" value="worker" class="text-[#0043ce] focus:ring-[#0043ce]" id="id_role_0" required>
+                            <span class="material-symbols-outlined text-[20px] text-[#0043ce]">
+                                handyman
+                            </span>
+                            <span class="text-sm font-semibold">Worker — I provide services</span>
+                        </label>
+                        
+                        <label class="flex items-center gap-3 p-4 rounded-xl border border-[#c3c5d9]/30 cursor-pointer hover:bg-[#e2e7ff] transition-colors has-[:checked]:border-[#0043ce] has-[:checked]:bg-[#0043ce]/5">
+                            <input type="radio" name="role" value="client" class="text-[#0043ce] focus:ring-[#0043ce]" id="id_role_1" required>
+                            <span class="material-symbols-outlined text-[20px] text-[#0043ce]">
+                                person_search
+                            </span>
+                            <span class="text-sm font-semibold">Client — I need services</span>
+                        </label>
+                        
+                        <label class="flex items-center gap-3 p-4 rounded-xl border border-[#c3c5d9]/30 cursor-pointer hover:bg-[#e2e7ff] transition-colors has-[:checked]:border-[#0043ce] has-[:checked]:bg-[#0043ce]/5">
+                            <input type="radio" name="role" value="both" class="text-[#0043ce] focus:ring-[#0043ce]" id="id_role_2" required checked>
+                            <span class="material-symbols-outlined text-[20px] text-[#0043ce]">
+                                sync_alt
+                            </span>
+                            <span class="text-sm font-semibold">Worker &amp; Client — both</span>
+                        </label>
+                        
+                        
+                    </div>
+
+                    <p class="text-sm font-bold text-[#131b2e] mb-2">I want to start as a...</p>
+                    <div class="grid grid-cols-2 gap-3 mb-5" data-req>
+                        
+                        <label class="flex items-center gap-3 p-4 rounded-xl border border-[#c3c5d9]/30 cursor-pointer hover:bg-[#e2e7ff] transition-colors has-[:checked]:border-[#0043ce] has-[:checked]:bg-[#0043ce]/5">
+                            <input type="radio" name="profession" value="freelancer" class="text-[#0043ce] focus:ring-[#0043ce]" id="id_profession_0" required>
+                            <span class="text-sm font-medium">Freelancer</span>
+                        </label>
+                        
+                        <label class="flex items-center gap-3 p-4 rounded-xl border border-[#c3c5d9]/30 cursor-pointer hover:bg-[#e2e7ff] transition-colors has-[:checked]:border-[#0043ce] has-[:checked]:bg-[#0043ce]/5">
+                            <input type="radio" name="profession" value="retail" class="text-[#0043ce] focus:ring-[#0043ce]" id="id_profession_1" required>
+                            <span class="text-sm font-medium">Retail</span>
+                        </label>
+                        
+                        <label class="flex items-center gap-3 p-4 rounded-xl border border-[#c3c5d9]/30 cursor-pointer hover:bg-[#e2e7ff] transition-colors has-[:checked]:border-[#0043ce] has-[:checked]:bg-[#0043ce]/5">
+                            <input type="radio" name="profession" value="service" class="text-[#0043ce] focus:ring-[#0043ce]" id="id_profession_2" required>
+                            <span class="text-sm font-medium">Service</span>
+                        </label>
+                        
+                        <label class="flex items-center gap-3 p-4 rounded-xl border border-[#c3c5d9]/30 cursor-pointer hover:bg-[#e2e7ff] transition-colors has-[:checked]:border-[#0043ce] has-[:checked]:bg-[#0043ce]/5">
+                            <input type="radio" name="profession" value="food" class="text-[#0043ce] focus:ring-[#0043ce]" id="id_profession_3" required>
+                            <span class="text-sm font-medium">Food</span>
+                        </label>
+                        
+                        <label class="flex items-center gap-3 p-4 rounded-xl border border-[#c3c5d9]/30 cursor-pointer hover:bg-[#e2e7ff] transition-colors has-[:checked]:border-[#0043ce] has-[:checked]:bg-[#0043ce]/5">
+                            <input type="radio" name="profession" value="creator" class="text-[#0043ce] focus:ring-[#0043ce]" id="id_profession_4" required>
+                            <span class="text-sm font-medium">Creator</span>
+                        </label>
+                        
+                        
+                    </div>
+
+                    <div>
+                        <label class="text-sm font-medium text-[#131b2e] block mb-2">Currency</label>
+                        <select name="currency" id="id_currency">
+  <option value="NGN" selected>NGN (₦) - Nigerian Naira</option>
+
+  <option value="GHS">GHS (GH₵) - Ghanaian Cedi</option>
+
+  <option value="XOF">XOF (CFA) - West African CFA</option>
+
+  <option value="XAF">XAF (CFA) - Central African CFA</option>
+
+  <option value="ZAR">ZAR (R) - South African Rand</option>
+
+  <option value="KES">KES (KSh) - Kenyan Shilling</option>
+
+  <option value="EGP">EGP (E£) - Egyptian Pound</option>
+
+  <option value="USD">USD ($) - US Dollar</option>
+
+  <option value="EUR">EUR (€) - Euro</option>
+
+  <option value="GBP">GBP (£) - British Pound</option>
+
+  <option value="JPY">JPY (¥) - Japanese Yen</option>
+
+  <option value="CNY">CNY (¥) - Chinese Yuan</option>
+
+  <option value="INR">INR (₹) - Indian Rupee</option>
+
+  <option value="CAD">CAD ($) - Canadian Dollar</option>
+
+  <option value="AUD">AUD ($) - Australian Dollar</option>
+
+  <option value="BRL">BRL (R$) - Brazilian Real</option>
+
+  <option value="MXN">MXN ($) - Mexican Peso</option>
+
+  <option value="KRW">KRW (₩) - South Korean Won</option>
+
+  <option value="SGD">SGD ($) - Singapore Dollar</option>
+
+  <option value="HKD">HKD ($) - Hong Kong Dollar</option>
+
+  <option value="CHF">CHF (Fr) - Swiss Franc</option>
+
+  <option value="SEK">SEK (kr) - Swedish Krona</option>
+
+  <option value="NOK">NOK (kr) - Norwegian Krone</option>
+
+  <option value="DKK">DKK (kr) - Danish Krone</option>
+
+  <option value="NZD">NZD ($) - New Zealand Dollar</option>
+
+  <option value="TRY">TRY (₺) - Turkish Lira</option>
+
+  <option value="RUB">RUB (₽) - Russian Ruble</option>
+
+  <option value="PLN">PLN (zł) - Polish Zloty</option>
+
+  <option value="THB">THB (฿) - Thai Baht</option>
+
+  <option value="IDR">IDR (Rp) - Indonesian Rupiah</option>
+
+  <option value="MYR">MYR (RM) - Malaysian Ringgit</option>
+
+  <option value="PHP">PHP (₱) - Philippine Peso</option>
+
+  <option value="AED">AED (د.إ) - UAE Dirham</option>
+
+  <option value="SAR">SAR (﷼) - Saudi Riyal</option>
+
+  <option value="ILS">ILS (₪) - Israeli Shekel</option>
+
+  <option value="VND">VND (₫) - Vietnamese Dong</option>
+
+  <option value="PKR">PKR (₨) - Pakistani Rupee</option>
+
+  <option value="BDT">BDT (৳) - Bangladeshi Taka</option>
+
+</select>
+                        <p class="text-xs text-[#737687] mt-1">How prices show up for you.</p>
+                    </div>
+                </div>
+
+                <div class="wz-step hidden" data-step="3">
+                    <div data-req>
+                        <label class="text-sm font-medium text-[#131b2e] block mb-2">Phone number <span class="text-[#ba1a1a]">*</span></label>
+                        <input type="tel" name="phone" placeholder="e.g. 0803 123 4567" autocomplete="tel" maxlength="20" required aria-describedby="id_phone_helptext" id="id_phone">
+                        
+                        <p class="text-xs text-[#737687] mt-1">So workers and clients can actually reach you.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 mt-4" data-req>
+                        <div>
+                            <label class="text-sm font-medium text-[#131b2e] block mb-2">Home state</label>
+                            <select name="state" id="home_state" class="">
+                                <option value="">Select your state</option>
+                                
+                                <option value="Abia" >Abia</option>
+                                
+                                <option value="Adamawa" >Adamawa</option>
+                                
+                                <option value="Akwa Ibom" >Akwa Ibom</option>
+                                
+                                <option value="Anambra" >Anambra</option>
+                                
+                                <option value="Bauchi" >Bauchi</option>
+                                
+                                <option value="Bayelsa" >Bayelsa</option>
+                                
+                                <option value="Benue" >Benue</option>
+                                
+                                <option value="Borno" >Borno</option>
+                                
+                                <option value="Cross River" >Cross River</option>
+                                
+                                <option value="Delta" >Delta</option>
+                                
+                                <option value="Ebonyi" >Ebonyi</option>
+                                
+                                <option value="Edo" >Edo</option>
+                                
+                                <option value="Ekiti" >Ekiti</option>
+                                
+                                <option value="Enugu" >Enugu</option>
+                                
+                                <option value="FCT Abuja" >FCT Abuja</option>
+                                
+                                <option value="Gombe" >Gombe</option>
+                                
+                                <option value="Imo" >Imo</option>
+                                
+                                <option value="Jigawa" >Jigawa</option>
+                                
+                                <option value="Kaduna" >Kaduna</option>
+                                
+                                <option value="Kano" >Kano</option>
+                                
+                                <option value="Katsina" >Katsina</option>
+                                
+                                <option value="Kebbi" >Kebbi</option>
+                                
+                                <option value="Kogi" >Kogi</option>
+                                
+                                <option value="Kwara" >Kwara</option>
+                                
+                                <option value="Lagos" >Lagos</option>
+                                
+                                <option value="Nasarawa" >Nasarawa</option>
+                                
+                                <option value="Niger" >Niger</option>
+                                
+                                <option value="Ogun" >Ogun</option>
+                                
+                                <option value="Ondo" >Ondo</option>
+                                
+                                <option value="Osun" >Osun</option>
+                                
+                                <option value="Oyo" >Oyo</option>
+                                
+                                <option value="Plateau" >Plateau</option>
+                                
+                                <option value="Rivers" >Rivers</option>
+                                
+                                <option value="Sokoto" >Sokoto</option>
+                                
+                                <option value="Taraba" >Taraba</option>
+                                
+                                <option value="Yobe" >Yobe</option>
+                                
+                                <option value="Zamfara" >Zamfara</option>
+                                
+                            </select>
+                            
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-[#131b2e] block mb-2">Home area</label>
+                            <select name="area" id="home_area" data-current="" class="">
+                                <option value="">Select your area</option>
+                            </select>
+                            
+                        </div>
+                    </div>
+                    <p class="text-xs text-[#737687] mt-1">Clients and workers find each other by state and area in the Market.</p>
+
+                    <div id="worker-details" class="mt-5 p-4 rounded-xl bg-[#f2f3ff] border border-[#c3c5d9]/20">
+                        <p class="text-sm font-bold text-[#131b2e] mb-3">Your work details</p>
+                        <div class="mb-4">
+                            <label class="text-sm font-medium text-[#131b2e] block mb-2">Years of experience</label>
+                            <input type="number" name="years_of_experience" placeholder="e.g. 5" min="0" max="100" aria-describedby="id_years_of_experience_helptext" id="id_years_of_experience">
+                            
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium text-[#131b2e] block mb-2">Short bio</label>
+                            <textarea name="bio" cols="40" rows="3" placeholder="Short intro about you and your work (optional)" aria-describedby="id_bio_helptext" id="id_bio">
+</textarea>
+                            
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 mt-7">
+                    <button type="button" id="wz-back" class="px-5 h-12 rounded-xl font-bold text-sm text-[#434656] bg-[#f2f3ff] hover:bg-[#e2e7ff] transition-all hidden">
+                        Back
+                    </button>
+                    <button type="button" id="wz-next" class="flex-1 h-12 bg-[#0043ce] text-white rounded-xl font-bold hover:bg-[#1e5af9] transition-all shadow-md">
+                        Continue →
+                    </button>
+                    <button type="submit" id="wz-submit" class="flex-1 h-12 bg-[#006e2f] text-white rounded-xl font-bold hover:bg-[#1b8a4a] transition-all shadow-md hidden">
+                        Create Account →
+                    </button>
+                </div>
+            </form>
+            <p class="text-center text-sm text-[#737687] mt-6">Already have an account? <a href="/accounts/login/" class="text-[#0043ce] font-bold hover:underline">Log in</a></p>
+        </div>
+    </div>
+</div>
+<style>
+    #signup-form input[type="text"], #signup-form input[type="email"], #signup-form input[type="password"],
+    #signup-form input[type="tel"], #signup-form input[type="number"], #signup-form select, #signup-form textarea {
+        width: 100%; height: 48px; padding: 0 16px; background: #f2f3ff; border: none; border-radius: 12px; font-size: 14px; outline: none; box-sizing: border-box;
+    }
+    #signup-form textarea { height: auto; padding: 12px 16px; }
+    #signup-form input:focus, #signup-form select:focus, #signup-form textarea:focus { box-shadow: 0 0 0 2px rgba(0, 67, 206, 0.2); }
+    #signup-form .wz-invalid { background: #ffe4e1 !important; box-shadow: 0 0 0 2px rgba(186, 26, 26, 0.35); }
+    #signup-form input[type="radio"] { width: auto; height: auto; padding: 0; background: transparent; }
+    #signup-form .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+</style>
+
+
+
+<script src="/static/js/main.js"></script>
+
+<script id="state-areas" type="application/json">{"Abia": ["Aba", "Umuahia", "Ohafia", "Arochukwu", "Bende", "Isiala Ngwa", "Osisioma", "Ukwa", "Abiriba"], "Adamawa": ["Yola", "Mubi", "Jimeta", "Numan", "Gombi", "Mayo-Belwa", "Michika", "Hong", "Ganye"], "Akwa Ibom": ["Uyo", "Eket", "Ikot Ekpene", "Oron", "Abak", "Ukanafun", "Ibeno", "Ikot Abasi", "Etinan"], "Anambra": ["Awka", "Onitsha", "Nnewi", "Ekwulobia", "Ihiala", "Agulu", "Ogidi", "Oba", "Otuocha"], "Bauchi": ["Bauchi", "Azare", "Misau", "Darazo", "Ningi", "Jama'are", "Katagum", "Alkaleri", "Gamawa"], "Bayelsa": ["Yenagoa", "Sagbama", "Ogbia", "Nembe", "Brass", "Ekeremor", "Amassoma", "Kaiama", "Twon-Brass"], "Benue": ["Makurdi", "Otukpo", "Gboko", "Katsina-Ala", "Vandeikya", "Adikpo", "Ugbokolo", "Otukpa", "Zaki Biam"], "Borno": ["Maiduguri", "Biu", "Bama", "Dikwa", "Gwoza", "Monguno", "Konduga", "Jere", "Mafa"], "Cross River": ["Calabar", "Ugep", "Ikom", "Obudu", "Ogoja", "Akamkpa", "Odukpani", "Bakassi", "Ikom"], "Delta": ["Asaba", "Warri", "Sapele", "Ughelli", "Agbor", "Oleh", "Burutu", "Bomadi", "Ozoro", "Kwale", "Effurun"], "Ebonyi": ["Abakaliki", "Afikpo", "Onueke", "Ishiagu", "Nkalagu", "Uburu", "Ezzamgbo", "Edda"], "Edo": ["Benin City", "Auchi", "Uromi", "Ekpoma", "Ubiaja", "Irrua", "Igueben", "Okada", "Igarra"], "Ekiti": ["Ado-Ekiti", "Ikere-Ekiti", "Efon-Alaaye", "Ise-Ekiti", "Oye-Ekiti", "Aramoko", "Ijero", "Ikoro", "Emure"], "Enugu": ["Enugu", "Nsukka", "Agbani", "Oji River", "Udi", "Enugu-Ezike", "Awgu", "Ezeagu", "Nike"], "FCT Abuja": ["Abuja", "Gwagwalada", "Bwari", "Kuje", "Kubwa", "Karu", "Nyanya", "Lugbe", "Garki", "Wuse", "Maitama", "Asokoro", "Jabi"], "Gombe": ["Gombe", "Kaltungo", "Billiri", "Dukku", "Nafada", "Bajoga", "Pindiga", "Deba", "Yamaltu"], "Imo": ["Owerri", "Orlu", "Okigwe", "Oguta", "Mbaise", "Nkwerre", "Ehime Mbano", "Isu", "Ngor Okpala"], "Jigawa": ["Dutse", "Hadejia", "Gumel", "Birnin Kudu", "Kazaure", "Ringim", "Gwaram", "Babura", "Auyo"], "Kaduna": ["Kaduna", "Zaria", "Kafanchan", "Birnin Gwari", "Saminaka", "Kagoro", "Jaba", "Sabon Gari", "Giwa"], "Kano": ["Kano", "Fagge", "Dala", "Nasarawa", "Gwale", "Tarauni", "Rano", "Bichi", "Gaya", "Wudil", "Kumbotso"], "Katsina": ["Katsina", "Daura", "Funtua", "Malumfashi", "Dutsin-Ma", "Kankia", "Mashi", "Bakori", "Funtua"], "Kebbi": ["Birnin Kebbi", "Argungu", "Yauri", "Jega", "Zuru", "Kamba", "Kalgo", "Bunza", "Sakaba"], "Kogi": ["Lokoja", "Okene", "Idah", "Kabba", "Ankpa", "Dekina", "Anyigba", "Ajaokuta", "Mopa"], "Kwara": ["Ilorin", "Offa", "Lafiagi", "Share", "Omu-Aran", "Kaiama", "Patigi", "Ilorin South", "Ilorin East"], "Lagos": ["Ikeja", "Yaba", "Surulere", "Lekki", "Victoria Island", "Oshodi", "Agege", "Alimosho", "Mushin", "Gbagada", "Ketu", "Maryland", "Badagry", "Ikorodu", "Epe", "Eti-Osa", "Somolu", "Ajeromi", "Amuwo-Odofin", "Kosofe", "Apapa"], "Nasarawa": ["Lafia", "Akwanga", "Keffi", "Nasarawa", "Karu", "Doma", "Awe", "Toto", "Kokona"], "Niger": ["Minna", "Bida", "Kontagora", "Suleja", "Mokwa", "New Bussa", "Lapai", "Zungeru", "Agwara", "Rijau"], "Ogun": ["Abeokuta", "Ijebu Ode", "Sagamu", "Sango Ota", "Ilaro", "Ijebu Igbo", "Iperu", "Ota", "Aiyetoro", "Igbeba"], "Ondo": ["Akure", "Ondo City", "Okitipupa", "Owo", "Ore", "Ikare", "Idanre", "Igbokoda", "Ilaje"], "Osun": ["Osogbo", "Ile-Ife", "Ilesa", "Ede", "Ila Orangun", "Iwo", "Ejigbo", "Ikirun", "Gbongan"], "Oyo": ["Ibadan", "Oyo Town", "Ogbomoso", "Iseyin", "Okeho", "Shaki", "Igboho", "Apata", "Challenge", "Mokola"], "Plateau": ["Jos", "Bukuru", "Pankshin", "Barkin Ladi", "Shendam", "Vom", "Langtang", "Mangu", "Riyom"], "Rivers": ["Port Harcourt", "Obigbo", "Bonny", "Bori", "Ahoada", "Degema", "Omoku", "Eleme", "Rumuokwuta", "Oyigbo"], "Sokoto": ["Sokoto", "Wamako", "Gwadabawa", "Tambuwal", "Binji", "Rabah", "Goronyo", "Sabon Birni", "Illela"], "Taraba": ["Jalingo", "Wukari", "Bali", "Serti", "Takum", "Ibi", "Karim Lamido", "Lau", "Gembu"], "Yobe": ["Damaturu", "Potiskum", "Gashua", "Nguru", "Geidam", "Buni Yadi", "Fika", "Gujba", "Bade"], "Zamfara": ["Gusau", "Kaura Namoda", "Talata Mafara", "Anka", "Bukkuyum", "Bungudu", "Zurmi", "Maru", "Gumi"]}</script>
+<script>
+(function () {
+    var map = JSON.parse(document.getElementById('state-areas').textContent);
+    var steps = [].slice.call(document.querySelectorAll('.wz-step'));
+    var total = steps.length;
+    var current = 1;
+
+    var fillArea = function (state) {
+        var sel = document.getElementById('home_area');
+        var currentArea = sel.dataset.current || '';
+        sel.innerHTML = '<option value="">Select your area</option>';
+        (map[state] || []).forEach(function (a) {
+            var o = document.createElement('option');
+            o.value = a;
+            o.textContent = a;
+            if (a === currentArea) o.selected = true;
+            sel.appendChild(o);
+        });
+        delete sel.dataset.current;
+    };
+    var st = document.getElementById('home_state');
+    if (st) {
+        st.addEventListener('change', function () { fillArea(st.value); });
+        if (st.value) fillArea(st.value);
+    }
+
+    var toggleWorkerDetails = function () {
+        var r = document.querySelector('input[name="role"]:checked');
+        var wd = document.getElementById('worker-details');
+        if (!wd) return;
+        wd.classList.toggle('hidden', !!(r && r.value === 'client'));
+    };
+    [].forEach.call(document.querySelectorAll('input[name="role"]'), function (r) {
+        r.addEventListener('change', toggleWorkerDetails);
+    });
+    toggleWorkerDetails();
+
+    var markMsg = function (el, text) {
+        clearMsg(el);
+        var msg = document.createElement('p');
+        msg.className = 'wz-msg text-xs text-[#ba1a1a] mt-1 font-semibold';
+        msg.textContent = text;
+        el.parentNode.appendChild(msg);
+    };
+    var clearMsg = function (el) {
+        var msg = el.parentNode.querySelector('.wz-msg');
+        if (msg) msg.remove();
+    };
+    var validateStep = function () {
+        var stepEl = steps[current - 1];
+        var ok = true;
+        var radioNames = {};
+        [].forEach.call(stepEl.querySelectorAll('input, select, textarea'), function (el) {
+            if (el.type === 'radio') {
+                if (!radioNames[el.name]) radioNames[el.name] = el;
+                return;
+            }
+            var req = el.closest('[data-req]');
+            var val = el.value;
+            if (req && (val === null || val === undefined || String(val).trim() === '')) {
+                ok = false;
+                el.classList.add('wz-invalid');
+                markMsg(el, 'This field is required.');
+            } else {
+                el.classList.remove('wz-invalid');
+                clearMsg(el);
+            }
+            if (el.type === 'email' && val && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val)) {
+                ok = false;
+                el.classList.add('wz-invalid');
+                markMsg(el, 'Enter a valid email address.');
+            }
+        });
+        Object.keys(radioNames).forEach(function (name) {
+            var el = radioNames[name];
+            var group = [].slice.call(stepEl.querySelectorAll('input[name="' + name + '"]'));
+            var selected = group.some(function (r) { return r.checked; });
+            if (el.closest('[data-req]') && !selected) {
+                ok = false;
+                group.forEach(function (r) { r.classList.add('wz-invalid'); });
+                markMsg(el.closest('[data-req]'), 'Pick one option.');
+            } else {
+                group.forEach(function (r) { r.classList.remove('wz-invalid'); });
+                clearMsg(el.closest('[data-req]'));
+            }
+        });
+        var p1 = stepEl.querySelector('[name="password1"]');
+        var p2 = stepEl.querySelector('[name="password2"]');
+        if (p1 && p2 && p2.value && p1.value !== p2.value) {
+            ok = false;
+            p2.classList.add('wz-invalid');
+            markMsg(p2, 'Passwords do not match.');
+        }
+        return ok;
+    };
+
+    var updateProgress = function () {
+        [].forEach.call(document.querySelectorAll('.wz-prog'), function (p) {
+            var n = parseInt(p.dataset.step, 10);
+            var dot = p.querySelector('.wz-dot');
+            var label = p.querySelector('p');
+            var active = n === current, done = n < current;
+            dot.className = 'wz-dot w-8 h-8 mx-auto rounded-full flex items-center justify-center text-xs font-bold ' +
+                (done ? 'bg-[#006e2f] text-white' : active ? 'bg-[#0043ce] text-white' : 'bg-[#e2e7ff] text-[#737687]');
+            dot.textContent = done ? '✓' : n;
+            label.className = 'text-[10px] text-center mt-1.5 font-bold ' + (active || done ? 'text-[#0043ce]' : 'text-[#737687]');
+        });
+    };
+
+    var setStep = function (n) {
+        current = Math.max(1, Math.min(total, n));
+        steps.forEach(function (s, i) {
+            s.classList.toggle('hidden', (i + 1) !== current);
+        });
+        document.getElementById('wz-back').classList.toggle('hidden', current === 1);
+        document.getElementById('wz-next').classList.toggle('hidden', current === total);
+        document.getElementById('wz-submit').classList.toggle('hidden', current !== total);
+        updateProgress();
+        var first = steps[current - 1].querySelector('input, select, textarea');
+        if (first) first.focus({ preventScroll: true });
+    };
+
+    document.getElementById('wz-next').addEventListener('click', function () {
+        if (validateStep()) setStep(current + 1);
+    });
+    document.getElementById('wz-back').addEventListener('click', function () {
+        setStep(current - 1);
+    });
+    document.getElementById('signup-form').addEventListener('submit', function (e) {
+        if (!validateStep()) e.preventDefault();
+    });
+
+    var firstErr = null;
+    [].forEach.call(document.querySelectorAll('.wz-step'), function (s) {
+        if (!firstErr && s.querySelector('.field-error, .wz-invalid, .errorlist')) firstErr = s;
+    });
+    setStep(firstErr ? parseInt(firstErr.dataset.step, 10) : 1);
+})();
+</script>
+
+</body>
+</html>

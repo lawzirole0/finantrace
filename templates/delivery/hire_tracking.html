@@ -1,0 +1,829 @@
+{% extends 'base.html' %}
+{% load currency_tags %}
+{% block title %}Order Tracking - finanTrace{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="mb-8">
+        <a href="{% url 'my_orders' %}" class="inline-flex items-center gap-1.5 text-sm font-bold text-[#737687] hover:text-[#0043ce] transition-colors">
+            <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+            Back to Orders
+        </a>
+    </div>
+
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm mb-6">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <p class="text-xs font-mono font-bold text-[#1e5af9]">#{{ hire.id }}</p>
+                <h2 class="text-2xl md:text-[28px] font-bold text-[#131b2e] mt-1">{{ hire.skill.title }}</h2>
+                <p class="text-sm text-[#737687] mt-1">
+                    <a href="{% url 'worker_profile' hire.skill.user.id %}" class="font-bold text-[#0043ce] hover:underline">{{ hire.skill.user.username }}</a>
+                    <span class="font-normal">ordered by</span>
+                    <a href="{% url 'client_profile' hire.client.id %}" class="font-bold text-[#0043ce] hover:underline">{{ hire.client.username }}</a>
+                </p>
+                {% if user == hire.client %}
+                <p class="text-xs text-[#737687] mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span class="inline-flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[14px] text-[#f59e0b]" style="font-variation-settings: 'FILL' 1;">star</span>
+                        {% if worker_rating.avg %}{{ worker_rating.avg|floatformat:1 }} ({{ worker_rating.cnt }} review{{ worker_rating.cnt|pluralize }}){% else %}New worker{% endif %}
+                    </span>
+                    {% if hire.skill.user.profile.area %}<span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px] text-[#1e5af9]">near_me</span>{{ hire.skill.user.profile.area }}</span>{% endif %}
+                </p>
+                {% endif %}
+            </div>
+            <span class="text-[10px] px-2.5 py-1 rounded-full font-bold shrink-0
+                {% if hire.status == 'requested' %}bg-[#ffedd5] text-[#c2410c]
+                {% elif hire.status == 'accepted' %}bg-[#1e5af9]/10 text-[#1e5af9]
+                {% elif hire.status == 'in_progress' %}bg-[#7c3aed]/10 text-[#7c3aed]
+                {% elif hire.status == 'under_review' %}bg-[#0043ce]/10 text-[#0043ce]
+                {% elif hire.status == 'disputed' %}bg-[#ba1a1a]/10 text-[#ba1a1a]
+                {% elif hire.status == 'completed' %}bg-[#0043ce]/10 text-[#0043ce]
+                {% else %}bg-[#f2f3ff] text-[#737687]{% endif %}">
+                {{ hire.get_status_display }}
+            </span>
+        </div>
+
+        <div class="mt-6 space-y-2 text-sm">
+            <p class="flex items-center gap-2 text-[#131b2e]"><span class="material-symbols-outlined text-[16px] text-[#1e5af9]">shopping_bag</span><span class="font-bold">{{ hire.item }}</span></p>
+            {% if hire.details %}<p class="text-xs text-[#737687] pl-7">"{{ hire.details }}"</p>{% endif %}
+            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#737687] pl-7">
+                {% if hire.quantity %}<span>{{ hire.quantity }}×</span>{% endif %}
+                {% if hire.when_needed %}<span>needed by {{ hire.when_needed|date:"M d, Y" }}</span>{% endif %}
+                {% if hire.where %}<span>at {{ hire.where }}</span>{% endif %}
+                {% if hire.state %}<span>{{ hire.state }}</span>{% endif %}
+                {% if hire.budget %}<span>budget {{ hire.budget|currency }}</span>{% endif %}
+            </div>
+            <p class="flex items-center gap-2 text-xs text-[#737687]">
+                <span class="material-symbols-outlined text-[14px]">event</span>
+                Placed {{ hire.created_at|date:"M d, Y H:i" }}
+                {% if hire.skill.charge %}<span class="material-symbols-outlined text-[14px]">payments</span>Service {{ hire.skill.charge|currency }}{% endif %}
+            </p>
+{% if hire.payment_method == 'flutterwave' and hire.payment_status == 'none' %}
+            <p class="text-[10px] inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#f3e8ff] text-[#7c3aed] font-bold mt-1"><span class="material-symbols-outlined text-[12px]">account_balance_wallet</span>{{ hire.escrow_amount|currency }} due — you'll pay with Flutterwave once the work is done</p>
+            {% elif hire.payment_method == 'bank_transfer' and hire.payment_status != 'released' %}
+            <p class="text-[10px] inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#c2410c]/10 text-[#c2410c] font-bold mt-1"><span class="material-symbols-outlined text-[12px]">account_balance_wallet</span>{{ hire.escrow_amount|currency }} due — pay by Bank Transfer once the work is done</p>
+            {% elif hire.payment_status == 'held' %}
+            <p class="text-[10px] inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#c2410c]/10 text-[#c2410c] font-bold mt-1"><span class="material-symbols-outlined text-[12px]">lock</span>{{ hire.escrow_amount|currency }} in escrow — paid out when work is completed{% if hire.payment_method == 'flutterwave' %} (Flutterwave){% endif %}</p>
+{% elif hire.payment_status == 'released' %}
+            <p class="text-[10px] inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#006e2f]/10 text-[#006e2f] font-bold mt-1"><span class="material-symbols-outlined text-[12px]">savings</span>{{ hire.escrow_amount|currency }} paid to {{ hire.skill.user.username }}{% if hire.payment_method == 'bank_transfer' %} via Bank Transfer{% elif hire.payment_method == 'flutterwave' %} (net of fee){% endif %}</p>
+            {% elif hire.payment_status == 'refunded' %}
+            <p class="text-[10px] inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#7c3aed]/10 text-[#7c3aed] font-bold mt-1"><span class="material-symbols-outlined text-[12px]">restore</span>{{ hire.escrow_amount|currency }} refunded{% if hire.payment_method == 'flutterwave' %} to you via Flutterwave{% else %} to your wallet{% endif %}</p>
+            {% endif %}
+</div>
+
+        {% if hire.recipient_name or hire.recipient_phone or hire.recipient_address %}
+        <div class="mt-4 p-4 rounded-xl bg-[#fffbeb] border border-[#f59e0b]/30">
+            <p class="text-[10px] font-bold uppercase tracking-wide text-[#f59e0b] flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">redeem</span>
+                This order is for someone else
+            </p>
+            <div class="mt-2 space-y-1.5 text-sm">
+                {% if hire.recipient_name %}
+                <p class="flex items-center gap-2 text-[#131b2e] flex-wrap"><span class="material-symbols-outlined text-[16px] text-[#f59e0b]">badge</span><span class="font-bold">{{ hire.recipient_name }}</span>{% if hire.recipient_relation %}<span class="text-xs text-[#737687]">({{ hire.recipient_relation }})</span>{% endif %}</p>
+                {% endif %}
+                {% if hire.recipient_phone %}
+                <p class="flex items-center gap-2 text-xs text-[#737687] flex-wrap"><span class="material-symbols-outlined text-[14px] text-[#f59e0b]">call</span><span>{{ hire.recipient_phone }}</span>{% if user == hire.skill.user %}<a href="tel:{{ hire.recipient_phone }}" class="font-bold text-[#0043ce] hover:underline">Call</a><a href="https://wa.me/{{ hire.recipient_phone|cut:'+'|cut:' ' }}" target="_blank" rel="noopener" class="font-bold text-[#006e2f] hover:underline">WhatsApp</a>{% endif %}</p>
+                {% endif %}
+                {% if hire.recipient_address or hire.where %}
+                <p class="flex items-center gap-2 text-xs text-[#737687] flex-wrap"><span class="material-symbols-outlined text-[14px] text-[#f59e0b]">location_on</span><span>{{ hire.recipient_address|default:hire.where }}</span>{% if hire.state %}<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#f59e0b]/10 text-[#f59e0b] font-bold">{{ hire.state }}</span>{% endif %}</p>
+                {% endif %}
+            </div>
+            {% if user == hire.skill.user %}
+            <p class="text-[11px] text-[#737687] mt-2">Reach the recipient on the number above — deliver the work to them, not the buyer.</p>
+            {% else %}
+            <p class="text-[11px] text-[#737687] mt-2">The worker will deliver straight to {{ hire.recipient_name|default:"them" }}.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="flex flex-wrap items-center gap-2 mt-5 pt-4 border-t border-[#c3c5d9]/20 text-xs">
+            {% if user != hire.skill.user %}
+            <a href="{% url 'chat_room' hire.skill.user.id %}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0043ce]/10 text-[#0043ce] font-bold hover:bg-[#0043ce]/20 transition-colors"><span class="material-symbols-outlined text-[14px]">forum</span>Message {{ hire.skill.user.username }}</a>
+            {% else %}
+            <a href="{% url 'chat_room' hire.client.id %}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0043ce]/10 text-[#0043ce] font-bold hover:bg-[#0043ce]/20 transition-colors"><span class="material-symbols-outlined text-[14px]">forum</span>Message {{ hire.client.username }}</a>
+            {% endif %}
+        </div>
+
+        {% if hire.status == 'disputed' %}
+        <div class="mt-5 p-4 rounded-xl bg-[#ba1a1a]/5 border border-[#ba1a1a]/30">
+            <p class="text-xs font-bold text-[#ba1a1a] mb-1 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[14px]">gavel</span>Dispute — under review
+            </p>
+            <p class="text-xs text-[#737687]">This order is being reviewed by our team. The money stays safely in escrow until it is resolved, then it is either refunded to the client (platform fee kept) or released to the worker.</p>
+            {% if hire.dispute_reason %}
+            <p class="text-xs text-[#737687] mt-2"><span class="font-bold">Reason given:</span> {{ hire.dispute_reason }}</p>
+            {% endif %}
+            {% if hire.dispute_evidence %}
+            <p class="text-xs text-[#737687] mt-1"><span class="font-bold">Evidence:</span> {{ hire.dispute_evidence }}</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if user == hire.skill.user and hire.status == 'accepted' %}
+        <form method="post" class="mt-5" action="{% url 'delivery_hub' %}" onsubmit="return confirm('Start this work now?')">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="order_start">
+            <input type="hidden" name="hire_id" value="{{ hire.id }}">
+            <button type="submit" class="w-full py-2.5 bg-[#7c3aed] text-white rounded-xl font-bold text-xs hover:bg-[#6d28d9] transition-all">Start Work</button>
+        </form>
+        {% elif user == hire.skill.user and hire.status == 'in_progress' %}
+        {% if hire.report_review_note %}
+        <div class="mt-5 p-4 rounded-xl bg-[#fff7ed] border border-[#c2410c]/30">
+            <p class="text-xs font-bold text-[#c2410c] mb-1 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[14px]">report</span>Your report was returned
+            </p>
+            <p class="text-xs text-[#737687]">{{ hire.report_review_note }}</p>
+        </div>
+        {% endif %}
+        <form method="post" class="mt-5" action="{% url 'delivery_hub' %}" onsubmit="return confirm('Submit this work report for review? Payment is released after our team approves.')">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="order_complete">
+            <input type="hidden" name="hire_id" value="{{ hire.id }}">
+            <label for="work_report" class="block text-[10px] font-bold text-[#737687] uppercase tracking-wide mb-1">Work report (required)</label>
+            <textarea id="work_report" name="work_report" rows="3" required minlength="30" placeholder="Describe the work you completed — what you did, materials used, result..." class="w-full px-3 py-2 bg-white rounded-xl border border-[#c3c5d9]/30 text-xs mb-3">{{ hire.work_report }}</textarea>
+            <button type="submit" class="w-full py-2.5 bg-[#0043ce] text-white rounded-xl font-bold text-xs hover:bg-[#1e5af9] transition-all">Submit Work for Review</button>
+        </form>
+        {% elif hire.status == 'under_review' %}
+        <div class="mt-5 p-4 rounded-xl bg-[#0043ce]/5 border border-[#0043ce]/30">
+            <p class="text-xs font-bold text-[#0043ce] mb-1 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[14px]">fact_check</span>Work report under review
+            </p>
+            <p class="text-xs text-[#737687]">The work has been reported complete and our team is reviewing it. Payment is released only after the review passes.</p>
+            {% if hire.work_report %}
+            <p class="text-xs text-[#131b2e] mt-2"><span class="font-bold">Report:</span> {{ hire.work_report }}</p>
+            {% endif %}
+            {% if user == hire.client %}
+            <form method="post" class="mt-3" action="{% url 'delivery_hub' %}" onsubmit="var r=prompt('Tell us what went wrong — this is required so our team can review your dispute:');if(!r||!r.trim()){alert('Please give a reason for the dispute.');return false;}this.elements.dispute_reason.value=r.trim();return confirm('Raise a dispute? Your money stays safely in escrow until our team reviews it.');">
+                {% csrf_token %}
+                <input type="hidden" name="section" value="order_reject_work">
+                <input type="hidden" name="hire_id" value="{{ hire.id }}">
+                <input type="hidden" name="dispute_reason" value="">
+                <button type="submit" class="w-full py-2.5 bg-[#ba1a1a]/10 text-[#ba1a1a] rounded-xl font-bold text-xs hover:bg-[#ba1a1a]/20 transition-all">Raise Dispute</button>
+            </form>
+            {% endif %}
+        </div>
+        {% elif user == hire.client and hire.status == 'awaiting_approval' %}
+        {% if hire.payment_method == 'flutterwave' and hire.payment_status == 'none' %}
+        <div class="mt-5 p-4 rounded-xl bg-[#faf7ff] border border-[#7c3aed]/30">
+            <p class="text-xs font-bold text-[#7c3aed] mb-2 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[14px]">account_balance_wallet</span>How to pay
+            </p>
+            <p class="text-xs text-[#737687] mb-3">{{ hire.escrow_amount|currency }} due by Flutterwave (card/transfer/USSD). Pay first, then approve.</p>
+            <a href="{% url 'flutterwave_pay' hire.id %}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-[#7c3aed] text-white rounded-xl font-bold text-xs hover:bg-[#6d28d9] transition-all">
+                <span class="material-symbols-outlined text-[14px]">payment</span>Pay now with Flutterwave
+            </a>
+        </div>
+        {% elif hire.payment_method == 'bank_transfer' and hire.payment_status != 'released' %}
+        <div class="mt-5 p-4 rounded-xl bg-[#fff7ed] border border-[#c2410c]/30">
+            <p class="text-xs font-bold text-[#c2410c] mb-2 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[14px]">account_balance</span>How to pay
+            </p>
+            <p class="text-xs text-[#737687] mb-2">Transfer <strong>{{ hire.escrow_amount|currency }}</strong> to the account below. After paying, come back and tap "Approve & Mark Paid".</p>
+            <p class="text-xs text-[#737687]">Includes {{ money.fee|currency }} fee — {{ hire.skill.user.username }} receives {{ money.net|currency }}.</p>
+        </div>
+        {% endif %}
+        <div class="mt-5 p-4 rounded-xl bg-[#f2f3ff] border border-[#c3c5d9]/20">
+            <p class="text-xs font-bold text-[#131b2e] mb-2 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-[14px] text-[#006e2f]">verified</span>
+                {% if money and money.bank_transfer %}Have you paid {{ money.escrow|currency }} by Bank Transfer? Approve to mark this order as paid.{% else %}Check the work — approving releases {{ money.escrow|currency }} to {{ hire.skill.user.username }} ({{ money.fee|currency }} fee).{% endif %}
+            </p>
+            <div class="flex flex-wrap gap-2 mt-2">
+                <form method="post" class="flex-1 min-w-[180px]" action="{% url 'delivery_hub' %}" onsubmit="return confirm('{% if money and money.bank_transfer %}Confirm you have made the Bank Transfer payment and approve this order?{% else %}Approve this work and release payment?{% endif %}')">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="order_approve">
+                    <input type="hidden" name="hire_id" value="{{ hire.id }}">
+                    <button type="submit" class="w-full py-2.5 bg-[#006e2f] text-white rounded-xl font-bold text-xs hover:bg-[#1b8a4a] transition-all">{% if money and money.bank_transfer %}Approve &amp; Mark Paid{% else %}Approve Work{% endif %}</button>
+                </form>
+                <form method="post" class="flex-1 min-w-[180px]" action="{% url 'delivery_hub' %}" onsubmit="var r=prompt('Tell us what went wrong — this is required so our team can review your dispute:');if(!r||!r.trim()){alert('Please give a reason for the dispute.');return false;}this.elements.dispute_reason.value=r.trim();return confirm('Raise a dispute? Your money stays safely in escrow until our team reviews it.');">
+                    {% csrf_token %}
+                    <input type="hidden" name="section" value="order_reject_work">
+                    <input type="hidden" name="hire_id" value="{{ hire.id }}">
+                    <input type="hidden" name="dispute_reason" value="">
+                    <button type="submit" class="w-full py-2.5 bg-[#ba1a1a]/10 text-[#ba1a1a] rounded-xl font-bold text-xs hover:bg-[#ba1a1a]/20 transition-all">Raise Dispute</button>
+                </form>
+            </div>
+        </div>
+        {% elif user == hire.client and hire.status == 'requested' or user == hire.client and hire.status == 'accepted' or user == hire.client and hire.status == 'in_progress' %}
+        <form method="post" class="mt-5" action="{% url 'delivery_hub' %}" onsubmit="return confirm('Cancel this order? The worker will be notified to stop.')">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="order_cancel">
+            <input type="hidden" name="hire_id" value="{{ hire.id }}">
+            <button type="submit" class="w-full py-2.5 bg-[#ba1a1a]/10 text-[#ba1a1a] rounded-xl font-bold text-xs hover:bg-[#ba1a1a]/20 transition-all">Cancel Order</button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if money %}
+    <div class="bg-white border border-[#0043ce]/20 rounded-2xl p-6 shadow-sm mb-6">
+        <div class="flex items-center gap-2 mb-4">
+            <span class="material-symbols-outlined text-[#0043ce]" style="font-variation-settings: 'FILL' 1;">account_balance</span>
+            <h3 class="text-lg font-bold">Where the money goes</h3>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#f2f3ff] text-[#737687] font-bold ml-auto">100% transparent</span>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="p-4 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20">
+                <p class="text-[10px] font-bold text-[#737687] uppercase">{% if money.bank_transfer %}Amount due{% else %}Held in escrow{% endif %}</p>
+                <p class="text-xl font-black text-[#c2410c] mt-1">{{ money.escrow|currency }}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20">
+                <p class="text-[10px] font-bold text-[#737687] uppercase">Platform fee</p>
+                <p class="text-xl font-black text-[#ba1a1a] mt-1">{{ money.fee|currency }}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20">
+                <p class="text-[10px] font-bold text-[#737687] uppercase">{% if user == hire.skill.user %}You receive{% else %}{{ hire.skill.user.username }} receives{% endif %}</p>
+                <p class="text-xl font-black text-[#006e2f] mt-1">{{ money.net|currency }}</p>
+            </div>
+        </div>
+<p class="text-xs text-[#737687] mt-4">
+            {% if money.bank_transfer and not money.released %}
+            <span class="material-symbols-outlined text-[12px] align-text-bottom">account_balance_wallet</span>
+            You chose Bank Transfer — nothing was held when this order was placed. Once the work is done, transfer {{ money.escrow|currency }} to the account below and approve on this page to mark it paid. The {{ money.fee|currency }} platform fee is included, keeping {{ money.net|currency }} for {{ hire.skill.user.username }}.
+            {% elif money.held %}
+            <span class="material-symbols-outlined text-[12px] align-text-bottom">lock</span>
+            {{ money.escrow|currency }} was held from {% if user == hire.client %}your wallet{% else %}the client's wallet{% endif %} when the order was placed. The {{ money.fee|currency }} fee is only taken when you approve the completed work — the worker gets {{ money.net|currency }}.
+{% elif money.released %}
+            <span class="material-symbols-outlined text-[12px] align-text-bottom">savings</span>
+            {% if money.bank_transfer %}The order was marked paid via Bank Transfer: {% endif %}{{ money.net|currency }} was paid to {{ hire.skill.user.username }} and {{ money.fee|currency }} was the platform fee.
+            {% elif money.refunded %}
+            <span class="material-symbols-outlined text-[12px] align-text-bottom">restore</span>
+            This order did not complete, so the full {{ money.escrow|currency }} was refunded — no platform fee was charged.
+            {% else %}
+            This payment was settled outside escrow.
+            {% endif %}
+        </p>
+
+        {% if PAYOUT_ACCOUNT %}
+        <div class="mt-5 pt-4 border-t border-[#c3c5d9]/20">
+<p class="text-[10px] font-bold text-[#737687] uppercase flex items-center gap-1 mb-2">
+                <span class="material-symbols-outlined text-[12px]">account_balance</span>
+                {% if money.bank_transfer %}Send {{ money.escrow|currency }} to this account after the work is done{% else %}Payment after work is done — settle to this account{% endif %}
+            </p>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-3 p-3 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20 text-sm">
+                <div>
+                    <p class="text-[10px] font-bold text-[#737687] uppercase">Bank</p>
+                    <p class="font-bold text-[#131b2e]">{{ PAYOUT_ACCOUNT.bank_name }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold text-[#737687] uppercase">Account name</p>
+                    <p class="font-bold text-[#131b2e]">{{ PAYOUT_ACCOUNT.account_name }}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div>
+                        <p class="text-[10px] font-bold text-[#737687] uppercase">Account number</p>
+                        <p class="font-black text-[#0043ce] tracking-wider">{{ PAYOUT_ACCOUNT.account_number }}</p>
+                    </div>
+                    <button type="button" class="copy-bank-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0043ce]/10 text-[#0043ce] font-bold text-[11px] hover:bg-[#0043ce]/20 transition-colors" data-copy="{{ PAYOUT_ACCOUNT.account_number }}|{{ PAYOUT_ACCOUNT.account_name }}|{{ PAYOUT_ACCOUNT.bank_name }}">
+                        <span class="material-symbols-outlined text-[13px]">content_copy</span>Copy
+                    </button>
+                </div>
+            </div>
+<p class="text-[10px] text-[#737687] mt-2">
+{% if money.bank_transfer %}Transfer {{ money.escrow|currency }} to the account above once the work is done, then press approve on this page to mark the order paid. The {{ money.fee|currency }} platform fee is included — {{ hire.skill.user.username }} receives {{ money.net|currency }}.{% else %}When this order is approved, the {{ money.fee|currency }} platform fee is paid to the account above and the remaining {{ money.net|currency }} is paid out to {{ hire.skill.user.username }}.{% endif %}
+            </p>
+        </div>
+        {% endif %}
+
+        {% if payout_target %}
+        <div class="mt-4 pt-4 border-t border-[#c3c5d9]/20">
+            <p class="text-[10px] font-bold text-[#737687] uppercase flex items-center gap-1 mb-2">
+                <span class="material-symbols-outlined text-[12px]">payments</span>
+                Pay out target — {% if user == hire.skill.user %}your OPay account{% else %}{{ hire.skill.user.username }}'s OPay account{% endif %}
+            </p>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-3 p-3 rounded-xl bg-[#fafafa] border border-[#c3c5d9]/20 text-sm">
+                <div>
+                    <p class="text-[10px] font-bold text-[#737687] uppercase">Bank</p>
+                    <p class="font-bold text-[#131b2e]">{{ payout_target.bank_name }}</p>
+                </div>
+                <div>
+                    <p class="text-[10px] font-bold text-[#737687] uppercase">Account name</p>
+                    <p class="font-bold text-[#131b2e]">{{ payout_target.account_name }}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div>
+                        <p class="text-[10px] font-bold text-[#737687] uppercase">Account number</p>
+                        <p class="font-black text-[#0043ce] tracking-wider">{{ payout_target.account_number }}</p>
+                    </div>
+                    <button type="button" class="copy-bank-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0043ce]/10 text-[#0043ce] font-bold text-[11px] hover:bg-[#0043ce]/20 transition-colors" data-copy="{{ payout_target.account_number }}|{{ payout_target.account_name }}|{{ payout_target.bank_name }}">
+                        <span class="material-symbols-outlined text-[13px]">content_copy</span>Copy
+                    </button>
+                </div>
+            </div>
+            <p class="text-[10px] text-[#737687] mt-2">{{ money.net|currency }} transfers out to this account when the order is approved.</p>
+        </div>
+        {% elif hire.skill.user == user %}
+        <div class="mt-4 pt-4 border-t border-[#c3c5d9]/20">
+            <p class="text-[10px] font-bold text-[#737687] uppercase flex items-center gap-1 mb-1">
+                <span class="material-symbols-outlined text-[12px]">payments</span>Receive {{ money.net|currency }}
+            </p>
+            <p class="text-xs text-[#737687]">Add your OPay account so {{ money.net|currency }} can be paid out to you when the client approves.</p>
+            <a href="{% url 'wallet' %}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#006e2f]/10 text-[#006e2f] font-bold text-xs hover:bg-[#006e2f]/20 transition-colors mt-2">
+                <span class="material-symbols-outlined text-[13px]">payments</span>Add your payout account
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+{% if hire.status == 'accepted' or hire.status == 'in_progress' %}
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">
+    <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+    <script>
+    function tileBlockedNoticeFor(map) {
+        var c = map.getContainer();
+        if (!c) return;
+        var n = document.createElement('div');
+        n.style.cssText = 'position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:1000;background:#fff;border:1px solid #c3c5d9;border-radius:10px;font-size:11px;font-weight:700;color:#ba1a1a;padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.1);';
+        n.textContent = 'Map tiles are blocked on this network or browser — refresh or try a different browser.';
+        c.appendChild(n);
+    }
+    function addResilientTiles(map) {
+        var PROVIDERS = [
+            { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', attr: '&copy; <a href="https://www.esri.com">Esri</a> &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors' },
+            { url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>', subdomains: 'abcd' },
+            { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', attr: '&copy; Esri &copy; Maxar &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors' },
+            { url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
+            { url: 'https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://openstreetmap.fr">OSMF</a>' }
+        ];
+        (function activate(idx) {
+            if (idx >= PROVIDERS.length) {
+                tileBlockedNoticeFor(map);
+                return;
+            }
+            var p = PROVIDERS[idx];
+            var opts = { maxZoom: 19, attribution: p.attr };
+            if (p.subdomains) opts.subdomains = p.subdomains;
+            var layer = L.tileLayer(p.url, opts);
+            var switched = false;
+            layer.on('tileerror', function () {
+                if (switched) return;
+                switched = true;
+                setTimeout(function () {
+                    map.removeLayer(layer);
+                    activate(idx + 1);
+                }, 300);
+            });
+            layer.addTo(map);
+        })(0);
+    }
+    </script>
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm mb-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#006e2f]" style="font-variation-settings: 'FILL' 1;">my_location</span>
+                Live Location
+            </h3>
+            <span id="live-status" class="text-[10px] px-2.5 py-1 rounded-full font-bold bg-[#f2f3ff] text-[#737687]">Sharing off</span>
+        </div>
+
+        {% if user == hire.skill.user %}
+        <p class="text-sm text-[#737687] mb-4">Share your live location with {{ hire.client.username }} while you work on this order — they can follow you on the map from anywhere.</p>
+        <button type="button" id="live-toggle" data-url="{% url 'hire_location_toggle' hire.id %}" data-ping-url="{% url 'hire_location_ping' hire.id %}" data-initial="{{ hire.share_location|yesno:'1,0' }}"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-[#006e2f] text-white hover:bg-[#1b8a4a]">
+            <span class="material-symbols-outlined text-[16px]">my_location</span> Start sharing location
+        </button>
+        <p id="live-gps-note" class="text-[10px] text-[#737687] mt-2"></p>
+        {% else %}
+        <div id="live-map" class="w-full h-64 rounded-xl border border-[#c3c5d9]/30 z-0 mb-3" data-poll-url="{% url 'hire_location_poll' hire.id %}" data-lat="{{ hire.last_lat|default:'' }}" data-lng="{{ hire.last_lng|default:'' }}"></div>
+        <p id="live-note" class="text-xs text-[#737687]">Waiting for {{ hire.skill.user.username }} to start sharing their location.</p>
+        <p id="live-updated" class="text-[10px] text-[#737687] mt-1"></p>
+        {% endif %}
+    </div>
+
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm mb-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+                <span class="material-symbols-outlined text-[#c2410c]" style="font-variation-settings: 'FILL' 1;">near_me</span>
+                Drop-off Location
+            </h3>
+            <span id="client-live-status" class="text-[10px] px-2.5 py-1 rounded-full font-bold bg-[#f2f3ff] text-[#737687]">Not sharing</span>
+        </div>
+
+        {% if user == hire.client %}
+        <p class="text-sm text-[#737687] mb-4">Share your drop-off point with {{ hire.skill.user.username }} so they can find you easily when the work is done.</p>
+        <button type="button" id="client-live-toggle" data-url="{% url 'hire_client_location_toggle' hire.id %}" data-ping-url="{% url 'hire_client_location_ping' hire.id %}" data-initial="{{ hire.client_share_location|yesno:'1,0' }}"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-[#c2410c] text-white hover:bg-[#ea580c]">
+            <span class="material-symbols-outlined text-[16px]">near_me</span> Start sharing my location
+        </button>
+        <p id="client-gps-note" class="text-[10px] text-[#737687] mt-2"></p>
+        {% else %}
+        <div id="client-live-map" class="w-full h-64 rounded-xl border border-[#c3c5d9]/30 z-0 mb-3" data-poll-url="{% url 'hire_client_location_poll' hire.id %}" data-lat="{{ hire.client_last_lat|default:'' }}" data-lng="{{ hire.client_last_lng|default:'' }}"></div>
+        <p id="client-live-note" class="text-xs text-[#737687]">Waiting for {{ hire.client.username }} to share their drop-off location.</p>
+        <p id="client-live-updated" class="text-[10px] text-[#737687] mt-1"></p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm mb-6">
+        <h3 class="text-lg font-bold flex items-center gap-2 mb-4">
+            <span class="material-symbols-outlined text-[#006e2f]" style="font-variation-settings: 'FILL' 1;">schedule</span>
+            Arrival Time
+        </h3>
+        {% if user == hire.client %}
+        <div id="eta-card" data-eta-clock="{% if eta_clock_iso %}{{ eta_clock_iso }}{% endif %}">
+            {% if eta_clock %}
+            <div class="flex items-center gap-3">
+                <span class="text-3xl font-black text-[#131b2e]" id="eta-clock">{{ eta_clock|date:"h:i A" }}</span>
+                <span class="text-sm font-bold text-[#006e2f]" id="eta-remaining">· in about {{ hire.eta_minutes }} min</span>
+            </div>
+            <p class="text-xs text-[#737687] mt-1">Your worker {{ hire.skill.user.username }} set this arrival time. Track their live location above.</p>
+            {% else %}
+            <p class="text-sm text-[#737687]">{{ hire.skill.user.username }} hasn't set an arrival time yet — you can message them to confirm when they'll be coming.</p>
+            {% endif %}
+        </div>
+        <script>
+        (function () {
+            var card = document.getElementById('eta-card');
+            if (!card || !card.dataset.etaClock) return;
+            var eta = new Date(card.dataset.etaClock).getTime();
+            if (isNaN(eta)) return;
+            var el = document.getElementById('eta-remaining');
+            function tick() {
+                if (!el) return;
+                var mins = Math.ceil((eta - Date.now()) / 60000);
+                if (mins <= 0) { el.textContent = '\u00b7 arriving now'; return; }
+                if (mins >= 60) {
+                    var h = Math.floor(mins / 60), m = mins % 60;
+                    el.textContent = m ? '\u00b7 in about ' + h + 'h ' + m + 'm' : '\u00b7 in about ' + h + 'h';
+                } else { el.textContent = '\u00b7 in about ' + mins + ' min'; }
+            }
+            tick();
+            setInterval(tick, 30000);
+        })();
+        </script>
+        {% else %}
+        <form method="post" action="{% url 'delivery_hub' %}" class="flex flex-wrap items-center gap-2">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="order_eta">
+            <input type="hidden" name="hire_id" value="{{ hire.id }}">
+            <select name="eta_minutes" class="h-10 px-3 bg-white rounded-xl border border-[#c3c5d9]/30 text-sm font-bold" {% if not hire.eta_minutes %}data-no-eta{% endif %}>
+                <option value="">Select arrival time...</option>
+                {% if hire.eta_minutes %}<option value="clear">Clear arrival time</option>{% endif %}
+                <option value="15" {% if hire.eta_minutes == 15 %}selected{% endif %}>In 15 minutes</option>
+                <option value="30" {% if hire.eta_minutes == 30 %}selected{% endif %}>In 30 minutes</option>
+                <option value="45" {% if hire.eta_minutes == 45 %}selected{% endif %}>In 45 minutes</option>
+                <option value="60" {% if hire.eta_minutes == 60 %}selected{% endif %}>In 1 hour</option>
+                <option value="90" {% if hire.eta_minutes == 90 %}selected{% endif %}>In 1 hour 30</option>
+                <option value="120" {% if hire.eta_minutes == 120 %}selected{% endif %}>In 2 hours</option>
+                <option value="180" {% if hire.eta_minutes == 180 %}selected{% endif %}>In 3 hours</option>
+            </select>
+            <button type="submit" class="px-4 py-2.5 bg-[#006e2f] text-white rounded-xl font-bold text-xs hover:bg-[#1b8a4a] transition-all">Set arrival time</button>
+            {% if hire.eta_minutes %}<span class="text-xs text-[#737687]">Currently: in about {{ hire.eta_minutes }} min</span>{% endif %}
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm mb-6">
+        <h3 class="text-lg font-bold flex items-center gap-2 mb-4">
+            <span class="material-symbols-outlined text-[#7c3aed]" style="font-variation-settings: 'FILL' 1;">progress_activity</span>
+            Work Progress
+        </h3>
+        <div class="flex items-center">
+            {% for step in hire_status_steps %}
+            <div class="flex-1 flex flex-col items-center {% if not forloop.last %}relative{% endif %}">
+                {% if not forloop.last %}
+                <div class="absolute top-2.5 left-1/2 w-full h-0.5 {% if forloop.counter < hire_status_index %}bg-[#006e2f]{% else %}bg-[#c3c5d9]{% endif %}"></div>
+                {% endif %}
+                <div class="w-5 h-5 rounded-full z-10 flex items-center justify-center text-[10px] font-bold
+                    {% if forloop.counter < hire_status_index %}bg-[#006e2f] text-white
+                    {% elif forloop.counter == hire_status_index %}bg-[#0043ce] text-white ring-4 ring-[#0043ce]/10
+                    {% else %}bg-[#f2f3ff] text-[#737687] border border-[#c3c5d9]/40{% endif %}">
+                    {% if forloop.counter < hire_status_index %}<span class="material-symbols-outlined text-[12px]">check</span>{% else %}{{ forloop.counter }}{% endif %}
+                </div>
+                <p class="text-[9px] font-bold text-center mt-1 {% if forloop.counter <= hire_status_index %}text-[#131b2e]{% else %}text-[#737687]{% endif %}">{{ step }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="bg-white border border-[#c3c5d9]/30 rounded-2xl p-6 shadow-sm">
+        <h3 class="text-lg font-bold flex items-center gap-2 mb-4">
+            <span class="material-symbols-outlined text-[#1e5af9]" style="font-variation-settings: 'FILL' 1;">timeline</span>
+            Tracking Timeline
+        </h3>
+        <div class="space-y-0">
+            {% for event in timeline %}
+            <div class="flex gap-3 relative pb-6 last:pb-0">
+                <div class="flex flex-col items-center shrink-0">
+                    <div class="w-3 h-3 rounded-full mt-1 {% if forloop.first %}bg-[#006e2f]{% else %}bg-[#c3c5d9]{% endif %}"></div>
+                    {% if not forloop.last %}<div class="w-px flex-1 bg-[#c3c5d9]"></div>{% endif %}
+                </div>
+                <div class="flex-1 min-w-0 pt-0.5">
+                    <p class="text-sm font-bold">{{ event.get_status_display }}</p>
+                    {% if event.note %}<p class="text-xs text-[#737687]">{{ event.note }}</p>{% endif %}
+                    <p class="text-[10px] text-[#737687] mt-0.5">{{ event.created_at|date:"M d, Y H:i" }}</p>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-sm text-[#737687] text-center py-4">No tracking events yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% if hire.status == 'accepted' or hire.status == 'in_progress' %}
+{% if user == hire.skill.user %}
+<script>
+(function () {
+    var btn = document.getElementById('live-toggle');
+    if (!btn) return;
+    var toggleUrl = btn.dataset.url;
+    var pingUrl = btn.dataset.pingUrl;
+    var sharing = btn.dataset.initial === '1';
+    var watchId = null;
+    var lastPing = 0;
+    var statusEl = document.getElementById('live-status');
+    var gpsNoteEl = document.getElementById('live-gps-note');
+
+    function csrf() {
+        var meta = document.querySelector('meta[name="csrf-token"]');
+        if (meta && meta.content) return meta.content;
+        var m = document.cookie.match(/csrftoken=([^;]+)/);
+        return m ? m[1] : '';
+    }
+    function render() {
+        if (sharing) {
+            btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">my_location</span> Stop sharing location';
+            btn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-[#ba1a1a]/10 text-[#ba1a1a] hover:bg-[#ba1a1a]/20';
+            statusEl.textContent = 'Sharing live location';
+            statusEl.className = 'text-[10px] px-2.5 py-1 rounded-full font-bold bg-[#006e2f]/10 text-[#006e2f]';
+        } else {
+            btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">my_location</span> Start sharing location';
+            btn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-[#006e2f] text-white hover:bg-[#1b8a4a]';
+            statusEl.textContent = 'Sharing off';
+            statusEl.className = 'text-[10px] px-2.5 py-1 rounded-full font-bold bg-[#f2f3ff] text-[#737687]';
+        }
+    }
+    function ping(pos) {
+        var now = Date.now();
+        if (now - lastPing < 10000) return;
+        lastPing = now;
+        var body = new URLSearchParams();
+        body.set('lat', pos.coords.latitude);
+        body.set('lng', pos.coords.longitude);
+        body.set('accuracy', pos.coords.accuracy || 0);
+        fetch(pingUrl, { method: 'POST', headers: { 'X-CSRFToken': csrf() }, body: body }).catch(function(){});
+        if (gpsNoteEl) gpsNoteEl.textContent = 'Sending your location every ~10 seconds — close this page or toggle off to stop.';
+    }
+    function stopWatch() {
+        if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+        if (gpsNoteEl) gpsNoteEl.textContent = '';
+    }
+    function startWatch() {
+        if (!navigator.geolocation) {
+            statusEl.textContent = 'Location not supported on this device';
+            return;
+        }
+        watchId = navigator.geolocation.watchPosition(ping, function () {
+            if (gpsNoteEl) gpsNoteEl.textContent = 'Could not get your location — check browser permission.';
+        }, { enableHighAccuracy: true, maximumAge: 5000 });
+    }
+    btn.addEventListener('click', function () {
+        fetch(toggleUrl, { method: 'POST', headers: { 'X-CSRFToken': csrf() }, body: new URLSearchParams() })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                sharing = !!d.sharing;
+                render();
+                if (sharing) { startWatch(); } else { stopWatch(); }
+            }).catch(function(){});
+    });
+    render();
+    if (sharing) startWatch();
+
+    var cMapEl = document.getElementById('client-live-map');
+    if (cMapEl && typeof L !== 'undefined') {
+        var cPoll = cMapEl.dataset.pollUrl;
+var cNoteEl = document.getElementById('client-live-note');
+        var cUpdEl = document.getElementById('client-live-updated');
+        var cStatusEl = document.getElementById('client-live-status');
+                var cInitLat = cMapEl.dataset.lat ? parseFloat(cMapEl.dataset.lat) : null;
+        var cInitLng = cMapEl.dataset.lng ? parseFloat(cMapEl.dataset.lng) : null;
+        var cMap = null, cMarker = null;
+        function cEnsureMap() {
+            if (cMap) return;
+            cMap = L.map('client-live-map').setView([9.0579, 7.4951], 6);
+            addResilientTiles(cMap);
+        }
+        function cSetMarker(lat, lng) {
+            cEnsureMap();
+            if (!cMarker) { cMarker = L.marker([lat, lng]).addTo(cMap); }
+            else { cMarker.setLatLng([lat, lng]); }
+            cMap.panTo([lat, lng]);
+        }
+        function cPoll() {
+            fetch(cPoll).then(function (r) { return r.json(); }).then(function (d) {
+                if (!d.sharing) {
+                    cStatusEl.textContent = 'Not sharing';
+                    cStatusEl.className = 'text-[10px] px-2.5 py-1 rounded-full font-bold bg-[#f2f3ff] text-[#737687]';
+                    cNoteEl.textContent = '{{ hire.client.username }} has not shared a drop-off location yet.';
+                    cUpdEl.textContent = '';
+                    return;
+                }
+                cStatusEl.textContent = 'Live · sharing now';
+                cStatusEl.className = 'text-[10px] px-2.5 py-1 rounded-full font-bold bg-[#c2410c]/10 text-[#c2410c]';
+                if (d.lat != null && d.lng != null) {
+                    cSetMarker(parseFloat(d.lat), parseFloat(d.lng));
+                    cNoteEl.textContent = '{{ hire.client.username }} is at their drop-off point — navigate to them.';
+                    cUpdEl.textContent = 'Updated ' + (d.at ? new Date(d.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
+                } else {
+                    cNoteEl.textContent = 'Sharing is on — waiting for the first location update.';
+                }
+            }).catch(function(){});
+        }
+        if (cInitLat != null && cInitLng != null) cSetMarker(cInitLat, cInitLng);
+        var cTimer = null;
+        function cStart() { if (!cTimer) cTimer = setInterval(cPoll, 10000); }
+        function cStop() { if (cTimer) { clearInterval(cTimer); cTimer = null; } }
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) { cStop(); } else { cPoll(); cStart(); }
+        });
+        cPoll();
+        cStart();
+    }
+})();
+</script>
+{% else %}
+<script>
+(function () {
+    function csrf() {
+        var meta = document.querySelector('meta[name="csrf-token"]');
+        if (meta && meta.content) return meta.content;
+        var m = document.cookie.match(/csrftoken=([^;]+)/);
+        return m ? m[1] : '';
+    }
+    var mapEl = document.getElementById('live-map');
+    if (!mapEl || typeof L === 'undefined') return;
+var PROVIDERS = [
+        {
+            url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+            attr: '&copy; <a href="https://www.esri.com">Esri</a> &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors'
+        },
+        {
+            url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+            attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            subdomains: 'abcd'
+        },
+        {
+            url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            attr: '&copy; Esri &copy; Maxar &copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> contributors'
+        },
+        {
+            url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        },
+        {
+            url: 'https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
+            attr: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://openstreetmap.fr">OSMF</a>'
+        }
+    ];
+    function buildTileLayer(i) {
+        if (i >= PROVIDERS.length) return null;
+        var p = PROVIDERS[i];
+        var opts = { maxZoom: 19, attribution: p.attr };
+        if (p.subdomains) opts.subdomains = p.subdomains;
+        return L.tileLayer(p.url, opts);
+    }
+    function tileBlockedNotice(map) {
+        var el = document.getElementById('live-map');
+        if (!el) return;
+        var n = document.createElement('div');
+        n.style.cssText = 'position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:1000;background:#fff;border:1px solid #c3c5d9;border-radius:10px;font-size:11px;font-weight:700;color:#ba1a1a;padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.1);';
+        n.textContent = 'Map tiles are blocked on this network or browser — refresh or try a different browser.';
+        el.appendChild(n);
+    }
+    function addResilientTiles(map) {
+        var idx = 0;
+        (function activate() {
+            var layer = buildTileLayer(idx);
+            if (!layer) {
+                tileBlockedNotice(map);
+                return;
+            }
+            var switched = false;
+            layer.on('tileerror', function () {
+                if (switched) return;
+                switched = true;
+                setTimeout(function () {
+                    map.removeLayer(layer);
+                    idx += 1;
+                    activate();
+                }, 300);
+            });
+            layer.addTo(map);
+        })();
+    }
+    var pollUrl = mapEl.dataset.pollUrl;
+    var noteEl = document.getElementById('live-note');
+    var updEl = document.getElementById('live-updated');
+    var statusEl = document.getElementById('live-status');
+    var initLat = mapEl.dataset.lat ? parseFloat(mapEl.dataset.lat) : null;
+    var initLng = mapEl.dataset.lng ? parseFloat(mapEl.dataset.lng) : null;
+    var map = null, marker = null;
+
+    function ensureMap() {
+        if (map) return;
+        map = L.map('live-map').setView([9.0579, 7.4951], 6);
+        addResilientTiles(map);
+    }
+    function setMarker(lat, lng) {
+        ensureMap();
+        if (!marker) { marker = L.marker([lat, lng]).addTo(map); }
+        else { marker.setLatLng([lat, lng]); }
+        map.panTo([lat, lng]);
+    }
+    function fmt(iso) {
+        if (!iso) return '';
+        return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    function poll() {
+        fetch(pollUrl).then(function (r) { return r.json(); }).then(function (d) {
+            if (!d.sharing) {
+                statusEl.textContent = 'Not sharing';
+                statusEl.className = 'text-[10px] px-2.5 py-1 rounded-full font-bold bg-[#f2f3ff] text-[#737687]';
+                noteEl.textContent = '{{ hire.skill.user.username }} is not sharing their location right now.';
+                updEl.textContent = '';
+                return;
+            }
+            statusEl.textContent = 'Live · sharing now';
+            statusEl.className = 'text-[10px] px-2.5 py-1 rounded-full font-bold bg-[#006e2f]/10 text-[#006e2f]';
+            if (d.lat != null && d.lng != null) {
+                setMarker(parseFloat(d.lat), parseFloat(d.lng));
+                noteEl.textContent = '{{ hire.skill.user.username }} is on the move — follow them on the map.';
+                updEl.textContent = 'Updated ' + fmt(d.at);
+            } else {
+                noteEl.textContent = 'Sharing is on — waiting for the first location update.';
+            }
+        }).catch(function(){});
+    }
+    if (initLat != null && initLng != null) setMarker(initLat, initLng);
+    var timer = null;
+    function startPolling() { if (!timer) timer = setInterval(poll, 10000); }
+    function stopPolling() { if (timer) { clearInterval(timer); timer = null; } }
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) { stopPolling(); } else { poll(); startPolling(); }
+    });
+    poll();
+    startPolling();
+
+    var cBtn = document.getElementById('client-live-toggle');
+    if (cBtn) {
+        var cToggleUrl = cBtn.dataset.url;
+        var cPingUrl = cBtn.dataset.pingUrl;
+        var cSharing = cBtn.dataset.initial === '1';
+        var cWatchId = null;
+        var cLastPing = 0;
+var cGpsNoteEl = document.getElementById('client-gps-note');
+        var cStatusEl = document.getElementById('client-live-status');
+        function cRender() {
+            if (cSharing) {
+                cBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]">near_me</span> Stop sharing my location';
+                cBtn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-[#ba1a1a]/10 text-[#ba1a1a] hover:bg-[#ba1a1a]/20';
+                cStatusEl.textContent = 'Sharing my location';
+                cStatusEl.className = 'text-[10px] px-2.5 py-1 rounded-full font-bold bg-[#c2410c]/10 text-[#c2410c]';
+            } else {
+                cBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]">near_me</span> Start sharing my location';
+                cBtn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all bg-[#c2410c] text-white hover:bg-[#ea580c]';
+                cStatusEl.textContent = 'Not sharing';
+                cStatusEl.className = 'text-[10px] px-2.5 py-1 rounded-full font-bold bg-[#f2f3ff] text-[#737687]';
+            }
+        }
+        function cPing(pos) {
+            var now = Date.now();
+            if (now - cLastPing < 10000) return;
+            cLastPing = now;
+            var body = new URLSearchParams();
+            body.set('lat', pos.coords.latitude);
+            body.set('lng', pos.coords.longitude);
+            body.set('accuracy', pos.coords.accuracy || 0);
+            fetch(cPingUrl, { method: 'POST', headers: { 'X-CSRFToken': csrf() }, body: body }).catch(function(){});
+            if (cGpsNoteEl) cGpsNoteEl.textContent = 'Sending your location every ~10 seconds — close this page or toggle off to stop.';
+        }
+        function cStopWatch() {
+            if (cWatchId !== null) { navigator.geolocation.clearWatch(cWatchId); cWatchId = null; }
+            if (cGpsNoteEl) cGpsNoteEl.textContent = '';
+        }
+        function cStartWatch() {
+            if (!navigator.geolocation) {
+                cStatusEl.textContent = 'Location not supported on this device';
+                return;
+            }
+            cWatchId = navigator.geolocation.watchPosition(cPing, function () {
+                if (cGpsNoteEl) cGpsNoteEl.textContent = 'Could not get your location — check browser permission.';
+            }, { enableHighAccuracy: true, maximumAge: 5000 });
+        }
+        cBtn.addEventListener('click', function () {
+            fetch(cToggleUrl, { method: 'POST', headers: { 'X-CSRFToken': csrf() }, body: new URLSearchParams() })
+                .then(function (r) { return r.json(); })
+                .then(function (d) {
+                    cSharing = !!d.sharing;
+                    cRender();
+                    if (cSharing) { cStartWatch(); } else { cStopWatch(); }
+                }).catch(function(){});
+        });
+        cRender();
+        if (cSharing) cStartWatch();
+    }
+})();
+</script>
+{% endif %}
+{% endif %}
+{% endblock %}
+

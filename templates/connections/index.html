@@ -1,13 +1,14 @@
 {% extends 'base.html' %}
 {% load connection_tags %}
+{% load currency_tags %}
 {% block title %}Platform Connections{% endblock %}
 {% block content %}
-<div class="flex justify-between items-end mb-8">
+<div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-8">
     <div>
-        <h2 class="text-[32px] font-bold text-[#131b2e]">Platform Connections</h2>
-        <p class="text-lg text-[#434656] mt-2 max-w-2xl">Connect your daily platforms to pull data, track growth, and get smarter insights.</p>
+        <h2 class="text-2xl md:text-[32px] font-bold text-[#131b2e]">Your Accounts</h2>
+        <p class="text-lg text-[#434656] mt-2 max-w-2xl">Connect your apps so your money data comes in automatically.</p>
     </div>
-    <a href="/connections/connect/" class="flex items-center px-5 py-2.5 bg-[#0043ce] text-white rounded-xl text-sm shadow-md hover:bg-[#1e5af9] transition-colors">
+    <a href="{% url 'connect_platform' %}" class="flex items-center px-5 py-2.5 bg-[#0043ce] text-white rounded-xl text-sm shadow-md hover:bg-[#1e5af9] transition-colors">
         <span class="material-symbols-outlined mr-2">add</span>Add Connection
     </a>
 </div>
@@ -52,19 +53,79 @@
                     <span>Last synced: {{ conn.last_synced_at|timesince }} ago</span>
                 </div>
                 {% endif %}
-                <div class="flex items-center gap-2">
-                    <span class="material-symbols-outlined text-[16px] text-[#737687]">calendar_today</span>
-                    <span>Connected {{ conn.created_at|date:"M j, Y" }}</span>
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[16px] text-[#737687]">calendar_today</span>
+                        <span>Connected {{ conn.created_at|date:"M j, Y" }}</span>
+                    </div>
                 </div>
-            </div>
+                {% with metrics=conn_metrics|dict_key:conn.id %}
+                {% if metrics %}
+                <div class="mt-3 pt-3 border-t border-[#c3c5d9]/20 grid grid-cols-2 gap-2 text-xs">
+                    {% if metrics.total_income %}
+                    <div class="bg-[#006e2f]/5 rounded-lg p-2 text-center">
+                        <span class="text-[#006e2f] font-bold">{{ metrics.total_income|currency }}</span>
+                        <p class="text-[#737687]">Income</p>
+                    </div>
+                    {% endif %}
+                    {% if metrics.net %}
+                    <div class="bg-[#0043ce]/5 rounded-lg p-2 text-center">
+                        <span class="text-[#0043ce] font-bold">{{ metrics.net|currency }}</span>
+                        <p class="text-[#737687]">Net</p>
+                    </div>
+                    {% endif %}
+                    {% if metrics.total_revenue %}
+                    <div class="bg-[#006e2f]/5 rounded-lg p-2 text-center">
+                        <span class="text-[#006e2f] font-bold">{{ metrics.total_revenue|currency }}</span>
+                        <p class="text-[#737687]">Revenue</p>
+                    </div>
+                    {% endif %}
+                    {% if metrics.total_orders is not None %}
+                    <div class="bg-[#0043ce]/5 rounded-lg p-2 text-center">
+                        <span class="text-[#0043ce] font-bold">{{ metrics.total_orders }}</span>
+                        <p class="text-[#737687]">Orders</p>
+                    </div>
+                    {% endif %}
+                    {% if metrics.followers %}
+                    <div class="bg-[#0043ce]/5 rounded-lg p-2 text-center">
+                        <span class="text-[#0043ce] font-bold">{{ metrics.followers|floatformat:0 }}</span>
+                        <p class="text-[#737687]">Followers</p>
+                    </div>
+                    {% endif %}
+                    {% if metrics.engagement_rate %}
+                    <div class="bg-[#e4405f]/5 rounded-lg p-2 text-center">
+                        <span class="text-[#e4405f] font-bold">{{ metrics.engagement_rate }}%</span>
+                        <p class="text-[#737687]">Engagement</p>
+                    </div>
+                    {% endif %}
+                    {% if metrics.total_messages is not None %}
+                    <div class="bg-[#25D366]/5 rounded-lg p-2 text-center">
+                        <span class="text-[#25D366] font-bold">{{ metrics.total_messages }}</span>
+                        <p class="text-[#737687]">Messages</p>
+                    </div>
+                    {% endif %}
+                    {% if metrics.unread is not None %}
+                    <div class="bg-[#e4405f]/5 rounded-lg p-2 text-center">
+                        <span class="text-[#e4405f] font-bold">{{ metrics.unread }}</span>
+                        <p class="text-[#737687]">Unread</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% endwith %}
         </div>
-        <div class="px-6 py-4 bg-[#faf8ff] border-t border-[#c3c5d9]/20 flex items-center justify-between">
-            <a href="/connections/{{ conn.id }}/sync/" class="flex items-center gap-2 text-sm text-[#0043ce] font-bold hover:text-[#1e5af9] transition-colors">
-                <span class="material-symbols-outlined text-[18px]">sync</span>Sync Now
-            </a>
-            <a href="/connections/{{ conn.id }}/disconnect/" class="flex items-center gap-2 text-sm text-[#ba1a1a] font-bold hover:text-[#8a0000] transition-colors" onclick="return confirm('Disconnect {{ conn.get_platform_display }}? Data from this platform will no longer be imported.')">
-                <span class="material-symbols-outlined text-[18px]">link_off</span>Disconnect
-            </a>
+        <div class="px-6 py-4 bg-[#faf8ff] border-t border-[#c3c5d9]/20 flex flex-col sm:flex-row items-center sm:items-center justify-between gap-3">
+            <form method="post" action="{% url 'sync_connection' conn.id %}" class="inline">
+                {% csrf_token %}
+                <button type="submit" class="flex items-center gap-2 text-sm text-[#0043ce] font-bold hover:text-[#1e5af9] transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">sync</span>Sync Now
+                </button>
+            </form>
+            <form method="post" action="{% url 'disconnect_platform' conn.id %}" class="inline" onsubmit="return confirm('Disconnect {{ conn.get_platform_display }}? Data from this platform will no longer be imported.')">
+                {% csrf_token %}
+                <button type="submit" class="flex items-center gap-2 text-sm text-[#ba1a1a] font-bold hover:text-[#8a0000] transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">link_off</span>Disconnect
+                </button>
+            </form>
         </div>
     </div>
     {% endwith %}
@@ -77,11 +138,46 @@
     </div>
     <h3 class="text-2xl font-bold text-[#131b2e] mb-3">No platforms connected yet</h3>
     <p class="text-[#434656] max-w-md mx-auto mb-8">Connect your payment processors, social media accounts, or e-commerce platforms to bring all your business data into one place.</p>
-    <a href="/connections/connect/" class="inline-flex items-center px-8 py-4 bg-[#0043ce] text-white rounded-xl font-bold hover:bg-[#1e5af9] transition-all shadow-lg">
+    <a href="{% url 'connect_platform' %}" class="inline-flex items-center px-8 py-4 bg-[#0043ce] text-white rounded-xl font-bold hover:bg-[#1e5af9] transition-all shadow-lg">
         <span class="material-symbols-outlined mr-2">add</span>Connect Your First Platform
     </a>
 </div>
 {% endif %}
+
+<div class="mt-12 bg-white border border-[#c3c5d9]/30 rounded-2xl p-8">
+    <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-[#25D366]/10 rounded-xl flex items-center justify-center text-[#25D366]">
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+            </div>
+            <div>
+                <h3 class="text-xl font-bold text-[#131b2e]">Message Templates</h3>
+                <p class="text-sm text-[#434656]">Auto-reply templates for WhatsApp, Email, and Instagram.</p>
+            </div>
+        </div>
+        <a href="{% url 'templates' %}" class="px-5 py-2.5 bg-[#0043ce] text-white rounded-xl font-bold text-sm hover:bg-[#1e5af9] transition-all shadow-sm flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">edit_note</span>
+            Manage Templates
+        </a>
+    </div>
+    {% if templates %}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {% for t in templates|slice:":3" %}
+        <div class="p-4 rounded-xl border border-[#c3c5d9]/20 bg-[#fafafa]">
+            <div class="flex items-center gap-2 mb-2">
+                <span class="material-symbols-outlined text-[16px]">
+                    {% if t.platform == 'whatsapp' %}chat{% elif t.platform == 'email' %}mail{% else %}photo_camera{% endif %}
+                </span>
+                <span class="text-sm font-bold">{{ t.name }}</span>
+            </div>
+            <p class="text-xs text-[#737687] line-clamp-2">{{ t.content }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-sm text-[#737687]">No templates yet. <a href="{% url 'create_template' %}" class="text-[#0043ce] font-bold hover:underline">Create your first one.</a></p>
+    {% endif %}
+</div>
 
 {% if connections %}
 <div class="mt-12 bg-[#e2e7ff]/30 border border-[#0043ce]/10 rounded-2xl p-8">

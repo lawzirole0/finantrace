@@ -1,18 +1,79 @@
-<header class="fixed top-0 right-0 w-[calc(100%-16rem)] h-16 bg-[#faf8ff]/80 backdrop-blur-md z-40 flex items-center justify-between px-[40px] shadow-sm border-b border-[#c3c5d9]/10">
+{% load currency_tags %}
+<header class="fixed top-0 right-0 w-full lg:w-[calc(100%-16rem)] h-16 bg-[#faf8ff]/80 backdrop-blur-md z-40 flex items-center justify-between px-4 md:px-6 lg:px-[40px] shadow-sm border-b border-[#c3c5d9]/10">
     <div class="flex items-center gap-4 w-1/3">
-        <div class="relative w-full">
+        <button id="sidebar-toggle" class="lg:hidden p-2 rounded-lg hover:bg-[#e2e7ff] text-[#434656] -ml-1">
+            <span class="material-symbols-outlined">menu</span>
+        </button>
+        <form action="{% url 'ideas' %}" method="GET" class="relative w-full">
             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#737687]">search</span>
-            <input class="w-full h-10 pl-10 pr-4 bg-[#f2f3ff] border-none rounded-full text-sm focus:ring-2 focus:ring-[#0043ce]/20 transition-all" placeholder="Search analytics, invoices, or roadmap..." type="text"/>
-        </div>
+            <input name="q" class="w-full h-10 pl-10 pr-4 bg-[#f2f3ff] border-none rounded-full text-sm focus:ring-2 focus:ring-[#0043ce]/20 transition-all" placeholder="Search business ideas..." type="text"/>
+        </form>
     </div>
     <div class="flex items-center gap-2">
-        <button class="hover:bg-[#e2e7ff] rounded-full p-2 transition-all text-[#434656]">
-            <span class="material-symbols-outlined">notifications</span>
-        </button>
-        <div class="h-8 w-[1px] bg-[#c3c5d9]/30 mx-2"></div>
-        <a href="/reconciliation/" class="flex items-center gap-2 bg-[#0043ce] text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[#1e5af9] transition-colors shadow-sm">
+        <a href="{% url 'new_report' %}" class="flex items-center gap-2 bg-[#0043ce] text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-[#1e5af9] transition-colors shadow-sm">
             <span class="material-symbols-outlined text-[18px]">sync</span>
-            <span>Check Report</span>
+            <span class="hidden sm:inline">Check Report</span>
         </a>
+        <div class="h-8 w-[1px] bg-[#c3c5d9]/30 mx-1"></div>
+        <a href="{% url 'wallet' %}" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0043ce]/5 text-[#0043ce] font-bold text-xs hover:bg-[#0043ce]/10 transition-colors" title="Wallet balance">
+            <span class="material-symbols-outlined text-[16px]">account_balance_wallet</span>
+            {{ wallet.balance|currency }}
+        </a>
+        <div class="relative">
+            <a href="{% url 'notifications' %}" class="relative p-2 rounded-full hover:bg-[#e2e7ff] transition-colors inline-flex" title="Notifications">
+                <span class="material-symbols-outlined text-[#434656]">notifications</span>
+                {% if unread_count > 0 %}
+                <span class="absolute -top-0.5 -right-0.5 w-5 h-5 bg-[#ba1a1a] text-white text-[10px] font-bold rounded-full flex items-center justify-center">{{ unread_count }}</span>
+                {% endif %}
+            </a>
+        </div>
+        <div class="relative">
+            <button id="user-menu-toggle" class="flex items-center gap-2 p-1.5 pr-2 rounded-full hover:bg-[#e2e7ff] transition-colors">
+                <div class="w-8 h-8 rounded-full bg-[#1e5af9] flex items-center justify-center text-white font-bold text-sm">
+                    {{ user.username|first|upper }}
+                </div>
+                <span class="hidden md:flex flex-col items-start leading-tight -space-y-0.5">
+                    <span class="text-xs font-bold text-[#131b2e]">{{ user.username }}</span>
+                    <span class="text-[10px] font-bold
+                        {% if user.profile.role == 'worker' %}text-[#006e2f]
+                        {% elif user.profile.role == 'client' %}text-[#0043ce]
+                        {% elif user.profile.role == 'both' %}text-[#7c3aed]
+                        {% else %}text-[#737687]{% endif %}">
+                        {% if user.profile.role == 'worker' %}Worker
+                        {% elif user.profile.role == 'client' %}Client
+                        {% elif user.profile.role == 'both' %}Worker & Client
+                        {% else %}Member{% endif %}
+                    </span>
+                </span>
+                <span class="material-symbols-outlined text-[18px] text-[#434656] hidden sm:inline">expand_more</span>
+            </button>
+            <div id="user-menu-dropdown" class="hidden absolute right-0 top-full mt-2 w-56 bg-white rounded-xl shadow-lg border border-[#c3c5d9]/30 py-2 z-50">
+                <div class="px-4 py-2 border-b border-[#c3c5d9]/20">
+                    <p class="text-sm font-bold text-[#131b2e]">{{ user.username }}</p>
+                    <p class="text-xs text-[#737687]">{{ user.email }}</p>
+                    <span class="inline-flex items-center gap-1 mt-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#f2f3ff] text-[#434656]">
+                        <span class="material-symbols-outlined text-[11px]">badge</span>
+                        {% if user.profile.role == 'worker' %}Worker{% elif user.profile.role == 'client' %}Client{% elif user.profile.role == 'both' %}Worker & Client{% else %}Member{% endif %}
+                    </span>
+                </div>
+                <a href="{% url 'settings' %}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-[#434656] hover:bg-[#f2f3ff] transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">settings</span>
+                    Settings
+                </a>
+                <a href="{% url 'password_change' %}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-[#434656] hover:bg-[#f2f3ff] transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">lock_reset</span>
+                    Change Password
+                </a>
+                <div class="border-t border-[#c3c5d9]/20 mt-1 pt-1">
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#ba1a1a] hover:bg-[#ffdad6]/30 transition-colors">
+                            <span class="material-symbols-outlined text-[18px]">logout</span>
+                            Sign Out
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 </header>

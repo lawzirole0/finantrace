@@ -1,4 +1,4 @@
-# Render Blueprint for finanTrace — one-file, single-service deploy.
+# Render Blueprint for NigerFinance (finanTrace codebase) - one-file, single-service deploy.
 #
 # Usage:
 #   1. Push this repo to GitHub.
@@ -7,17 +7,17 @@
 #
 # It runs ONE web process (no Redis, no Celery) and uses a managed Postgres
 # database, so data survives restarts. AI (Gemini / Google CSE) is left off on
-# purpose — the app falls back to curated content when no key is set.
+# purpose - the app falls back to curated content when no key is set.
 
 databases:
-  - name: finantrace-db
-    databaseName: finantrace
-    user: finantrace
+  - name: nigerfinance-db
+    databaseName: nigerfinance
+    user: nigerfinance
     plan: free
 
 services:
   - type: web
-    name: finantrace
+    name: nigerfinance
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
@@ -33,10 +33,10 @@ services:
       - key: ALLOWED_HOSTS
         value: ".onrender.com"
       - key: CSRF_TRUSTED_ORIGINS
-        value: "https://finantrace.onrender.com"
+        value: "https://nigerfinance.onrender.com"
       - key: DATABASE_URL
         fromDatabase:
-          name: finantrace-db
+          name: nigerfinance-db
           property: connectionString
       - key: WEB_CONCURRENCY
         value: "4"

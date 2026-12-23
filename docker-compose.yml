@@ -3,16 +3,20 @@ services:
     build: .
     ports:
       - "8000:8000"
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
     environment:
+      - SECRET_KEY=${SECRET_KEY:-dev-insecure-change-me}
+      - DEBUG=${DEBUG:-False}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-localhost,127.0.0.1}
       - USE_SQLITE=False
       - DB_NAME=${DB_NAME:-finantrace}
       - DB_USER=${DB_USER:-finantrace}
-      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_PASSWORD=${DB_PASSWORD:-finantrace}
       - DB_HOST=db
       - DB_PORT=5432
       - REDIS_URL=redis://redis:6379/0
-      - DEBUG=False
     depends_on:
       db:
         condition: service_healthy

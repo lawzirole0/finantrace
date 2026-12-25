@@ -5,9 +5,9 @@ import multiprocessing
 bind = f"0.0.0.0:{os.environ.get('PORT', '8000')}"
 
 # --- Worker processes ---
-# Rule of thumb: 2 * CPU cores + 1 for I/O-bound apps
-workers = int(os.environ.get('WEB_CONCURRENCY', multiprocessing.cpu_count() * 2 + 1))
-threads = int(os.environ.get('GUNICORN_THREADS', 4))
+# Keep defaults low for small/free instances (512MB). Override via WEB_CONCURRENCY.
+workers = int(os.environ.get('WEB_CONCURRENCY', 2))
+threads = int(os.environ.get('GUNICORN_THREADS', 2))
 worker_class = 'gthread'
 
 # --- Timeouts ---

@@ -39,7 +39,9 @@ services:
           name: nigerfinance-db
           property: connectionString
       - key: WEB_CONCURRENCY
-        value: "4"
+        value: "2"
+      - key: GUNICORN_THREADS
+        value: "2"
       # --- Optional (add these in the Render dashboard when ready) ---
       # Payments (Flutterwave):
       #   FLW_PUBLIC_KEY, FLW_SECRET_KEY, FLW_ENCRYPTION_KEY, FLW_WEBHOOK_HASH
